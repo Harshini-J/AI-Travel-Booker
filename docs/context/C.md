@@ -4,7 +4,7 @@
 
 - `agent/plan_schema.json`: the plan step schema.
 - `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
-- `agent/plan.py`: loads the schema and holds the shared constants. The validator, planner, reviser and executor are not written yet.
+- `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. The planner, reviser and executor are not written yet.
 
 ## 2. Functions or interfaces others may call
 
@@ -33,9 +33,14 @@ One step per record: a bulk request over N records gets a plan with one step per
 - B: call it inside each `draft_*` tool before the pending record is written. Write the record only if `result.passed`, once. If not, write nothing stamped with the run ID, tell the operator `result.reason`, and end the run with `trace.end(HELD_AT_BOUND)` (`draft_held_at_bound`).
 - `action` is the tool name, such as `draft_itinerary`. The switch `critique.<action>` (`off | external`) is not agreed with B yet.
 
+**Validator** (`agent/plan.py`).
+
+- `validate_plan(plan, known_tools, limit, effect_tools=(), require_pending=True) -> list[str]`: the problems, `[]` if valid. `limit` is a `StepLimit(max_steps, reason)` per use case. `effect_tools` are the write tools whose result is the deliverable, so a step calling one is not an orphan.
+- `obtain_plan(propose, validate, trace, bound=REPLAN_BOUND) -> PlanResult(ok, plan, attempts, problems)`: at most 3 plans. A valid plan is logged with `trace.plan`. If none is valid it calls `trace.end(PLAN_REJECTED)` (`plan_rejected`). B: if `not result.ok`, tell the operator `result.problems`, call no tool, write nothing stamped with the run ID.
+
 ## 3. What is stubbed or half done
 
-Everything except the schema and the critique loop: validator, planner, reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
+Everything except the schema, the critique loop and the validator: planner, reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
 
 ## 4. What I need from the others
 
