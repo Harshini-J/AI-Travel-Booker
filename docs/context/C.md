@@ -4,7 +4,7 @@
 
 - `agent/plan_schema.json`: the plan step schema.
 - `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
-- `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. The planner, reviser and executor are not written yet.
+- `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. `agent/planner.py` has the planner. The reviser and executor are not written yet.
 
 ## 2. Functions or interfaces others may call
 
@@ -38,9 +38,15 @@ One step per record: a bulk request over N records gets a plan with one step per
 - `validate_plan(plan, known_tools, limit, effect_tools=(), require_pending=True) -> list[str]`: the problems, `[]` if valid. `limit` is a `StepLimit(max_steps, reason)` per use case. `effect_tools` are the write tools whose result is the deliverable, so a step calling one is not an orphan.
 - `obtain_plan(propose, validate, trace, bound=REPLAN_BOUND) -> PlanResult(ok, plan, attempts, problems)`: at most 3 plans. A valid plan is logged with `trace.plan`. If none is valid it calls `trace.end(PLAN_REJECTED)` (`plan_rejected`). B: if `not result.ok`, tell the operator `result.problems`, call no tool, write nothing stamped with the run ID.
 
+**Planner** (`agent/planner.py`).
+
+- `make_proposer(client, trace, request, tools, facts, limit)` returns the `propose` for `obtain_plan`. `tools` are dicts with `name` and `description`. `facts` are record IDs and counts only; `check_facts` raises on anything else, so stranger text cannot reach the planner.
+- One model call per attempt, offered only `submit_plan` (the plan schema as its input), so it cannot call a real tool. Each call writes a `model_call` line with `purpose` "plan".
+- If the model does not call `submit_plan`, the plan is `{}`, which the validator rejects.
+
 ## 3. What is stubbed or half done
 
-Everything except the schema, the critique loop and the validator: planner, reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
+Everything except the schema, the critique loop, the validator and the planner: reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
 
 ## 4. What I need from the others
 
