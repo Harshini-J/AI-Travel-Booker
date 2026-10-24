@@ -1,0 +1,45 @@
+﻿.sensus_access_button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 5px;
+}
+
+.sensus-button-li .sensus_access_button svg {
+    margin-right: 5px;
+    width: 16px;
+    height: 16px;
+}
+
+.sensus-button-div .sensus_access_button svg, .sensus-button-td .sensus_access_button svg {
+    min-width: 20px;
+    width: 20px;
+}
+
+#right-side .sensus-enable-disable svg {
+    margin-right: 5px;
+    width: 18px;
+    height: 18px;
+}
+
+.settings-button {
+    padding: 12px !important;
+}
+
+.is-content-button {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.sensus-button-div {
+    display: inline-block;
+    align-self: center;
+    margin-left: 7px;
+    vertical-align: middle;
+}
+
+.sensus-button-div button:focus-visible, .sensus-button-td button:focus-visible {
+   outline: 3px solid !important;
+   outline-color: inherit !important;
+}
+

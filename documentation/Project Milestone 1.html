@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<!-- saved from url=(0060)https://canvas.uchicago.edu/courses/75218/assignments/921328 -->
+<html dir="ltr" lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style>
+.jqueryUIWidgetized .ui-draggable-handle {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+
+
+.jqueryUIWidgetized .ui-helper-hidden {
+	display: none;
+}
+.jqueryUIWidgetized .ui-helper-hidden-accessible {
+	border: 0;
+	clip: rect(0 0 0 0);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	width: 1px;
+}
+.jqueryUIWidgetized .ui-helper-reset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	outline: 0;
+	line-height: 1.3;
+	text-decoration: none;
+	font-size: 100%;
+	list-style: none;
+}
+.jqueryUIWidgetized .ui-helper-clearfix:before,
+.jqueryUIWidgetized .ui-helper-clearfix:after {
+	content: "";
+	display: table;
+	border-collapse: collapse;
+}
+.jqueryUIWidgetized .ui-helper-clearfix:after {
+	clear: both;
+}
+.jqueryUIWidgetized .ui-helper-zfix {
+	width: 100%;
+	height: 100%;
+	top: 0;
+	left: 0;
+	position: absolute;
+	opacity: 0;
+}
+
+.ui-front {
+	z-index: 100;
+}
+
+
+
+.jqueryUIWidgetized .ui-state-disabled {
+	cursor: default !important;
+	pointer-events: none;
+}
+
+
+
+.jqueryUIWidgetized .ui-icon {
+	display: inline-block;
+	vertical-align: middle;
+	margin-top: -.25em;
+	position: relative;
+	text-indent: -99999px;
+	overflow: hidden;
+	background-repeat: no-repeat;
+}
+
+.jqueryUIWidgetized .ui-widget-icon-block {
+	left: 50%;
+	margin-left: -8px;
+	display: block;
+}
+
+.jqueryUIWidgetized .ui-widget-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+}
+.jqueryUIWidgetized .ui-resizable {
+	position: relative;
+}
+.jqueryUIWidgetized .ui-resizable-handle {
+	position: absolute;
+	font-size: 0.1px;
+	display: block;
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.jqueryUIWidgetized .ui-resizable-disabled .ui-resizable-handle,
+.jqueryUIWidgetized .ui-resizable-autohide .ui-resizable-handle {
+	display: none;
+}
+.jqueryUIWidgetized .ui-resizable-n {
+	cursor: n-resize;
+	height: 7px;
+	width: 100%;
+	top: -5px;
+	left: 0;
+}
+.jqueryUIWidgetized .ui-resizable-s {
+	cursor: s-resize;
+	height: 7px;
+	width: 100%;
+	bottom: -5px;
+	left: 0;
+}
+.jqueryUIWidgetized .ui-resizable-e {
+	cursor: e-resize;
+	width: 7px;
+	right: -5px;
+	top: 0;
+	height: 100%;
+}
+.jqueryUIWidgetized .ui-resizable-w {
+	cursor: w-resize;
+	width: 7px;
+	left: -5px;
+	top: 0;
+	height: 100%;
+}
+.jqueryUIWidgetized .ui-resizable-se {
+	cursor: se-resize;
+	width: 12px;
+	height: 12px;
+	right: 1px;
+	bottom: 1px;
+}
+.jqueryUIWidgetized .ui-resizable-sw {
+	cursor: sw-resize;
+	width: 9px;
+	height: 9px;
+	left: -5px;
+	bottom: -5px;
+}
+.jqueryUIWidgetized .ui-resizable-nw {
+	cursor: nw-resize;
+	width: 9px;
+	height: 9px;
+	left: -5px;
+	top: -5px;
+}
+.jqueryUIWidgetized .ui-resizable-ne {
+	cursor: ne-resize;
+	width: 9px;
+	height: 9px;
+	right: -5px;
+	top: -5px;
+}
+.jqueryUIWidgetized .ui-sortable-handle {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.jqueryUIWidgetized .ui-accordion .ui-accordion-header {
+	display: block;
+	cursor: pointer;
+	position: relative;
+	margin: 2px 0 0 0;
+	padding: 12px 24px;
+	font-size: 100%;
+}
+.jqueryUIWidgetized.ui-accordion .ui-accordion-header .ui-icon {
+  left: 6px;
+  display: inline-block;
+}
+.jqueryUIWidgetized.ui-accordion .ui-accordion-content {
+	padding: 1em 2.2em;
+	border-top: 0;
+	overflow: auto;
+}
+.jqueryUIWidgetized .ui-button {
+	padding: .4em 1em;
+	display: inline-block;
+	position: relative;
+	line-height: normal;
+	margin-right: .1em;
+	cursor: pointer;
+	vertical-align: middle;
+	text-align: center;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+}
+
+.jqueryUIWidgetized .ui-button,
+.jqueryUIWidgetized .ui-button:link,
+.jqueryUIWidgetized .ui-button:visited,
+.jqueryUIWidgetized .ui-button:hover,
+.jqueryUIWidgetized .ui-button:active {
+	text-decoration: none;
+}
+
+.jqueryUIWidgetized .ui-button-icon-only {
+	width: 2em;
+	box-sizing: border-box;
+	text-indent: -9999px;
+	white-space: nowrap;
+}
+
+input.jqueryUIWidgetized .ui-button.ui-button-icon-only {
+	text-indent: 0;
+}
+
+.jqueryUIWidgetized .ui-button.ui-icon-notext .ui-icon {
+	padding: 0;
+	width: 2.1em;
+	height: 2.1em;
+	text-indent: -9999px;
+	white-space: nowrap;
+
+}
+
+input.jqueryUIWidgetized .ui-button.ui-icon-notext .ui-icon {
+	width: auto;
+	height: auto;
+	text-indent: 0;
+	white-space: normal;
+	padding: .4em 1em;
+}
+
+
+.jqueryUIWidgetized .ui-controlgroup {
+	vertical-align: middle;
+	display: inline-block;
+}
+.jqueryUIWidgetized .ui-controlgroup > .ui-controlgroup-item {
+	float: left;
+	margin-left: 0;
+	margin-right: 0;
+}
+.jqueryUIWidgetized .ui-controlgroup > .ui-controlgroup-item:focus,
+.jqueryUIWidgetized .ui-controlgroup > .ui-controlgroup-item.ui-visual-focus {
+	z-index: 9999;
+}
+.jqueryUIWidgetized .ui-controlgroup-vertical > .ui-controlgroup-item {
+	display: block;
+	float: none;
+	width: 100%;
+	margin-top: 0;
+	margin-bottom: 0;
+	text-align: left;
+}
+.jqueryUIWidgetized .ui-controlgroup-vertical .ui-controlgroup-item {
+	box-sizing: border-box;
+}
+.jqueryUIWidgetized .ui-controlgroup .ui-controlgroup-label {
+	padding: .4em 1em;
+}
+.jqueryUIWidgetized .ui-controlgroup .ui-controlgroup-label span {
+	font-size: 80%;
+}
+.jqueryUIWidgetized .ui-controlgroup-horizontal .ui-controlgroup-label + .ui-controlgroup-item {
+	border-left: none;
+}
+.jqueryUIWidgetized .ui-controlgroup-vertical .ui-controlgroup-label + .ui-controlgroup-item {
+	border-top: none;
+}
+.jqueryUIWidgetized .ui-controlgroup-horizontal .ui-controlgroup-label.ui-widget-content {
+	border-right: none;
+}
+.jqueryUIWidgetized .ui-controlgroup-vertical .ui-controlgroup-label.ui-widget-content {
+	border-bottom: none;
+}
+
+
+.jqueryUIWidgetized .ui-checkboxradio-label .ui-icon-background {
+	box-shadow: inset 1px 1px 1px #ccc;
+	border-radius: .12em;
+	border: none;
+}
+.jqueryUIWidgetized .ui-checkboxradio-radio-label .ui-icon-background {
+	width: 16px;
+	height: 16px;
+	border-radius: 1em;
+	overflow: visible;
+	border: none;
+}
+.jqueryUIWidgetized .ui-checkboxradio-radio-label.ui-checkboxradio-checked .ui-icon,
+.jqueryUIWidgetized .ui-checkboxradio-radio-label.ui-checkboxradio-checked:hover .ui-icon {
+	background-image: none;
+	width: 8px;
+	height: 8px;
+	border-width: 4px;
+	border-style: solid;
+}
+.jqueryUIWidgetized .ui-checkboxradio-disabled {
+	pointer-events: none;
+}
+.jqueryUIWidgetized.ui-dialog {
+	position: absolute;
+	top: 0;
+	left: 0;
+	padding: .2em;
+	outline: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-titlebar {
+	padding: .4em 1em;
+	position: relative;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-title {
+	float: left;
+	margin: .1em 0;
+	white-space: nowrap;
+	width: 90%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-titlebar-close {
+	position: absolute;
+	right: .3em;
+	top: 50%;
+	width: 20px;
+	margin: -10px 0 0 0;
+	padding: 1px;
+	height: 20px;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-content {
+	position: relative;
+	border: 0;
+	padding: .5em 1em;
+	background: none;
+	overflow: auto;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-buttonpane {
+	text-align: left;
+	border-width: 1px 0 0 0;
+	background-image: none;
+	margin-top: .5em;
+	padding: .3em 1em .5em .4em;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-buttonpane .ui-dialog-buttonset {
+	float: right;
+}
+.jqueryUIWidgetized.ui-dialog .ui-dialog-buttonpane button {
+	margin: .5em .4em .5em 0;
+	cursor: pointer;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-n {
+	height: 2px;
+	top: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-e {
+	width: 2px;
+	right: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-s {
+	height: 2px;
+	bottom: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-w {
+	width: 2px;
+	left: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-se,
+.jqueryUIWidgetized.ui-dialog .ui-resizable-sw,
+.jqueryUIWidgetized.ui-dialog .ui-resizable-ne,
+.jqueryUIWidgetized.ui-dialog .ui-resizable-nw {
+	width: 7px;
+	height: 7px;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-se {
+	right: 0;
+	bottom: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-sw {
+	left: 0;
+	bottom: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-ne {
+	right: 0;
+	top: 0;
+}
+.jqueryUIWidgetized.ui-dialog .ui-resizable-nw {
+	left: 0;
+	top: 0;
+}
+.jqueryUIWidgetized.ui-draggable .ui-dialog-titlebar {
+	cursor: move;
+}
+.jqueryUIWidgetized.ui-dialog .ui-icon-gripsmall-diagonal-se { background-position: -64px -224px; }
+
+.jqueryUIWidgetized .ui-tabs {
+	padding: .2em;
+}
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav {
+	margin: 0;
+	padding: .2em .2em 0;
+}
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav li {
+	list-style: none;
+	float: left;
+	position: relative;
+	top: 0;
+	margin: 1px .2em 0 0;
+	border-bottom-width: 0;
+	padding: 0;
+	white-space: nowrap;
+}
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav .ui-tabs-anchor {
+	float: left;
+	padding: .5em 1em;
+	text-decoration: none;
+}
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav li.ui-tabs-active {
+	margin-bottom: -1px;
+	padding-bottom: 1px;
+}
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav li.ui-tabs-active .ui-tabs-anchor,
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav li.ui-state-disabled .ui-tabs-anchor,
+.jqueryUIWidgetized .ui-tabs .ui-tabs-nav li.ui-tabs-loading .ui-tabs-anchor {
+	cursor: text;
+}
+.jqueryUIWidgetized .ui-tabs-collapsible .ui-tabs-nav li.ui-tabs-active .ui-tabs-anchor {
+	cursor: pointer;
+}
+.jqueryUIWidgetized .ui-tabs .ui-tabs-panel {
+	display: block;
+	border-width: 0;
+	padding: 1em 1.4em;
+	background: none;
+}
+
+
+.jqueryUIWidgetized .ui-widget {
+	font-family: "LatoWeb", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	font-size: 1em;
+}
+.jqueryUIWidgetized .ui-widget .ui-widget {
+	font-size: 1em;
+}
+.jqueryUIWidgetized .ui-widget input,
+.jqueryUIWidgetized .ui-widget select,
+.jqueryUIWidgetized .ui-widget textarea,
+.jqueryUIWidgetized .ui-widget button {
+	font-family: "LatoWeb", "Helvetica Neue", Helvetica, Arial, sans-serif;
+	font-size: 1em;
+}
+.jqueryUIWidgetized .ui-widget.ui-widget-content {
+	border: 1px solid #c5c5c5;
+}
+.jqueryUIWidgetized .ui-widget-content {
+	border: 1px solid #dddddd;
+	background: #ffffff;
+	color: #333333;
+}
+.jqueryUIWidgetized .ui-widget-content a {
+	color: #333333;
+}
+.jqueryUIWidgetized .ui-widget-header {
+	border: 1px solid #C7CDD1;
+	background: #ffffff;
+	color: #333333;
+	font-weight: bold;
+}
+.jqueryUIWidgetized .ui-widget-header a {
+	color: #333333;
+}
+
+
+.jqueryUIWidgetized .ui-state-default,
+.jqueryUIWidgetized .ui-widget-content .ui-state-default,
+.jqueryUIWidgetized .ui-widget-header .ui-state-default,
+.jqueryUIWidgetized .ui-button,
+html .jqueryUIWidgetized .ui-button.ui-state-disabled:hover,
+html .jqueryUIWidgetized .ui-button.ui-state-disabled:active {
+	border: 1px solid #c5c5c5;
+	background: white;
+	font-weight: normal;
+	color: #454545;
+}
+.jqueryUIWidgetized .ui-state-default a,
+.jqueryUIWidgetized .ui-state-default a:link,
+.jqueryUIWidgetized .ui-state-default a:visited,
+a.jqueryUIWidgetized .ui-button,
+a:link.jqueryUIWidgetized .ui-button,
+a:visited.jqueryUIWidgetized .ui-button,
+.jqueryUIWidgetized .ui-button {
+	color: #454545;
+	text-decoration: none;
+}
+.jqueryUIWidgetized .ui-state-hover,
+.jqueryUIWidgetized .ui-widget-content .ui-state-hover,
+.jqueryUIWidgetized .ui-widget-header .ui-state-hover,
+.jqueryUIWidgetized .ui-state-focus,
+.jqueryUIWidgetized .ui-widget-content .ui-state-focus,
+.jqueryUIWidgetized .ui-widget-header .ui-state-focus,
+.jqueryUIWidgetized .ui-button:hover,
+.jqueryUIWidgetized .ui-button:focus {
+	border: 1px solid #cccccc;
+	background: #ededed;
+	font-weight: normal;
+	color: #2b2b2b;
+}
+.jqueryUIWidgetized .ui-state-hover a,
+.jqueryUIWidgetized .ui-state-hover a:hover,
+.jqueryUIWidgetized .ui-state-hover a:link,
+.jqueryUIWidgetized .ui-state-hover a:visited,
+.jqueryUIWidgetized .ui-state-focus a,
+.jqueryUIWidgetized .ui-state-focus a:hover,
+.jqueryUIWidgetized .ui-state-focus a:link,
+.jqueryUIWidgetized .ui-state-focus a:visited,
+a.jqueryUIWidgetized .ui-button:hover,
+a.jqueryUIWidgetized .ui-button:focus {
+	color: #2b2b2b;
+	text-decoration: none;
+}
+
+.jqueryUIWidgetized .ui-visual-focus {
+	box-shadow: 0 0 3px 1px rgb(94, 158, 214);
+}
+.jqueryUIWidgetized .ui-state-active,
+.jqueryUIWidgetized .ui-widget-content .ui-state-active,
+.jqueryUIWidgetized .ui-widget-header .ui-state-active,
+a.jqueryUIWidgetized .ui-button:active,
+.jqueryUIWidgetized .ui-button:active,
+.jqueryUIWidgetized .ui-button.ui-state-active:hover {
+	border: 1px solid #007ec9;
+	background: #008EE2;
+	font-weight: normal;
+	color: #ffffff;
+}
+.jqueryUIWidgetized .ui-icon-background,
+.jqueryUIWidgetized .ui-state-active .ui-icon-background {
+	border: #007ec9;
+	background-color: #ffffff;
+}
+.jqueryUIWidgetized .ui-state-active a,
+.jqueryUIWidgetized .ui-state-active a:link,
+.jqueryUIWidgetized .ui-state-active a:visited {
+	color: #ffffff;
+	text-decoration: none;
+}
+
+
+.jqueryUIWidgetized .ui-priority-secondary,
+.jqueryUIWidgetized .ui-widget-content .ui-priority-secondary,
+.jqueryUIWidgetized .ui-widget-header .ui-priority-secondary {
+	opacity: .7;
+	font-weight: normal;
+}
+.jqueryUIWidgetized .ui-state-disabled,
+.jqueryUIWidgetized .ui-widget-content .ui-state-disabled,
+.jqueryUIWidgetized .ui-widget-header .ui-state-disabled {
+	opacity: .35;
+	background-image: none;
+}
+
+.jqueryUIWidgetized .ui-icon-gripsmall-diagonal-se { background-position: -64px -224px; }
+
+
+
+
+.jqueryUIWidgetized .ui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+
+.jqueryUIWidgetized .ui-corner-all,
+.jqueryUIWidgetized .ui-corner-top,
+.jqueryUIWidgetized .ui-corner-left,
+.jqueryUIWidgetized .ui-corner-tl {
+	border-top-left-radius: 3px;
+}
+.jqueryUIWidgetized .ui-corner-all,
+.jqueryUIWidgetized .ui-corner-top,
+.jqueryUIWidgetized .ui-corner-right,
+.jqueryUIWidgetized .ui-corner-tr {
+	border-top-right-radius: 3px;
+}
+.jqueryUIWidgetized .ui-corner-all,
+.jqueryUIWidgetized .ui-corner-bottom,
+.jqueryUIWidgetized .ui-corner-left,
+.jqueryUIWidgetized .ui-corner-bl {
+	border-bottom-left-radius: 3px;
+}
+.jqueryUIWidgetized .ui-corner-all,
+.jqueryUIWidgetized .ui-corner-bottom,
+.jqueryUIWidgetized .ui-corner-right,
+.jqueryUIWidgetized .ui-corner-br {
+	border-bottom-right-radius: 3px;
+}
+
+
+.jqueryUIWidgetized .ui-widget-overlay {
+	background: #aaaaaa;
+	opacity: .3;
+}
+.jqueryUIWidgetized .ui-widget-shadow {
+	-webkit-box-shadow: 0px 0px 5px #666666;
+	box-shadow: 0px 0px 5px #666666;
+}
+</style>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#767676">
+  
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="apple-itunes-app" content="app-id=480883488"><link rel="manifest" href="https://canvas.uchicago.edu/web-app-manifest/manifest.json">
+  <meta name="sentry-trace" content="2b6dcb189e2b40a087f69a40be6d4e18-ff0b1012d9644a14-0">
+  <title>Project Milestone 1</title>
+
+  <link rel="preload" href="https://du11hjcvx0uqb.cloudfront.net/dist/fonts/lato/extended/Lato-Regular-bd03a2cc27.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+  <link rel="preload" href="https://du11hjcvx0uqb.cloudfront.net/dist/fonts/lato/extended/Lato-Bold-cccb897485.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+  <link rel="preload" href="https://du11hjcvx0uqb.cloudfront.net/dist/fonts/lato/extended/Lato-Italic-4eb103b4d1.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+  <link rel="stylesheet" href="./Project Milestone 1_files/fonts-eb4a10fb18.css" media="screen">
+  <link rel="stylesheet" href="./Project Milestone 1_files/variables-9dec371ad57e3dd0396f0b2eddb63479.css" media="all">
+  <link rel="stylesheet" href="./Project Milestone 1_files/common-0b407277f8.css" media="all">
+  <link rel="stylesheet" href="./Project Milestone 1_files/assignments_2_student-7b9ee077b3.css" media="screen">
+  <link rel="apple-touch-icon" href="https://du11hjcvx0uqb.cloudfront.net/dist/images/apple-touch-icon-585e5d997d.png">
+  <link rel="icon" type="image/x-icon" href="https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico">
+  <link rel="stylesheet" href="./Project Milestone 1_files/ek.css" media="all">
+  
+  <script type="text/javascript" async="" src="./Project Milestone 1_files/js"></script><script async="" src="./Project Milestone 1_files/widgetize-canvas-lms-user-content"></script><script async="" src="./Project Milestone 1_files/analytics.js.download"></script><script>if (navigator.userAgent.match(/(MSIE|Trident\/)/)) location.replace('/ie-is-not-supported.html')</script>
+  <script>
+    INST = {"environment":"production","allowMediaComments":true,"kalturaSettings":{"domain":"nv.instructuremedia.com","resource_domain":"nv.instructuremedia.com","rtmp_domain":"iad.rtmp.instructuremedia.com","partner_id":"9","subpartner_id":"0","player_ui_conf":"0","kcw_ui_conf":"0","upload_ui_conf":"0","max_file_size_bytes":534773760,"do_analytics":false,"hide_rte_button":false,"js_uploader":true},"logPageViews":true,"editorButtons":[{"name":"Commons Favorites","id":151,"favorite":false,"url":"https://lor.instructure.com/api/lti/favorite-resources","icon_url":"https://lor.instructure.com/img/icon_commons.png","canvas_icon_class":null,"width":800,"height":400,"use_tray":true,"on_by_default":false,"description":"\u003cp\u003eFind and share course content\u003c/p\u003e\n"},{"name":"Box","id":172,"favorite":true,"url":"https://www.edu-apps.org/box/","icon_url":"https://www.edu-apps.org/assets/lti_box_engine/icon.png","canvas_icon_class":null,"width":430,"height":200,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eEmbed files from Box\u003c/p\u003e\n"},{"name":"LibApps Library Content","id":185,"favorite":false,"url":"https://uchicago.libapps.com/libapps/lti_launch_manual.php","icon_url":"https://libapps.s3.amazonaws.com/apps/libapps/images/favicon_lti.png","canvas_icon_class":null,"width":800,"height":600,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eAdd content from LibGuides, E-Reserves, LibCal, and LibAnswers directly into your LMS course pages.\u003c/p\u003e\n"},{"name":"Google Drive (LTI 1.3)","id":3178,"favorite":false,"url":"https://assignments.google.com/lti/a","icon_url":"https://www.gstatic.com/images/branding/productlogos/drive_2026/v2/web-96dp/logo_drive_2026_color_2x_web_96dp.png","canvas_icon_class":null,"width":690,"height":530,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eCollect, analyze, and grade student work with Google Assignments\u003c/p\u003e\n"},{"name":"LinkedIn Learning","id":7808,"favorite":false,"url":"https://www.linkedin.com/checkpoint/enterprise/lti/57690273/auth/62959297/7018298470604185600","icon_url":"https://static-exp1.licdn.com/sc/h/3dio89ba7ceqktt0kek3tla5w","canvas_icon_class":null,"width":1000,"height":800,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eLinkedIn Learning for LTI 1.3\u003c/p\u003e\n"},{"name":"JoVE LTI Tool","id":10020,"favorite":false,"url":"https://lti.jove.com","icon_url":"https://www.jove.com/img/favicon.ico","canvas_icon_class":null,"width":800,"height":400,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eThis is a recommendation, but any value is allowed\u003c/p\u003e\n"},{"name":"SAGE Vantage","id":12654,"favorite":false,"url":"https://vantage.sagepub.com/lti1p3/tool/kIkeEmQNnB7xTEVZ","icon_url":"https://vantage.sagepub.com/images/sagent/Bird-blue-right.svg","canvas_icon_class":null,"width":1000,"height":1000,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eSAGE Vantage 1.3 Tool\u003c/p\u003e\n"},{"name":"Pearson Links","id":13218,"favorite":false,"url":"https://interop.pearson.com/launch","icon_url":"https://www.pearson.com/content/dam/global/shared/brand/evolution/favicons/favicon-light-20.png","canvas_icon_class":null,"width":800,"height":400,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eAccess Pearson\u003c/p\u003e\n"},{"name":"Insert Whiteboard or Diagram","id":15549,"favorite":false,"url":"https://integration.lucid.app/canvas/lti/launchTool","icon_url":"https://cdn-cashy-static-assets.lucidchart.com/lucid/logos/Lucid-L.svg","canvas_icon_class":{"text":"Insert Whiteboard or Diagram","labels":{"da":"Insert Whiteboard or Diagram","de":"Whiteboard oder Diagramm einfügen","en":"Insert Whiteboard or Diagram","es":"Inserta pizarra o diagrama","fr":"Insérer un tableau blanc ou un diagramme","ja":"ホワイトボードまたは図を挿入","ko":"화이트보드 또는 다이어그램 삽입","nl":"Voeg een whiteboard of diagram toe.","no":"Insert Whiteboard or Diagram","pt":"Insira quadro branco ou diagrama","ru":"Вставьте доску или схему","zh":"Insert Whiteboard or Diagram","es-LA":"Inserta pizarra o diagrama","fr-FR":"Insérer un tableau blanc ou un diagramme","it-IT":"Inserisci lavagna o diagramma","pl-PL":"Wstaw tablicę lub diagram","pt-BR":"Insira quadro branco ou diagrama","sv-SE":"Infoga whiteboard eller diagram","zh-CN":"Insert Whiteboard or Diagram","zh-TW":"Insert Whiteboard or Diagram"},"icon_url":"https://cdn-cashy-static-assets.lucidchart.com/lucid/logos/Lucid-L.svg","placement":"editor_button","message_type":"LtiDeepLinkingRequest","custom_fields":{},"target_link_uri":"https://integration.lucid.app/canvas/lti/rce/create"},"width":1200,"height":800,"use_tray":null,"on_by_default":true,"description":"\u003cp\u003eInsert Lucid documents in Canvas\u003c/p\u003e\n"},{"name":"Panopto Video","id":15728,"favorite":true,"url":"https://uchicago.hosted.panopto.com/Panopto/LTI/LTI.aspx","icon_url":"https://static-contents.panopto.com/prod/panopto_logo_canvas_tool_50x50.png","canvas_icon_class":null,"width":900,"height":200,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003ePanopto Video LTI 1.3\u003c/p\u003e\n"},{"name":"myBusinessCourse Resource Selection","id":15761,"favorite":false,"url":"https://mybusinesscourse.com/platform/local/integrations/lti.php","icon_url":"https://mybusinesscourse.com/ublish/client/cpb/images/link_logo.png","canvas_icon_class":null,"width":1200,"height":1200,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003emyBusinessCourse LTI 1.3\u003c/p\u003e\n"},{"name":"Microsoft Education","id":16880,"favorite":false,"url":"https://m365lti.edu.cloud.microsoft","icon_url":"https://res-sdf.cdn.office.net/onedrivelti/public/favicon-32x32.png","canvas_icon_class":null,"width":950,"height":650,"use_tray":false,"on_by_default":false,"description":"\u003cp\u003eMicrosoft 365 LTI\u003c/p\u003e\n"}]};
+    ENV = {"ASSET_HOST":"https://du11hjcvx0uqb.cloudfront.net","active_brand_config_json_url":"https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/fe2457ff8b4ca3ec1417a50bd5da8922/variables-9dec371ad57e3dd0396f0b2eddb63479.json","active_brand_config":{"md5":"fe2457ff8b4ca3ec1417a50bd5da8922","variables":{"ic-brand-primary":"#800000","ic-brand-button--secondary-bgd":"#642822","ic-brand-global-nav-bgd":"#767676","ic-brand-global-nav-logo-bgd":"#642822","ic-brand-header-image":"https://instructure-uploads.s3.amazonaws.com/account_23490000000000001/attachments/94286/shield.cmyk.reversed.png?AWSAccessKeyId=AKIAJFNFXH2V2O7RPCAA\u0026Expires=1941800704\u0026Signature=UMFgyK223WwtXIfmSeqYTDFxDNY%3D\u0026response-cache-control=Cache-Control%3Amax-age%3D473364000.0%2C%20public\u0026response-expires=473364000.0","ic-brand-watermark-opacity":"0","ic-brand-right-sidebar-logo":"https://instructure-uploads.s3.amazonaws.com/account_23490000000000001/attachments/94311/wordmark.gothic.rgb.maroon.png?AWSAccessKeyId=AKIAJFNFXH2V2O7RPCAA\u0026Expires=1941807709\u0026Signature=EKd2XZunvzZbPkDiQK7TJoRt9sw%3D\u0026response-cache-control=Cache-Control%3Amax-age%3D473364000.0%2C%20public\u0026response-expires=473364000.0","ic-brand-Login-body-bgd-color":"#800000","ic-brand-Login-logo":"https://instructure-uploads.s3.amazonaws.com/account_23490000000000001/attachments/104711/bw_gothic_canvas_5x2.png?AWSAccessKeyId=AKIAJFNFXH2V2O7RPCAA\u0026Expires=1946716662\u0026Signature=JQg9JPrCY0JYKJDkdHVuKFBk9do%3D\u0026response-cache-control=Cache-Control%3Amax-age%3D473364000.0%2C%20public\u0026response-expires=473364000.0"},"share":false,"name":null,"created_at":"2024-08-22T09:52:29-05:00","js_overrides":"https://instructure-uploads.s3.amazonaws.com/account_23490000000000001/attachments/11615174/PopeTech_SensusAccess_082224.js","css_overrides":"https://instructure-uploads.s3.amazonaws.com/account_23490000000000001/attachments/731607/ek.css","parent_md5":null,"mobile_js_overrides":"","mobile_css_overrides":""},"confetti_branding_enabled":false,"url_to_what_gets_loaded_inside_the_tinymce_editor_css":["https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/fe2457ff8b4ca3ec1417a50bd5da8922/variables-9dec371ad57e3dd0396f0b2eddb63479.css","https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/new_styles_normal_contrast/bundles/what_gets_loaded_inside_the_tinymce_editor-22bd6126d9.css","https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/no_variables/bundles/fonts-eb4a10fb18.css"],"url_for_high_contrast_tinymce_editor_css":["https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/default/variables-high_contrast-9dec371ad57e3dd0396f0b2eddb63479.css","https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/new_styles_high_contrast/bundles/what_gets_loaded_inside_the_tinymce_editor-4e2d1cef91.css","https://du11hjcvx0uqb.cloudfront.net/dist/brandable_css/no_variables/bundles/fonts-eb4a10fb18.css"],"captcha_site_key":"6LftyLgZAAAAAC10tel8XGucbApMIY8-uFB_yVcN","current_user_id":"311604","current_user_global_id":"23490000000311604","current_user_uuid":"YviZU4ysZiNDOdQU8lnGv1fso7QnjRauMtpbnEEl","current_user_usage_metrics_id":"44d20c4f6fe6716242ad0fb733a82cfbae728ebc3391025d85f4731e20bc3543","current_user_roles":["user","student","observer"],"current_user_granular_roles":["user","student","observer"],"current_user_is_student":true,"current_user_types":[],"current_user_disabled_inbox":false,"current_user_visited_tabs":null,"discussions_reporting":true,"portfolio_notifications":false,"files_domain":"cluster35.canvas-user-content.com","group_information":null,"DOMAIN_ROOT_ACCOUNT_ID":"23490000000000001","DOMAIN_ROOT_ACCOUNT_UUID":"Ok0GrV1qAYbyFNV6eFfXhlP3vqsviXTaNQluzyAj","CAREER_THEME_URL":null,"CAREER_DARK_THEME_URL":null,"k12":false,"help_link_name":"Help","help_link_icon":"help","ADA_CHATBOT_ENABLED":true,"use_high_contrast":false,"auto_show_cc":false,"disable_celebrations":false,"disable_keyboard_shortcuts":false,"LTI_LAUNCH_FRAME_ALLOWANCES":["geolocation *","microphone *","camera *","midi *","encrypted-media *","autoplay *","clipboard-write *","display-capture *","fullscreen *"],"DEEP_LINKING_POST_MESSAGE_ORIGIN":"https://canvas.uchicago.edu","comment_library_suggestions_enabled":false,"SETTINGS":{"open_registration":true,"collapse_global_nav":true,"release_notes_badge_disabled":false,"can_add_pronouns":true,"show_sections_in_course_tray":true,"enable_content_a11y_checker":false,"suppress_assignments":false},"RAILS_ENVIRONMENT":"production","use_dyslexic_font":false,"widget_dashboard_overridable":false,"IN_PACED_COURSE":false,"SENTRY_FRONTEND":{"dsn":"https://355a1d96717e4038ac25aa852fa79a8f@relay-iad.sentry.insops.net/388","org_slug":"instructure","base_url":"https://sentry.insops.net","normalized_route":"/courses/{course_id}/assignments/{id}","errors_sample_rate":"0.005","traces_sample_rate":"0.005","url_deny_pattern":"instructure-uploads.*amazonaws.com","revision":"canvas-lms@20261021.1315"},"DATA_COLLECTION_ENDPOINT":"https://canvas-frontend-data-iad-prod.inscloudgate.net/submit","DOMAIN_ROOT_ACCOUNT_SFID":"001A000000Yz0aiIAB","DIRECT_SHARE_ENABLED":false,"CAN_VIEW_CONTENT_SHARES":false,"FEATURES":{"account_level_blackout_dates":false,"assignment_edit_placement_not_on_announcements":false,"a11y_checker_ga2_features":true,"block_content_editor_toolbar_reorder":false,"clarify_developer_key_token_count":true,"commons_new_quizzes":true,"create_external_apps_side_tray_overrides":false,"dashboard_graphql_integration":false,"developer_key_user_agent_alert":true,"disallow_threaded_replies_fix_alert":true,"disallow_threaded_replies_manage":true,"discussion_ai_survey_link":false,"discussion_checkpoints":false,"discussion_permalink":true,"enhanced_course_creation_account_fetching":false,"explicit_latex_typesetting":false,"feature_flag_ui_sorting":true,"files_a11y_rewrite":true,"files_a11y_rewrite_toggle":true,"files_a11y_folder_duplicates":true,"horizon_course_setting":false,"instui_for_import_page":true,"instui_header":false,"media_links_use_attachment_id":true,"multiselect_gradebook_filters":true,"new_quizzes_media_type":true,"new_quizzes_navigation_updates":true,"practice_quizzes":false,"non_admin_access_token_expiration":true,"permanent_page_links":true,"rce_a11y_resize":true,"rce_find_replace":true,"require_mfa_verification_for_removal":false,"render_both_to_do_lists":false,"scheduled_feedback_releases":true,"speedgrader_studio_media_capture":true,"validate_call_to_action":false,"block_content_editor_ai_alt_text":true,"ux_list_concluded_courses_in_bp":true,"a11y_checker_ga1":false,"accessibility_automatic_scanning":false,"account_level_mastery_scales":false,"ai_rubrics":false,"ams_root_account_integration":false,"ams_advanced_content_organization":false,"canvas_apps_api_edit":false,"buttons_and_icons_root_account":true,"canvas_apps_api_keys":false,"canvas_apps_sub_account_access":true,"checkpoints_grading_periods":false,"cookie_consent_necessary":false,"course_backup_reminders":false,"course_pace_allow_bulk_pace_assign":false,"course_pace_download_document":false,"course_pace_draft_state":false,"course_pace_pacing_status_labels":false,"course_pace_pacing_with_mastery_paths":false,"course_pace_time_selection":false,"course_pace_weighted_assignments":false,"course_paces_skip_selected_days":false,"create_course_subaccount_picker":false,"disable_iframe_sandbox_file_show":false,"discussion_insights":false,"discussion_summary":false,"extended_submission_state":false,"file_verifiers_for_quiz_links":true,"grading_rubrics_pagination":false,"institutional_tags":false,"instui_nav":false,"login_registration_ui_identity":false,"lock_lti_registrations":true,"lti_apps_page_instructors":false,"lti_asset_processor":true,"lti_asset_processor_discussions":false,"lti_deactivate_registrations":true,"lti_link_to_apps_from_developer_keys":true,"lti_registrations_next":true,"lti_registrations_templates":false,"lti_registrations_usage_data":true,"lti_registrations_usage_data_dev":false,"lti_registrations_usage_data_low_usage":false,"lti_registrations_usage_tab":false,"lti_toggle_placements":true,"substitution_variable_display":false,"migrate_to_new_quizzes_by_default":false,"mobile_offline_mode":true,"modules_requirements_allow_percentage":false,"nav_menu_links":true,"new_account_reports_ui":false,"new_quizzes_ai_quiz_file_import":false,"new_quizzes_ai_quiz_generation":false,"new_quizzes_buildless_navigation":false,"new_quizzes_migration":true,"non_scoring_rubrics":true,"notebook":true,"oak_for_admins":false,"oak_for_teachers":false,"product_tours":false,"project_lhotse":false,"rce_asr_captioning_improvements":false,"rce_lite_enabled_speedgrader_comments":true,"rce_transform_loaded_content":false,"react_discussions_post":true,"redirect_tool_migration":false,"require_migration_to_new_quizzes":false,"restrict_student_access":false,"rubric_criterion_range":true,"rubrics_page_pagination":false,"scheduled_page_publication":true,"send_usage_metrics":true,"send_usage_metrics_after_consent":false,"smart_search":false,"top_navigation_placement":false,"translate_inbox_messages":false,"translation":false,"youtube_migration":false,"educator_dashboard":false,"widget_dashboard":true,"default_discussion_options":false,"course_navigation_and_feature_options_permissions":false,"developer_key_public_client_ui":true,"developer_key_jwk_url":true,"developer_key_expiration":true,"api_scopes_text_paste":true,"account_survey_notifications":true,"embedded_release_notes":false,"pendo_extended":false,"ai_experiences":false,"canvas_k6_theme":false,"lti_asset_processor_course":false,"new_math_equation_handling":true,"youtube_overlay":false,"rce_studio_embed_improvements":true,"a11y_checker_ai_table_caption_generation":false,"a11y_checker_ai_alt_text_generation":false,"a11y_checker_close_issues":true,"a11y_checker_additional_resources":true,"peer_review_allocation_and_grading":false},"EXPECTED_USAGE_METRICS_BEHAVIOR":"track_usage","PRE_COOKIE_CONSENT":"true","PENDO_APP_ID":"1ca366f1-739e-4565-52d2-9e6f6a8d438f","PENDO_APP_ENV":"io","PRE_FUNCTIONAL_COOKIE_CONSENT":"true","current_user":{"id":"311604","anonymous_id":"6ofo","display_name":"Abdulrahman Almulhim","avatar_image_url":"https://canvas.uchicago.edu/images/messages/avatar-50.png","html_url":"https://canvas.uchicago.edu/about/311604","pronouns":null,"avatar_is_fallback":true,"email":"almulhim@uchicago.edu"},"current_user_is_admin":false,"page_view_update_url":"/page_views/71a26711-ab23-404b-9e41-ac6d64e8b8b5?page_view_token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpIjoiNzFhMjY3MTEtYWIyMy00MDRiLTllNDEtYWM2ZDY0ZThiOGI1IiwidSI6MjM0OTAwMDAwMDAzMTE2MDQsImMiOiIyMDI2LTEwLTIzVDA1OjIxOjE2Ljk2WiJ9.y7VNhvko8WKSbyCM3SpdrJlhCdIS8fJAF3xK4EZYe-8","context_asset_string":"course_75218","ping_url":"https://canvas.uchicago.edu/api/v1/courses/75218/ping","TIMEZONE":"America/Chicago","CONTEXT_TIMEZONE":"America/Chicago","LOCALES":["en"],"BIGEASY_LOCALE":"en_US","FULLCALENDAR_LOCALE":"en","MOMENT_LOCALE":"en","rce_auto_save_max_age_ms":86400000,"K5_USER":false,"USE_CLASSIC_FONT":false,"K5_HOMEROOM_COURSE":false,"K5_SUBJECT_COURSE":false,"OAK_SESSION_KEY":"igniteAgent","LOCALE_TRANSLATION_FILE":"https://du11hjcvx0uqb.cloudfront.net/dist/javascripts/translations/en-423811a925.json","ACCOUNT_ID":"305","user_cache_key":"a025a079c16936d216467e1604771be0ba367e94e8c912d58d3024493d6ddd37e6ae5ada244c1cdb5fe9fafc1f39ae2befa4021b38f899aaecc0a7edaf183b43","horizon_course":false,"HORIZON_ACCOUNT":false,"USAGE_METRICS_AWS_REGION":"us-east-1","current_context":{"id":"75218","name":"MPCS 57220 1 (Autumn 2026) Agentic AI Engineering","type":"Course","url":"https://canvas.uchicago.edu/courses/75218"},"ASSIGNMENT_POINTS_POSSIBLE":null,"media_comment_asset_string":"user_311604","ASSET_PROCESSOR_EULA_LAUNCH_URLS":[],"OBSERVER_OPTIONS":{"OBSERVED_USERS_LIST":[{"id":"311604","name":"Abdulrahman Almulhim","created_at":"2025-05-09T03:33:43-05:00","sortable_name":"Almulhim, Abdulrahman","short_name":"Abdulrahman Almulhim","avatar_url":"https://canvas.uchicago.edu/images/messages/avatar-50.png"}],"CAN_ADD_OBSERVEE":false},"enrollment_state":"active","can_submit_assignment_from_section":true,"stickers_enabled":false,"RICH_CONTENT_APP_HOST":"rich-content-iad.inscloudgate.net","JWT":"ZXlKaGJHY2lPaUprYVhJaUxDSmxibU1pT2lKQk1qVTJSME5OSWl3aWNtVm5hVzl1SWpvaWRYTXRaV0Z6ZEMweElpd2laVzUyYVhKdmJtMWxiblFpT2lKd2NtOWtkV04wYVc5dUluMC4uaXloLXNpRkNXNHZ4Q1lwei50Yzh3Z29maW5RaVBIaXJwNllEVHg1UUxrcHNfTklVbWMxRHBnYm42NC1NTTBjeWtDMGo0VUdNdFhEcXRmNWlDUy11azBfcXJxVmhWWUs3SmRCWHZCdEZnV29WdUpFMzI3TDJvNXdzNTRXLUxQZ1diVVQzcUdIS01FUUVhR3BxeTA2aDYxTjVydHpER0NUelFOTmZLR01VRDR3UnV3ZTl0VUFKSDVmUnRwUS11Yk9PRmNhekszdTF4cFlGMjZKQ01FNGZNQWxNVW84TEJ4eHdXLXY2V1lJOGxSMG9HY2ZOTklGRzBkTTNhSDJYak1XRkV4VjZKWkNHT0dKa251V0oyZlhrYlFReGI0V3pNRFBES2F2NDIwVGVhUlpYWTB5WXlPRVdJQVdvNExwVDY3XzVVM2hNcWVwT2w5Rkh4U0hQeDRMb0JWM1ZSU2txdWp0ckRmWEFFNXdoT2s5YW9FZjFhcHdrM21qMjYwLTFKNnZqcXhieEhidlVVYXRjaTNKdVFJYmZ4TWVIU3ZvZ05yVHN6ZUxrYko3ZmhoaVpJRVBRNjh3Qk1Reko1RUgwczN2S2hzSWU2U0JUSjBFY25lSXk2OTlvWml2bVk3TkJLbXF2ZG1OUmd5eERnTWltU1I3M0RXY1NjNXhWejhWamMzZHpzbVkzNEtfT09HemdOWVhHelp4anRVY3BCMnZHOGZfS2lEQTJ3SlhCbHBLdndyUkNwSmd1enB5YWVWSzdDV3pZV0YtMTZIdk5vSXJFMDlUZUw4c0ZEOUJsa2VLS0RaNWNmWDJ6OFpwdFpvc0UxdVNhVE9OYVpMTS1hdE0tTFF2NE5kTzF3RWNKTXVWbUlZcUg2UkE0Uld1bEJBMUFOd1hpQ1dmQVdWZWRDZUJ2Qy0tR2RiSkd3TGdGZXBDaGpMbnJzX2FKQUYtOVUxeEU5dDk0UTQ5MTlzSkNFcUpzV2QzYXBrVU83LXlOSnRHNlBaeVNJenEzU0RPT3NIZDE0ZjlWUUt0bDJLYlU1Z09lV1hOU1R1YkhXTEdrUTBHX2ZxbE1vZUhteHNhWWszRW1DWnNSekE5Z1ZpdkJIRlAtLW40eVg0RjhXT3V4czQxV0pXNl9iVzN6SjdQbmJJRWF5OXJIWHYxZlRIamptdGE1cTlzcnVCNWREc0tmbi0yajB4TXQtaHpSVzBod1dwN2JaUHVwWTBDUGNiWXlublM0aVpQdGwtUjVKcmxjeXdvTC1zTW5iTDBJaV9ldkRBWXMuMWZFY3Q4R3JlZGlmSV9ITzl5aDZJQQ==","RICH_CONTENT_CAN_UPLOAD_FILES":false,"RICH_CONTENT_CAN_EDIT_FILES":false,"RICH_CONTENT_FILES_TAB_DISABLED":false,"RICH_CONTENT_NAV_TABS":{"pages":true,"assignments":true,"quizzes":true,"announcements":true,"discussions":true,"modules":true},"RICH_CONTENT_INST_RECORD_TAB_DISABLED":false,"a2_student_view":true,"peer_review_mode_enabled":false,"peer_review_available":false,"peer_display_name":"Abdulrahman Almulhim","restrict_quantitative_data":false,"grading_scheme":[["A",0.94],["A-",0.9],["B+",0.87],["B",0.84],["B-",0.8],["C+",0.77],["C",0.74],["C-",0.7],["D+",0.67],["D",0.64],["D-",0.61],["F",0.0]],"points_based":false,"scaling_factor":1.0,"enhanced_rubrics_enabled":true,"course_pacing_enabled":false,"peer_review_allocation_and_grading":false,"belongs_to_unpublished_module":false,"ASSIGNMENT_ID":"921328","CONFETTI_ENABLED":false,"EMOJIS_ENABLED":false,"EMOJI_DENY_LIST":"","COURSE_ID":"75218","ISOBSERVER":false,"PREREQS":{},"SUBMISSION_ID":"U3VibWlzc2lvbi0zNjc2NjEwMw==","badge_counts":{"submissions":0},"notices":[],"active_context_tab":"assignments"};
+    BRANDABLE_CSS_HANDLEBARS_INDEX = [["new_styles_normal_contrast","new_styles_normal_contrast_rtl","new_styles_normal_contrast_dyslexic","new_styles_normal_contrast_dyslexic_rtl","new_styles_high_contrast","new_styles_high_contrast_rtl","new_styles_high_contrast_dyslexic","new_styles_high_contrast_dyslexic_rtl"],{"10":["d23393c03d","bd6f348c95",0,1,0,1,0,1],"15":["8e901305e1","c1944a4be0",0,1,0,1,0,1],"19":["df5777ed9c"],"61":["4e217d8c34","6f764d0b06",0,1,"f417b7a963","c776fb4e9b",4,5],"67":["baa4802ef6","82090e0afa",0,1,0,1,0,1],"71":["e3f2dff066","011e1595e5",0,1,"92a6b79610","1088e12640",4,5],"c2":["402203a2ae"],"08":["64bff5a97d"],"f2":["51574f9b13"],"e2":["79d37f210d"],"9f":["1f56efcf92",0,0,0,0,0,0,0],"0c":["fceec3ee91","158a5ba572",0,1,0,1,0,1],"f0":["d5caf89bf0",0,0,0,0,0,0,0],"1d":["470cefbe8a","d5a7c454d6",0,1,0,1,0,1],"da":["44f55e6d41","1d45016523",0,1,"397e4302b9","ed01088b07",4,5],"c5":["c503856284","596e85a72e",0,1,"a6f0f11b5e","f4a9821d32",4,5],"1e":["624cab7096","73ae39026e",0,1,"a2d25d8708","2872ebc25c",4,5],"06":["9a29bbf2ce","102d937bd1",0,1,0,1,0,1],"2b":["c2eee620fe","d363096eb8",0,1,"6ce1b668de","283d26dd84",4,5],"c8":["415fa5e02a","96f2010fa1",0,1,"3e8f413c02","b23818c533",4,5],"2c":["641bd86790",0,0,0,0,0,0,0]}];
+      Object.defineProperty(window, 'REMOTES', {
+        value: (function deepFreeze(o) {
+          if (o && typeof o === 'object') {
+            for (var k in o) deepFreeze(o[k]);
+            Object.freeze(o);
+          }
+          return o;
+        })({}),
+        writable: false,
+        configurable: false,
+        enumerable: true,
+      });
+  </script>
+  <script type="text/javascript">
+    window.CANVAS_COOKIE_CONSENT_STATE = true;
+    window.CANVAS_FUNCTIONAL_COOKIE_CONSENT_STATE = true;
+  </script>
+  <script src="./Project Milestone 1_files/variables-9dec371ad57e3dd0396f0b2eddb63479.js.download" defer="defer"></script><script src="./Project Milestone 1_files/Chicago-7bd45e9e15.js.download" defer="defer"></script><script src="./Project Milestone 1_files/Chicago-7bd45e9e15.js.download" defer="defer"></script><script src="./Project Milestone 1_files/en_US-72c7f8f463.js.download" defer="defer"></script>
+  <script src="./Project Milestone 1_files/48040-entry-b20e46e1b948effa.js.download" crossorigin="anonymous" defer="defer"></script><script src="./Project Milestone 1_files/main-entry-5970d65c1c96c8fd.js.download" crossorigin="anonymous" defer="defer"></script>
+<script>
+//<![CDATA[
+(window.bundles || (window.bundles = [])).push('assignments_show_student');
+(window.bundles || (window.bundles = [])).push('navigation_header');
+//]]>
+</script>
+  
+<style type="text/css"></style><script type="text/javascript" src="./Project Milestone 1_files/BlueCanvas.min.js.download"></script><script type="text/javascript" src="./Project Milestone 1_files/uchicago.js.download"></script><script type="text/javascript" src="./Project Milestone 1_files/ally.fd98a86adf2e7af94991.js.download"></script><link rel="stylesheet" href="./Project Milestone 1_files/canvas.8739d66f293b329aade8.css"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/54676-chunk-244c1332fc87d082.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/3870-chunk-8e658057ca5a3e17.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/89543-chunk-908d854d49c595f0.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/67489-chunk-e4f6938016de6155.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/58524-chunk-435d6148946a19e1.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/20900-chunk-98e5d3efd05f70b5.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/49009-chunk-a3f102ede8095dd9.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/23281-chunk-18f79b80a7a24ccd.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/TextEntry-chunk-19db6e3ba56dd493.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/51573-chunk-da53b58578992915.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/73764-chunk-8bbec56fb114ada9.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/30182-chunk-4a0ad990c1e4e6eb.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/24858-chunk-c35300ddc6bc22ee.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/51849-chunk-b83ae13efe8f2ab6.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/82324-chunk-511d1e5c5bcabcc0.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/CommentsTrayBody-chunk-5386683765402fd3.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/MediaAttempt-chunk-315db639e546332c.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/90374-chunk-cfa63b016c77965d.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/29220-chunk-080610ba2b25d391.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/FileUpload-chunk-1ccd7a46cb0bf4e1.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/UrlEntry-chunk-e78d20e7010e247f.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/71236-chunk-78b4872003eecdb6.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/RubricTab-chunk-ff48870de019ef20.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/LoggedOutTabs-chunk-14434dae54561275.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/RubricsQuery-chunk-9653a45e0a1dd8b0.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/FilePreview-chunk-b0d570a9faa1d17e.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/ExternalToolSubmission-chunk-1b30f449c7151728.js"><link rel="prefetch" as="script" href="https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/StudentAnnotationAttempt-chunk-81eaf0b9e3c08ef8.js"><style data-emotion="css" data-s=""></style><style type="text/css">.mejs-offscreen{clip:rect(1px 1px 1px 1px);clip:rect(1px,1px,1px,1px);clip-path:polygon(0px 0,0 0,0 0,0 0);position:absolute!important;height:1px;width:1px;overflow:hidden}.mejs-container{position:relative;background:#000;font-family:Helvetica,Arial,serif;text-align:left;vertical-align:top;text-indent:0}.mejs-fill-container,.mejs-fill-container .mejs-container{width:100%;height:100%}.mejs-fill-container{overflow:hidden}.mejs-container:focus{outline:0}.me-plugin{position:absolute}.mejs-embed,.mejs-embed body{width:100%;height:100%;margin:0;padding:0;background:#000;overflow:hidden}.mejs-fullscreen{overflow:hidden!important}.mejs-container-fullscreen{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:1000}.mejs-container-fullscreen .mejs-mediaelement,.mejs-container-fullscreen video{width:100%;height:100%}.mejs-clear{clear:both}.mejs-background{position:absolute;top:0;left:0}.mejs-mediaelement{position:absolute;top:0;left:0;width:100%;height:100%}.mejs-poster{position:absolute;top:0;left:0;background-size:contain;background-position:50% 50%;background-repeat:no-repeat}:root .mejs-poster img{display:none}.mejs-poster img{border:0;padding:0}.mejs-overlay{position:absolute;top:0;left:0}.mejs-overlay-play{cursor:pointer}.mejs-overlay-button{position:absolute;top:50%;left:50%;width:100px;height:100px;margin:-50px 0 0 -50px;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/ab412966d30a966c.svg) no-repeat}.no-svg .mejs-overlay-button{background-image:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/403b9897d2f9584a.png)}.mejs-overlay:hover .mejs-overlay-button{background-position:0 -100px}.mejs-overlay-loading{position:absolute;top:50%;left:50%;width:80px;height:80px;margin:-40px 0 0 -40px;background:#333;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(0,0,0,.9);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(50,50,50,.9)),to(rgba(0,0,0,.9)));background:-webkit-linear-gradient(top,rgba(50,50,50,.9),rgba(0,0,0,.9));background:-moz-linear-gradient(top,rgba(50,50,50,.9),rgba(0,0,0,.9));background:-o-linear-gradient(top,rgba(50,50,50,.9),rgba(0,0,0,.9));background:-ms-linear-gradient(top,rgba(50,50,50,.9),rgba(0,0,0,.9));background:linear-gradient(rgba(50,50,50,.9),rgba(0,0,0,.9))}.mejs-overlay-loading span{display:block;width:80px;height:80px;background:transparent url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/3d2aa6c0efad5113.gif) 50% 50% no-repeat}.mejs-container .mejs-controls{position:absolute;list-style-type:none;margin:0;padding:0;bottom:0;left:0;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(0,0,0,.7);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(50,50,50,.7)),to(rgba(0,0,0,.7)));background:-webkit-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:-moz-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:-o-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:-ms-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:linear-gradient(rgba(50,50,50,.7),rgba(0,0,0,.7));height:30px;width:100%}.mejs-container .mejs-controls div{list-style-type:none;background-image:none;display:block;float:left;margin:0;padding:0;width:26px;height:26px;font-size:11px;line-height:11px;font-family:Helvetica,Arial,serif;border:0}.mejs-controls .mejs-button button{cursor:pointer;display:block;font-size:0;line-height:0;text-decoration:none;margin:7px 5px;padding:0;position:absolute;height:16px;width:16px;border:0;background:transparent url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/e63625629c427008.svg) no-repeat}.no-svg .mejs-controls .mejs-button button{background-image:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/21af56cf08cc9170.png)}.mejs-controls .mejs-button button:focus{outline:dotted 1px #999}.mejs-container .mejs-controls .mejs-time{color:#fff;display:block;height:17px;width:auto;padding:10px 3px 0;overflow:hidden;text-align:center;-moz-box-sizing:content-box;-webkit-box-sizing:content-box;box-sizing:content-box}.mejs-container .mejs-controls .mejs-time a{color:#fff;font-size:11px;line-height:12px;display:block;float:left;margin:1px 2px 0 0;width:auto}.mejs-controls .mejs-play button{background-position:0 0}.mejs-controls .mejs-pause button{background-position:0 -16px}.mejs-controls .mejs-stop button{background-position:-112px 0}.mejs-controls div.mejs-time-rail{direction:ltr;width:200px;padding-top:5px}.mejs-controls .mejs-time-rail span,.mejs-controls .mejs-time-rail a{display:block;position:absolute;width:180px;height:10px;-webkit-border-radius:2px;-moz-border-radius:2px;border-radius:2px;cursor:pointer}.mejs-controls .mejs-time-rail .mejs-time-total{margin:5px;background:#333;background:rgba(50,50,50,.8);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(30,30,30,.8)),to(rgba(60,60,60,.8)));background:-webkit-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:-moz-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:-o-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:-ms-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:linear-gradient(rgba(30,30,30,.8),rgba(60,60,60,.8))}.mejs-controls .mejs-time-rail .mejs-time-buffering{width:100%;background-image:-o-linear-gradient(-45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);background-image:-webkit-gradient(linear,0 100%,100% 0,color-stop(0.25,rgba(255,255,255,.15)),color-stop(0.25,transparent),color-stop(0.5,transparent),color-stop(0.5,rgba(255,255,255,.15)),color-stop(0.75,rgba(255,255,255,.15)),color-stop(0.75,transparent),to(transparent));background-image:-webkit-linear-gradient(-45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);background-image:-moz-linear-gradient(-45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);background-image:-ms-linear-gradient(-45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);background-image:linear-gradient(-45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);-webkit-background-size:15px 15px;-moz-background-size:15px 15px;-o-background-size:15px 15px;background-size:15px 15px;-webkit-animation:buffering-stripes 2s linear infinite;-moz-animation:buffering-stripes 2s linear infinite;-ms-animation:buffering-stripes 2s linear infinite;-o-animation:buffering-stripes 2s linear infinite;animation:buffering-stripes 2s linear infinite}@-webkit-keyframes buffering-stripes{from{background-position:0 0}to{background-position:30px 0}}@-moz-keyframes buffering-stripes{from{background-position:0 0}to{background-position:30px 0}}@-ms-keyframes buffering-stripes{from{background-position:0 0}to{background-position:30px 0}}@-o-keyframes buffering-stripes{from{background-position:0 0}to{background-position:30px 0}}@keyframes buffering-stripes{from{background-position:0 0}to{background-position:30px 0}}.mejs-controls .mejs-time-rail .mejs-time-loaded{background:#3caac8;background:rgba(60,170,200,.8);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(44,124,145,.8)),to(rgba(78,183,212,.8)));background:-webkit-linear-gradient(top,rgba(44,124,145,.8),rgba(78,183,212,.8));background:-moz-linear-gradient(top,rgba(44,124,145,.8),rgba(78,183,212,.8));background:-o-linear-gradient(top,rgba(44,124,145,.8),rgba(78,183,212,.8));background:-ms-linear-gradient(top,rgba(44,124,145,.8),rgba(78,183,212,.8));background:linear-gradient(rgba(44,124,145,.8),rgba(78,183,212,.8));width:0}.mejs-controls .mejs-time-rail .mejs-time-current{background:#fff;background:rgba(255,255,255,.8);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(255,255,255,.9)),to(rgba(200,200,200,.8)));background:-webkit-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:-moz-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:-o-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:-ms-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:linear-gradient(rgba(255,255,255,.9),rgba(200,200,200,.8));width:0}.mejs-controls .mejs-time-rail .mejs-time-handle{display:none;position:absolute;margin:0;width:10px;background:#fff;-webkit-border-radius:5px;-moz-border-radius:5px;border-radius:5px;cursor:pointer;border:solid 2px #333;top:-2px;text-align:center}.mejs-controls .mejs-time-rail .mejs-time-float{position:absolute;display:none;background:#eee;width:36px;height:17px;border:solid 1px #333;top:-26px;margin-left:-18px;text-align:center;color:#111}.mejs-controls .mejs-time-rail .mejs-time-float-current{margin:2px;width:30px;display:block;text-align:center;left:0}.mejs-controls .mejs-time-rail .mejs-time-float-corner{position:absolute;display:block;width:0;height:0;line-height:0;border:solid 5px #eee;border-color:#eee transparent transparent;-webkit-border-radius:0;-moz-border-radius:0;border-radius:0;top:15px;left:13px}.mejs-long-video .mejs-controls .mejs-time-rail .mejs-time-float{width:48px}.mejs-long-video .mejs-controls .mejs-time-rail .mejs-time-float-current{width:44px}.mejs-long-video .mejs-controls .mejs-time-rail .mejs-time-float-corner{left:18px}.mejs-controls .mejs-fullscreen-button button{background-position:-32px 0}.mejs-controls .mejs-unfullscreen button{background-position:-32px -16px}.mejs-controls .mejs-volume-button{}.mejs-controls .mejs-mute button{background-position:-16px -16px}.mejs-controls .mejs-unmute button{background-position:-16px 0}.mejs-controls .mejs-volume-button{position:relative}.mejs-controls .mejs-volume-button .mejs-volume-slider{height:115px;width:25px;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(50,50,50,.7);-webkit-border-radius:0;-moz-border-radius:0;border-radius:0;top:-115px;left:0;z-index:1;position:absolute;margin:0}.mejs-controls .mejs-volume-button:hover{-webkit-border-radius:0 0 4px 4px;-moz-border-radius:0 0 4px 4px;border-radius:0 0 4px 4px}.mejs-controls .mejs-volume-button .mejs-volume-slider .mejs-volume-total{position:absolute;left:11px;top:8px;width:2px;height:100px;background:#ddd;background:rgba(255,255,255,.5);margin:0}.mejs-controls .mejs-volume-button .mejs-volume-slider .mejs-volume-current{position:absolute;left:11px;top:8px;width:2px;height:100px;background:#ddd;background:rgba(255,255,255,.9);margin:0}.mejs-controls .mejs-volume-button .mejs-volume-slider .mejs-volume-handle{position:absolute;left:4px;top:-3px;width:16px;height:6px;background:#ddd;background:rgba(255,255,255,.9);cursor:N-resize;-webkit-border-radius:1px;-moz-border-radius:1px;border-radius:1px;margin:0}.mejs-controls a.mejs-horizontal-volume-slider{height:26px;width:56px;position:relative;display:block;float:left;vertical-align:middle}.mejs-controls .mejs-horizontal-volume-slider .mejs-horizontal-volume-total{position:absolute;left:0;top:11px;width:50px;height:8px;margin:0;padding:0;font-size:1px;-webkit-border-radius:2px;-moz-border-radius:2px;border-radius:2px;background:#333;background:rgba(50,50,50,.8);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(30,30,30,.8)),to(rgba(60,60,60,.8)));background:-webkit-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:-moz-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:-o-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:-ms-linear-gradient(top,rgba(30,30,30,.8),rgba(60,60,60,.8));background:linear-gradient(rgba(30,30,30,.8),rgba(60,60,60,.8))}.mejs-controls .mejs-horizontal-volume-slider .mejs-horizontal-volume-current{position:absolute;left:0;top:11px;width:50px;height:8px;margin:0;padding:0;font-size:1px;-webkit-border-radius:2px;-moz-border-radius:2px;border-radius:2px;background:#fff;background:rgba(255,255,255,.8);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(255,255,255,.9)),to(rgba(200,200,200,.8)));background:-webkit-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:-moz-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:-o-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:-ms-linear-gradient(top,rgba(255,255,255,.9),rgba(200,200,200,.8));background:linear-gradient(rgba(255,255,255,.9),rgba(200,200,200,.8))}.mejs-controls .mejs-horizontal-volume-slider .mejs-horizontal-volume-handle{display:none}.mejs-controls .mejs-captions-button{position:relative}.mejs-controls .mejs-captions-button button{background-position:-48px 0}.mejs-controls .mejs-captions-button .mejs-captions-selector{position:absolute;bottom:26px;right:-51px;width:85px;height:100px;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(50,50,50,.7);border:solid 1px transparent;padding:10px 10px 0;overflow:hidden;-webkit-border-radius:0;-moz-border-radius:0;border-radius:0}.mejs-controls .mejs-captions-button .mejs-captions-selector ul{margin:0;padding:0;display:block;list-style-type:none!important;overflow:hidden}.mejs-controls .mejs-captions-button .mejs-captions-selector ul li{margin:0 0 6px;padding:0;list-style-type:none!important;display:block;color:#fff;overflow:hidden}.mejs-controls .mejs-captions-button .mejs-captions-selector ul li input{clear:both;float:left;margin:3px 3px 0 5px}.mejs-controls .mejs-captions-button .mejs-captions-selector ul li label{width:55px;float:left;padding:4px 0 0;line-height:15px;font-family:Helvetica,Arial,serif;font-size:10px}.mejs-controls .mejs-captions-button .mejs-captions-translations{font-size:10px;margin:0 0 5px}.mejs-chapters{position:absolute;top:0;left:0;border-right:solid 1px #fff;width:10000px;z-index:1}.mejs-chapters .mejs-chapter{position:absolute;float:left;background:#222;background:rgba(0,0,0,.7);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(50,50,50,.7)),to(rgba(0,0,0,.7)));background:-webkit-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:-moz-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:-o-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:-ms-linear-gradient(top,rgba(50,50,50,.7),rgba(0,0,0,.7));background:linear-gradient(rgba(50,50,50,.7),rgba(0,0,0,.7));filter:progid:DXImageTransform.Microsoft.Gradient(GradientType=0, startColorstr=#323232, endColorstr=#000000);overflow:hidden;border:0}.mejs-chapters .mejs-chapter .mejs-chapter-block{font-size:11px;color:#fff;padding:5px;display:block;border-right:solid 1px #333;border-bottom:solid 1px #333;cursor:pointer}.mejs-chapters .mejs-chapter .mejs-chapter-block-last{border-right:0}.mejs-chapters .mejs-chapter .mejs-chapter-block:hover{background:#666;background:rgba(102,102,102,.7);background:-webkit-gradient(linear,0 0,0 100%,from(rgba(102,102,102,.7)),to(rgba(50,50,50,.6)));background:-webkit-linear-gradient(top,rgba(102,102,102,.7),rgba(50,50,50,.6));background:-moz-linear-gradient(top,rgba(102,102,102,.7),rgba(50,50,50,.6));background:-o-linear-gradient(top,rgba(102,102,102,.7),rgba(50,50,50,.6));background:-ms-linear-gradient(top,rgba(102,102,102,.7),rgba(50,50,50,.6));background:linear-gradient(rgba(102,102,102,.7),rgba(50,50,50,.6));filter:progid:DXImageTransform.Microsoft.Gradient(GradientType=0, startColorstr=#666666, endColorstr=#323232)}.mejs-chapters .mejs-chapter .mejs-chapter-block .ch-title{font-size:12px;font-weight:700;display:block;white-space:nowrap;text-overflow:ellipsis;margin:0 0 3px;line-height:12px}.mejs-chapters .mejs-chapter .mejs-chapter-block .ch-timespan{font-size:12px;line-height:12px;margin:3px 0 4px;display:block;white-space:nowrap;text-overflow:ellipsis}.mejs-captions-layer{position:absolute;bottom:0;left:0;text-align:center;line-height:20px;font-size:16px;color:#fff}.mejs-captions-layer a{color:#fff;text-decoration:underline}.mejs-captions-layer[lang=ar]{font-size:20px;font-weight:400}.mejs-captions-position{position:absolute;width:100%;bottom:15px;left:0}.mejs-captions-position-hover{bottom:35px}.mejs-captions-text,.mejs__captions-text *{padding:0;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(20,20,20,.5);white-space:pre-wrap;-webkit-box-shadow:5px 0 0 rgba(20,20,20,.5),-5px 0 0 rgba(20,20,20,.5);box-shadow:5px 0 0 rgba(20,20,20,.5),-5px 0 0 rgba(20,20,20,.5)}.me-cannotplay{}.me-cannotplay a{color:#fff;font-weight:700}.me-cannotplay span{padding:15px;display:block}.mejs-controls .mejs-loop-off button{background-position:-64px -16px}.mejs-controls .mejs-loop-on button{background-position:-64px 0}.mejs-controls .mejs-backlight-off button{background-position:-80px -16px}.mejs-controls .mejs-backlight-on button{background-position:-80px 0}.mejs-controls .mejs-picturecontrols-button{background-position:-96px 0}.mejs-contextmenu{position:absolute;width:150px;padding:10px;border-radius:4px;top:0;left:0;background:#fff;border:solid 1px #999;z-index:1001}.mejs-contextmenu .mejs-contextmenu-separator{height:1px;font-size:0;margin:5px 6px;background:#333}.mejs-contextmenu .mejs-contextmenu-item{font-family:Helvetica,Arial,serif;font-size:12px;padding:4px 6px;cursor:pointer;color:#333}.mejs-contextmenu .mejs-contextmenu-item:hover{background:#2C7C91;color:#fff}.mejs-controls .mejs-sourcechooser-button{position:relative}.mejs-controls .mejs-sourcechooser-button button{background-position:-128px 0}.mejs-controls .mejs-sourcechooser-button .mejs-sourcechooser-selector{position:absolute;bottom:26px;right:-10px;width:130px;height:100px;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(50,50,50,.7);border:solid 1px transparent;padding:10px;overflow:hidden;-webkit-border-radius:0;-moz-border-radius:0;border-radius:0}.mejs-controls .mejs-sourcechooser-button .mejs-sourcechooser-selector ul{margin:0;padding:0;display:block;list-style-type:none!important;overflow:hidden}.mejs-controls .mejs-sourcechooser-button .mejs-sourcechooser-selector ul li{margin:0 0 6px;padding:0;list-style-type:none!important;display:block;color:#fff;overflow:hidden}.mejs-controls .mejs-sourcechooser-button .mejs-sourcechooser-selector ul li input{clear:both;float:left;margin:3px 3px 0 5px}.mejs-controls .mejs-sourcechooser-button .mejs-sourcechooser-selector ul li label{width:100px;float:left;padding:4px 0 0;line-height:15px;font-family:Helvetica,Arial,serif;font-size:10px}.mejs-postroll-layer{position:absolute;bottom:0;left:0;width:100%;height:100%;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(50,50,50,.7);z-index:1000;overflow:hidden}.mejs-postroll-layer-content{width:100%;height:100%}.mejs-postroll-close{position:absolute;right:0;top:0;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(50,50,50,.7);color:#fff;padding:4px;z-index:100;cursor:pointer}div.mejs-speed-button{width:46px!important;position:relative}.mejs-controls .mejs-button.mejs-speed-button button{background:transparent;width:36px;font-size:11px;line-height:normal;color:#fff}.mejs-controls .mejs-speed-button .mejs-speed-selector{position:absolute;top:-100px;left:-10px;width:60px;height:100px;background:url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/019e02a0194687d6.png);background:rgba(50,50,50,.7);border:solid 1px transparent;padding:0;overflow:hidden;-webkit-border-radius:0;-moz-border-radius:0;border-radius:0}.mejs-controls .mejs-speed-button .mejs-speed-selector ul li label.mejs-speed-selected{color:rgba(33,248,248,1)}.mejs-controls .mejs-speed-button .mejs-speed-selector ul{margin:0;padding:0;display:block;list-style-type:none!important;overflow:hidden}.mejs-controls .mejs-speed-button .mejs-speed-selector ul li{margin:0 0 6px;padding:0 10px;list-style-type:none!important;display:block;color:#fff;overflow:hidden}.mejs-controls .mejs-speed-button .mejs-speed-selector ul li input{clear:both;float:left;margin:3px 3px 0 5px}.mejs-controls .mejs-speed-button .mejs-speed-selector ul li label{width:60px;float:left;padding:4px 0 0;line-height:15px;font-family:Helvetica,Arial,serif;font-size:11px;color:#fff;margin-left:5px;cursor:pointer}.mejs-controls .mejs-speed-button .mejs-speed-selector ul li:hover{background-color:#c8c8c8!important;background-color:rgba(255,255,255,.4)!important}.mejs-controls .mejs-button.mejs-jump-forward-button{background:transparent url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/1b04fe65cf397777.png) no-repeat 3px 3px}.mejs-controls .mejs-button.mejs-jump-forward-button button{background:transparent;font-size:9px;line-height:normal;color:#fff}.mejs-controls .mejs-button.mejs-skip-back-button{background:transparent url(https://du11hjcvx0uqb.cloudfront.net/dist/webpack-production/83bc028944a3cf2a.png) no-repeat 3px 3px}.mejs-controls .mejs-button.mejs-skip-back-button button{background:transparent;font-size:9px;line-height:normal;color:#fff}</style><style type="text/css">/*
+ * Copyright (C) 2014 - present Instructure, Inc.
+ *
+ * This file is part of Canvas.
+ *
+ * Canvas is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU Affero General Public License as published by the Free
+ * Software Foundation, version 3 of the License.
+ *
+ * Canvas is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR
+ * A PARTICULAR PURPOSE. See the GNU Affero General Public License for more
+ * details.
+ *
+ * You should have received a copy of the GNU Affero General Public License along
+ * with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/* customizations to mediaelementplayer css */
+
+/*
+  Because this file is not proccessed by our brandable_css sass pipeline,
+  it cannot use our sass-direction helpers. So we have to handle RTL manually
+  by putting direction-specific styles in [dir="ltr"] or [dir="rtl"] blocks.
+*/
+/* stylelint-disable property-disallowed-list, declaration-property-value-disallowed-list */
+
+/* good menu widths */
+.mejs-sourcechooser-selector {
+  width: 160px;
+}
+.mejs-sourcechooser-selector label {
+  width: 160px !important;
+}
+
+.mejs-captions-selector {
+  width: 105px;
+}
+[dir="ltr"]  .mejs-captions-selector { text-align: left }
+[dir="rtl"]  .mejs-captions-selector { text-align: right }
+
+.mejs-captions-selector label {
+  width: 70px !important;
+}
+
+/* Subtitile upload link */
+.mejs-captions-selector .upload-track {
+  color: white;
+  margin-top: 3px;
+  margin-bottom: 5px;
+}
+[dir="ltr"] .mejs-captions-selector .upload-track {
+  margin-right: 0px;
+  margin-left: 5px;
+  float: left;
+}
+[dir="rtl"] .mejs-captions-selector .upload-track {
+  margin-left: 0px;
+  margin-right: 5px;
+  float: right;
+}
+
+/* inherited caption "?" icon for tooltip */
+.mejs-captions-selector .track-tip-container {
+  position: absolute;
+  top: 5px;
+}
+
+/* "x" button to remove a subtitle */
+.mejs-captions-selector a[data-remove] {
+  position: absolute;
+  top: 5px;
+  color: white;
+}
+[dir="ltr"] .mejs-captions-selector a[data-remove] { right: 5px }
+[dir="rtl"] .mejs-captions-selector a[data-remove] { left: 5px }
+
+[dir="ltr"] .mejs-captions-selector .track-tip-container { right: 6px }
+[dir="rtl"] .mejs-captions-selector .track-tip-container { left: 6px }
+
+
+/* style menu items without a radio button */
+.mejs-button [role="menu"] {
+  padding: 0 !important;
+}
+ /* compensate for above 0 padding */
+ .mejs-button [role="menu"] ul li {
+  position: relative;
+  padding: 0 10px !important;
+}
+/* add a hover effect */
+.mejs-button [role="menu"] ul li:hover {
+  background-color: #c8c8c8 !important;
+  background-color: rgba(255, 255, 255, 0.4) !important;
+}
+.mejs-button [role="menu"] ul li input {
+  border: 0;
+  clip: rect(0 0 0 0);
+  position: absolute;
+  overflow: hidden;
+  margin: -1px;
+  padding: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.mejs-button [role="menu"] ul li input[type="radio"]:not(:checked)+span {
+  display: none;
+}
+
+.mejs-button [role="menu"] ul li input[type="radio"]:checked+span {
+  display: inline;
+  position: absolute;
+  top: 5px;
+  left: 2px;
+}
+
+.mejs-button [role="menu"] ul li label {
+  cursor: pointer;
+}
+[dir="ltr"] .mejs-button [role="menu"] ul li label { margin-left: 5px }
+[dir="rtl"] .mejs-button [role="menu"] ul li label { margin-right: 5px }
+
+
+.mejs-button [role="menu"] label.mejs-selected {
+  color: #21f8f8 !important;
+}
+
+.mejs-button.mejs-speed-button .mejs-speed-selector{
+  height: 150px;
+}
+.mejs-button.mejs-speed-button .mejs-speed-selector li, label { margin-bottom: 0px; }
+
+/* stylelint-enable property-disallowed-list, declaration-property-value-disallowed-list */
+</style><link rel="stylesheet" type="text/css" href="./Project Milestone 1_files/sensusaccess.css"></head>
+
+<body class="with-left-side course-menu-expanded assignments primary-nav-transitions context-course_75218 responsive_student_grades_page ally-tooltips-enabled webkit chrome no-touch">
+
+<noscript>
+  <div role="alert" class="ic-flash-static ic-flash-error">
+    <div class="ic-flash__icon" aria-hidden="true">
+      <i class="icon-warning"></i>
+    </div>
+    <h1>You need to have JavaScript enabled in order to access this site.</h1>
+  </div>
+</noscript>
+
+
+
+
+<div id="flash_message_holder"></div>
+<div id="flash_screenreader_holder" role="alert" class="screenreader-only" aria-live="assertive" aria-relevant="additions text" aria-atomic="false"></div>
+
+<div id="application" class="ic-app ">
+  
+
+
+
+
+<header id="mobile-header" class="no-print">
+  <button type="button" class="Button Button--icon-action-rev Button--large mobile-header-hamburger">
+    <i class="icon-solid icon-hamburger"></i>
+    <span id="mobileHeaderInboxUnreadBadge" class="menu-item__badge" style="min-width: 0; top: 12px; height: 12px; right: 6px; display:none;"></span>
+    <span class="screenreader-only">Global Navigation Menu</span>
+  </button>
+  <div class="mobile-header-space"></div>
+    <a class="mobile-header-title expandable" href="https://canvas.uchicago.edu/courses/75218" role="button" aria-controls="mobileContextNavContainer">
+      <div>MPCS 57220 1 Agentic AI Engineering</div>
+        <div>Project Milestone 1</div>
+    </a>
+
+  <div id="nutrition_facts_mobile_container"></div>
+
+    <div id="immersive_reader_mobile_mount_point"><div><button dir="ltr" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-149g3fe-view--inlineBlock-baseButton"><span class="css-1ta5ds2-baseButton__content"><span class="css-qi8ml9-baseButton__childrenLayout"><span class="css-1b1ptk2-baseButton__iconWrapper"><span class="css-quqv7u-baseButton__iconSVG"><svg viewBox="0 0 40 37" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1uh2md0-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation">
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill-rule="nonzero">
+            <path d="M37.4,0.9 L37.4,9.6 L35.4,9.6 L35.4,2.9 L24.4,2.9 C22.9,3.3 20,4.5 20,6 L20,17.2 L18,17.2 L18,6 C18,5 15.6,3.6 13.8,2.9 L2,2.9 L2,29 L12.4,29 L12.4,31 L0,31 L0,0.9 L14.1,0.9 L14.3,1 C15,1.2 17.5,2.2 18.9,3.7 C20.5,1.9 23.5,1.1 23.9,1 L24.1,1 L37.4,1 L37.4,0.9 Z" fill="#000000"></path>
+            <path d="M27.4,37 L25.8,37 L18.4,29.4 L14,29.4 L14,21 L18.4,20.9 L26.1,13 L27.4,13 L27.4,37 Z M16,27.4 L19.2,27.4 L25.3,33.7 L25.3,16.6 L19.2,22.9 L15.9,22.9 L15.9,27.4 L16,27.4 Z" fill="#0197F2"></path>
+            <path d="M31.3,32.7 L29.6,31.7 C29.6,31.7 31.7,28.3 31.7,25.2 C31.7,21.9 29.6,18.5 29.6,18.4 L31.3,17.4 C31.4,17.6 33.7,21.3 33.7,25.2 C33.7,28.8 31.4,32.6 31.3,32.7 Z" fill="#0197F2"></path>
+            <path d="M36.4,36.2 L34.8,35 C34.8,35 38,30.8 38,25.2 C38,19.6 34.8,15.4 34.8,15.4 L36.4,14.2 C36.5,14.4 40,19 40,25.3 C40,31.5 36.5,36 36.4,36.2 Z" fill="#0197F2"></path>
+        </g>
+    </g>
+</g></svg></span></span><span class="css-1s7boi7-baseButton__childrenWrapper"><span class="css-11xkk0o-baseButton__children"><span data-cid="TruncateText" class="css-1p1uj7k-truncateText"><span>Immersive Reader</span></span></span></span></span></span></button></div></div>
+
+    <div class="mobile-header-space"></div>
+    <button type="button" class="Button Button--icon-action-rev Button--large mobile-header-arrow" aria-label="Navigation Menu">
+      <i class="icon-arrow-open-down" id="mobileHeaderArrowIcon"></i>
+    </button>
+</header>
+<nav id="mobileContextNavContainer" aria-expanded="false"><div></div></nav>
+
+<header id="header" class="ic-app-header no-print " aria-label="Global Header">
+  <a href="https://canvas.uchicago.edu/courses/75218/assignments/921328#content" id="skip_navigation_link">Skip To Content</a>
+  <div role="region" class="ic-app-header__main-navigation" aria-label="Global Navigation">
+      <div class="ic-app-header__logomark-container">
+        <a href="https://canvas.uchicago.edu/" class="ic-app-header__logomark">
+          <span class="screenreader-only">Dashboard</span>
+        </a>
+      </div>
+    <ul id="menu" class="ic-app-header__menu-list">
+        <li class="menu-item ic-app-header__menu-list-item ">
+          <a id="global_nav_profile_link" role="button" href="https://canvas.uchicago.edu/profile/settings" class="ic-app-header__menu-list-link">
+            <div class="menu-item-icon-container">
+              <div aria-hidden="true" class="fs-exclude ic-avatar ">
+                <img src="./Project Milestone 1_files/avatar-50.png" alt="Abdulrahman Almulhim">
+              </div>
+              <span class="menu-item__badge"></span>
+            </div>
+            <div class="menu-item__text">
+              Account
+            </div>
+          </a>
+        </li>
+      <li class="ic-app-header__menu-list-item ">
+        <a id="global_nav_dashboard_link" href="https://canvas.uchicago.edu/" class="ic-app-header__menu-list-link">
+          <div class="menu-item-icon-container" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg ic-icon-svg--dashboard" version="1.1" x="0" y="0" viewBox="0 0 280 200" enable-background="new 0 0 280 200" xml:space="preserve"><path d="M273.09,180.75H197.47V164.47h62.62A122.16,122.16,0,1,0,17.85,142a124,124,0,0,0,2,22.51H90.18v16.29H6.89l-1.5-6.22A138.51,138.51,0,0,1,1.57,142C1.57,65.64,63.67,3.53,140,3.53S278.43,65.64,278.43,142a137.67,137.67,0,0,1-3.84,32.57ZM66.49,87.63,50.24,71.38,61.75,59.86,78,76.12Zm147,0L202,76.12l16.25-16.25,11.51,11.51ZM131.85,53.82v-23h16.29v23Zm15.63,142.3a31.71,31.71,0,0,1-28-16.81c-6.4-12.08-15.73-72.29-17.54-84.25a8.15,8.15,0,0,1,13.58-7.2c8.88,8.21,53.48,49.72,59.88,61.81a31.61,31.61,0,0,1-27.9,46.45ZM121.81,116.2c4.17,24.56,9.23,50.21,12,55.49A15.35,15.35,0,1,0,161,157.3C158.18,152,139.79,133.44,121.81,116.2Z"></path></svg>
+
+          </div>
+          <div class="menu-item__text">
+            Dashboard
+          </div>
+        </a>
+      </li>
+        <li class="menu-item ic-app-header__menu-list-item ic-app-header__menu-list-item--active" aria-current="page">
+          <a id="global_nav_courses_link" role="button" href="https://canvas.uchicago.edu/courses" class="ic-app-header__menu-list-link">
+            <div class="menu-item-icon-container" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg ic-icon-svg--courses" version="1.1" x="0" y="0" viewBox="0 0 280 259" enable-background="new 0 0 280 259" xml:space="preserve"><path d="M73.31,198c-11.93,0-22.22,8-24,18.73a26.67,26.67,0,0,0-.3,3.63v.3a22,22,0,0,0,5.44,14.65,22.47,22.47,0,0,0,17.22,8H200V228.19h-134V213.08H200V198Zm21-105.74h90.64V62H94.3ZM79.19,107.34V46.92H200v60.42Zm7.55,30.21V122.45H192.49v15.11ZM71.65,16.71A22.72,22.72,0,0,0,49,39.36V190.88a41.12,41.12,0,0,1,24.32-8h157V16.71ZM33.88,39.36A37.78,37.78,0,0,1,71.65,1.6H245.36V198H215.15v45.32h22.66V258.4H71.65a37.85,37.85,0,0,1-37.76-37.76Z"></path></svg>
+
+            </div>
+            <div class="menu-item__text">
+              Courses
+            </div>
+          </a>
+        </li>
+        <li class="menu-item ic-app-header__menu-list-item ">
+          <a id="global_nav_groups_link" role="button" href="https://canvas.uchicago.edu/groups" class="ic-app-header__menu-list-link">
+            <div class="menu-item-icon-container" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg ic-icon-svg--groups" viewBox="0 0 200 135"><path d="M134.5 129.4c0-1.1 0-19.8-6.2-31.1-4.5-8.5-16.4-12.4-35-19.2-1.7-.6-3.4-1.1-5.1-1.7v-8.5c5.6-5.1 8.5-12.4 8.5-20.3V29.4C96.6 13 83.6 0 67.2 0S37.9 13 37.9 29.4v19.2c0 7.3 3.4 14.7 8.5 20.3v8.5c-1.7.6-3.4 1.1-5.1 1.7-18.6 6.2-30.5 10.7-35 19.2C0 109.6 0 128.8 0 129.4c0 3.4 2.3 5.6 5.6 5.6h123.7c3.5 0 5.7-2.3 5.2-5.6zm-123.2-5.7c.6-5.6 1.7-14.7 3.4-19.8C17 98.8 30 94.3 43.5 89.8c2.8-1.1 5.6-2.3 9-3.4 2.3-.6 4-2.8 4-5.1V66.7c0-1.7-.6-3.4-1.7-4.5-4-3.4-6.2-8.5-6.2-13.6V29.4c0-10.2 7.9-18.1 18.1-18.1s18.1 7.9 18.1 18.1v19.2c0 5.1-2.3 10.2-6.2 13.6-1.1 1.1-1.7 2.8-1.7 4.5v14.7c0 2.3 1.7 4.5 4 5.1 2.8 1.1 6.2 2.3 9 3.4 13.6 5.1 26.6 9.6 28.8 14.1 2.8 5.1 4 13.6 4.5 19.8H11.3zM196 79.1c-2.8-6.2-11.3-9.6-22.6-13.6l-1.7-.6v-3.4c4.5-4 6.8-9.6 6.8-15.8V35c0-12.4-9.6-22-22-22s-22 10.2-22 22v10.7c0 6.2 2.3 11.9 6.8 15.8V65l-1.7.6c-7.3 2.8-13 4.5-16.9 7.3-1.7 1.1-2.3 2.8-2.3 5.1.6 1.7 1.7 3.4 3.4 4.5 7.9 4 12.4 7.3 14.1 10.7 2.3 4.5 4 10.2 5.1 18.1.6 2.3 2.8 4.5 5.6 4.5h45.8c3.4 0 5.6-2.8 5.6-5.1 0-3.9 0-24.3-4-31.6zm-42.9 25.4c-1.1-6.8-2.8-12.4-5.1-16.9-1.7-4-5.1-6.8-9.6-10.2 1.7-1.1 3.4-1.7 5.1-2.3l5.6-2.3c1.7-.6 3.4-2.8 3.4-5.1v-9.6c0-1.7-.6-3.4-2.3-4.5-2.8-1.7-4.5-5.1-4.5-8.5V34.5c0-6.2 4.5-10.7 10.7-10.7s10.7 5.1 10.7 10.7v10.7c0 3.4-1.7 6.2-4.5 8.5-1.1 1.1-2.3 2.8-2.3 4.5v10.2c0 2.3 1.1 4.5 3.4 5.1l5.6 2.3c6.8 2.3 15.3 5.6 16.4 7.9 1.7 2.8 2.8 12.4 2.8 20.9h-35.4z"></path></svg>
+
+            </div>
+            <div class="menu-item__text">
+              Groups
+            </div>
+          </a>
+        </li>
+      <li class="menu-item ic-app-header__menu-list-item ">
+        <a id="global_nav_calendar_link" href="https://canvas.uchicago.edu/calendar" class="ic-app-header__menu-list-link">
+          <div class="menu-item-icon-container" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg ic-icon-svg--calendar" version="1.1" x="0" y="0" viewBox="0 0 280 280" enable-background="new 0 0 280 280" xml:space="preserve"><path d="M197.07,213.38h16.31V197.07H197.07Zm-16.31,16.31V180.76h48.92v48.92Zm-48.92-16.31h16.31V197.07H131.85Zm-16.31,16.31V180.76h48.92v48.92ZM66.62,213.38H82.93V197.07H66.62ZM50.32,229.68V180.76H99.24v48.92Zm146.75-81.53h16.31V131.85H197.07Zm-16.31,16.31V115.54h48.92v48.92Zm-48.92-16.31h16.31V131.85H131.85Zm-16.31,16.31V115.54h48.92v48.92ZM66.62,148.15H82.93V131.85H66.62ZM50.32,164.46V115.54H99.24v48.92ZM34,262.29H246V82.93H34ZM246,66.62V42.16A8.17,8.17,0,0,0,237.84,34H213.38v8.15a8.15,8.15,0,1,1-16.31,0V34H82.93v8.15a8.15,8.15,0,0,1-16.31,0V34H42.16A8.17,8.17,0,0,0,34,42.16V66.62Zm-8.15-48.92a24.49,24.49,0,0,1,24.46,24.46V278.6H17.71V42.16A24.49,24.49,0,0,1,42.16,17.71H66.62V9.55a8.15,8.15,0,0,1,16.31,0v8.15H197.07V9.55a8.15,8.15,0,1,1,16.31,0v8.15Z"></path></svg>
+
+          </div>
+          <div class="menu-item__text">
+            Calendar
+          </div>
+        </a>
+      </li>
+      <li class="menu-item ic-app-header__menu-list-item ">
+      <!-- TODO: Add back global search when available -->
+        <a id="global_nav_conversations_link" href="https://canvas.uchicago.edu/conversations" class="ic-app-header__menu-list-link">
+          <div class="menu-item-icon-container">
+            <span aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg ic-icon-svg--inbox" version="1.1" x="0" y="0" viewBox="0 0 280 280" enable-background="new 0 0 280 280" xml:space="preserve"><path d="M91.72,120.75h96.56V104.65H91.72Zm0,48.28h80.47V152.94H91.72Zm0-96.56h80.47V56.37H91.72Zm160.94,34.88H228.52V10.78h-177v96.56H27.34A24.17,24.17,0,0,0,3.2,131.48V244.14a24.17,24.17,0,0,0,24.14,24.14H252.66a24.17,24.17,0,0,0,24.14-24.14V131.48A24.17,24.17,0,0,0,252.66,107.34Zm0,16.09a8.06,8.06,0,0,1,8,8v51.77l-32.19,19.31V123.44ZM67.58,203.91v-177H212.42v177ZM27.34,123.44H51.48v79.13L19.29,183.26V131.48A8.06,8.06,0,0,1,27.34,123.44ZM252.66,252.19H27.34a8.06,8.06,0,0,1-8-8V202l30,18H230.75l30-18v42.12A8.06,8.06,0,0,1,252.66,252.19Z"></path></svg>
+</span>
+            <span class="menu-item__badge"></span>
+          </div>
+          <div class="menu-item__text">
+            Inbox
+          </div>
+        </a>
+      </li>
+        <li class="menu-item ic-app-header__menu-list-item">
+          <a id="global_nav_history_link" role="button" href="https://canvas.uchicago.edu/courses/75218/assignments/921328#" class="ic-app-header__menu-list-link">
+            <div class="menu-item-icon-container" aria-hidden="true">
+              <svg viewBox="0 0 1920 1920" class="ic-icon-svg menu-item__icon svg-icon-history" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <path d="M960 112.941c-467.125 0-847.059 379.934-847.059 847.059 0 467.125 379.934 847.059 847.059 847.059 467.125 0 847.059-379.934 847.059-847.059 0-467.125-379.934-847.059-847.059-847.059M960 1920C430.645 1920 0 1489.355 0 960S430.645 0 960 0s960 430.645 960 960-430.645 960-960 960m417.905-575.955L903.552 988.28V395.34h112.941v536.47l429.177 321.77-67.765 90.465z" stroke="none" stroke-width="1" fill-rule="evenodd"></path>
+</svg>
+            </div>
+            <div class="menu-item__text">
+              History
+            </div>
+          </a>
+        </li>
+        
+
+      <li class="ic-app-header__menu-list-item">
+        <a id="global_nav_help_link" role="button" class="ic-app-header__menu-list-link" data-track-category="help system" data-track-label="help button" href="https://canvas.uchicago.edu/courses/75218/assignments/921328#">
+          <div class="menu-item-icon-container" role="presentation">
+              <svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg menu-item__icon svg-icon-help" version="1.1" x="0" y="0" viewBox="0 0 200 200" enable-background="new 0 0 200 200" xml:space="preserve" fill="currentColor"><path d="M100,127.88A11.15,11.15,0,1,0,111.16,139,11.16,11.16,0,0,0,100,127.88Zm8.82-88.08a33.19,33.19,0,0,1,23.5,23.5,33.54,33.54,0,0,1-24,41.23,3.4,3.4,0,0,0-2.74,3.15v9.06H94.42v-9.06a14.57,14.57,0,0,1,11.13-14,22.43,22.43,0,0,0,13.66-10.27,22.73,22.73,0,0,0,2.31-17.37A21.92,21.92,0,0,0,106,50.59a22.67,22.67,0,0,0-19.68,3.88,22.18,22.18,0,0,0-8.65,17.64H66.54a33.25,33.25,0,0,1,13-26.47A33.72,33.72,0,0,1,108.82,39.8ZM100,5.2A94.8,94.8,0,1,0,194.8,100,94.91,94.91,0,0,0,100,5.2m0,178.45A83.65,83.65,0,1,1,183.65,100,83.73,83.73,0,0,1,100,183.65" transform="translate(-5.2 -5.2)"></path></svg>
+
+            <span class="menu-item__badge"></span>
+          </div>
+          <div class="menu-item__text">
+            Help
+          </div>
+</a>      </li>
+    </ul>
+  </div>
+  <div class="ic-app-header__secondary-navigation">
+    <ul class="ic-app-header__menu-list">
+      <li class="menu-item ic-app-header__menu-list-item">
+        <a id="primaryNavToggle" role="button" href="https://canvas.uchicago.edu/courses/75218/assignments/921328#" class="ic-app-header__menu-list-link ic-app-header__menu-list-link--nav-toggle" aria-label="Expand global navigation" title="Expand global navigation">
+          <div class="menu-item-icon-container" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" class="ic-icon-svg ic-icon-svg--navtoggle" version="1.1" x="0" y="0" width="40" height="32" viewBox="0 0 40 32" xml:space="preserve">
+  <path d="M39.5,30.28V2.48H37.18v27.8Zm-4.93-13.9L22.17,4,20.53,5.61l9.61,9.61H.5v2.31H30.14l-9.61,9.61,1.64,1.64Z"></path>
+</svg>
+
+          </div>
+        </a>
+      </li>
+    </ul>
+  </div>
+  <div id="global_nav_tray_container"></div>
+  <div id="global_nav_tour"></div>
+</header>
+
+
+  <div id="instructure_ajax_error_box">
+    <div style="text-align: right; background-color: #fff;"><a href="https://canvas.uchicago.edu/courses/75218/assignments/921328#" class="close_instructure_ajax_error_box_link">Close</a></div>
+    <iframe id="instructure_ajax_error_result" src="./Project Milestone 1_files/saved_resource.html" style="border: 0;" title="Error"></iframe>
+  </div>
+
+  <div id="wrapper" class="ic-Layout-wrapper">
+      <div class="ic-app-nav-toggle-and-crumbs no-print">
+          <button type="button" id="courseMenuToggle" class="Button Button--link ic-app-course-nav-toggle" aria-live="polite" aria-label="Hide Courses Navigation Menu">
+            <i class="icon-hamburger" aria-hidden="true"></i>
+          </button>
+
+        <div class="ic-app-crumbs ic-app-crumbs-enhanced-rubrics ic-app-crumbs-ready" style="min-width: 0px;"><div dir="ltr" id="breadcrumbs" class="css-7onvwu-view--block"><div dir="ltr" role="navigation" aria-label="breadcrumbs" data-cid="Breadcrumb" class="css-7ujq2s-view"><ol class="css-1bsiv2v-breadcrumb"><li class="css-svmxy1-breadcrumb__crumb" style="max-width: 33%;"><span data-position="Popover___0" data-cid="Position Popover Tooltip" class="css-1ihz85b-position"><span aria-describedby="Tooltip___0" data-popover-trigger="true" data-position-target="Popover___0"><a dir="ltr" data-cid="Link BreadcrumbLink" href="https://canvas.uchicago.edu/courses/75218" class="css-198qzrq-view--block-link" aria-label="MPCS 57220 1 Agentic AI Engineering"><span data-cid="TruncateText" class="css-1p1uj7k-truncateText"><span aria-hidden="true">MPCS 57220 1 Agentic AI Engineeri…<span class="css-1vt246c-truncateText__spacer" style="width: 305.919px;"></span></span></span></a></span></span><svg name="IconArrowOpenEnd" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1m16qi-inlineSVG-svgIcon-breadcrumb__separator" style="width: 1em; height: 1em;"><g role="presentation"><path d="M568.13.012 392 176.142l783.864 783.989L392 1743.87 568.13 1920l960.118-959.87z" fill-rule="evenodd"></path></g></svg></li><li class="css-svmxy1-breadcrumb__crumb" style="max-width: 33%;"><span data-position="Popover___1" data-cid="Position Popover Tooltip" class="css-1ihz85b-position"><span aria-describedby="Tooltip___1" data-popover-trigger="true" data-position-target="Popover___1"><a dir="ltr" data-cid="Link BreadcrumbLink" href="https://canvas.uchicago.edu/courses/75218/assignments" class="css-198qzrq-view--block-link"><span data-cid="TruncateText" class="css-1p1uj7k-truncateText"><span aria-hidden="false">Assignments</span></span></a></span></span><svg name="IconArrowOpenEnd" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1m16qi-inlineSVG-svgIcon-breadcrumb__separator" style="width: 1em; height: 1em;"><g role="presentation"><path d="M568.13.012 392 176.142l783.864 783.989L392 1743.87 568.13 1920l960.118-959.87z" fill-rule="evenodd"></path></g></svg></li><li class="css-svmxy1-breadcrumb__crumb" style="max-width: 33%;"><span data-position="Popover___2" data-cid="Position Popover Tooltip" class="css-1ihz85b-position"><span dir="ltr" aria-current="page" data-cid="Link BreadcrumbLink" aria-describedby="Tooltip___2" data-popover-trigger="true" data-position-target="Popover___2" class="css-198qzrq-view--block-link"><span data-cid="TruncateText" class="css-1p1uj7k-truncateText"><span aria-hidden="false">Project Milestone 1</span></span></span></span></li></ol></div></div></div>
+
+
+        <div id="nutrition_facts_container"></div>
+        <div class="right-of-crumbs right-of-crumbs-no-reverse">
+            <div id="immersive_reader_mount_point"><div><button dir="ltr" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-149g3fe-view--inlineBlock-baseButton"><span class="css-1ta5ds2-baseButton__content"><span class="css-qi8ml9-baseButton__childrenLayout"><span class="css-1b1ptk2-baseButton__iconWrapper"><span class="css-quqv7u-baseButton__iconSVG"><svg viewBox="0 0 40 37" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1uh2md0-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation">
+    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g fill-rule="nonzero">
+            <path d="M37.4,0.9 L37.4,9.6 L35.4,9.6 L35.4,2.9 L24.4,2.9 C22.9,3.3 20,4.5 20,6 L20,17.2 L18,17.2 L18,6 C18,5 15.6,3.6 13.8,2.9 L2,2.9 L2,29 L12.4,29 L12.4,31 L0,31 L0,0.9 L14.1,0.9 L14.3,1 C15,1.2 17.5,2.2 18.9,3.7 C20.5,1.9 23.5,1.1 23.9,1 L24.1,1 L37.4,1 L37.4,0.9 Z" fill="#000000"></path>
+            <path d="M27.4,37 L25.8,37 L18.4,29.4 L14,29.4 L14,21 L18.4,20.9 L26.1,13 L27.4,13 L27.4,37 Z M16,27.4 L19.2,27.4 L25.3,33.7 L25.3,16.6 L19.2,22.9 L15.9,22.9 L15.9,27.4 L16,27.4 Z" fill="#0197F2"></path>
+            <path d="M31.3,32.7 L29.6,31.7 C29.6,31.7 31.7,28.3 31.7,25.2 C31.7,21.9 29.6,18.5 29.6,18.4 L31.3,17.4 C31.4,17.6 33.7,21.3 33.7,25.2 C33.7,28.8 31.4,32.6 31.3,32.7 Z" fill="#0197F2"></path>
+            <path d="M36.4,36.2 L34.8,35 C34.8,35 38,30.8 38,25.2 C38,19.6 34.8,15.4 34.8,15.4 L36.4,14.2 C36.5,14.4 40,19 40,25.3 C40,31.5 36.5,36 36.4,36.2 Z" fill="#0197F2"></path>
+        </g>
+    </g>
+</g></svg></span></span><span class="css-1s7boi7-baseButton__childrenWrapper"><span class="css-11xkk0o-baseButton__children"><span data-cid="TruncateText" class="css-1p1uj7k-truncateText"><span>Immersive Reader</span></span></span></span></span></span></button></div></div>
+          <div id="ai-information-mount"></div>
+        </div>
+
+      </div>
+    <div id="main" class="ic-Layout-columns">
+        <div class="ic-Layout-watermark" aria-hidden="true"></div>
+        <div id="left-side" class="ic-app-course-menu ic-sticky-on list-view" style="display: block">
+          <div id="sticky-container" class="ic-sticky-frame">
+              <span id="section-tabs-header-subtitle" class="ellipsis">2026.04</span>
+            <nav role="navigation" aria-label="Courses Navigation Menu"><ul id="section-tabs"><li class="section"><a id="home-link" href="https://canvas.uchicago.edu/courses/75218" class="home" tabindex="0">Home</a></li><li class="section"><a id="announcements-link" href="https://canvas.uchicago.edu/courses/75218/announcements" class="announcements" tabindex="0">Announcements</a></li><li class="section"><a id="syllabus-link" href="https://canvas.uchicago.edu/courses/75218/assignments/syllabus" class="syllabus" tabindex="0">Syllabus</a></li><li class="section"><a id="modules-link" href="https://canvas.uchicago.edu/courses/75218/modules" class="modules" tabindex="0">Modules</a></li><li class="section"><a id="assignments-link" href="https://canvas.uchicago.edu/courses/75218/assignments" aria-current="page" class="assignments active" tabindex="0">Assignments</a></li><li class="section"><a id="people-link" href="https://canvas.uchicago.edu/courses/75218/users" class="people" tabindex="0">People</a></li><li class="section"><a id="grades-link" href="https://canvas.uchicago.edu/courses/75218/grades" class="grades" tabindex="0">Grades</a></li><li class="section"><a id="discussions-link" href="https://canvas.uchicago.edu/courses/75218/discussion_topics" class="discussions" tabindex="0">Discussions</a></li><li class="section"><a id="pages-link" href="https://canvas.uchicago.edu/courses/75218/wiki" class="pages" tabindex="0">Pages</a></li><li class="section"><a id="quizzes-link" href="https://canvas.uchicago.edu/courses/75218/quizzes" class="quizzes" tabindex="0">Quizzes</a></li><li class="section"><a id="files-link" href="https://canvas.uchicago.edu/courses/75218/files" class="files" tabindex="0">Files</a></li><li class="section"><a id="notebook-link" href="https://canvas.uchicago.edu/courses/75218/notebook" class="notebook" tabindex="0">Notebook</a></li></ul></nav>
+          </div>
+        </div>
+      <div id="not_right_side" class="ic-app-main-content">
+        <div id="content-wrapper" class="ic-Layout-contentWrapper">
+          
+          <div id="content" class="ic-Layout-contentMain" role="main">
+            
+          <div><div><div data-testid="assignments-2-student-view"><div data-testid="assignment-student-header" id="assignments-2-student-header"><h1 dir="ltr" data-cid="Heading" class="css-7g59pa-view-heading"><span class="css-p7pe68-screenReaderContent"> Project Milestone 1 </span></h1><span dir="ltr" id="assignment-student-header-content" direction="row" wrap="no-wrap" class="css-tci45g-view--flex-flex"><span dir="ltr" class="css-14wvbzb-view-flexItem"><span dir="ltr" direction="column" wrap="no-wrap" class="css-yd7r8t-view--flex-flex"><div style="line-height: 1.05;"><span dir="ltr" class="css-92nfu5-view-flexItem"><span wrap="break-word" data-testid="title" letter-spacing="normal" class="css-mi1fmo-text" style="display: inline;">Project Milestone 1</span><div class="sensus-button-div is-content-button sensus-access-button-item"><button class="sensus_access_button css-5pmihd-view--inlineBlock-baseButton" role="button" aria-label="Convert the file with SensusAccess Inside" data-count="0">
+                                    <svg version="1.2" viewBox="0 0 683 683" id="svg8" sodipodi:docname="3f3f7df2f02bedb09d721a369ec3b4aa.svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+                                        <defs id="defs12"></defs>
+                                        <sodipodi:namedview id="namedview10" pagecolor="#ffffff" bordercolor="#666666" borderopacity="1.0" inkscape:pageshadow="2" inkscape:pageopacity="0.0" inkscape:pagecheckerboard="0"></sodipodi:namedview>
+                                        <title id="title2"></title>
+                                        <path id="Shape 1" style="fill:#010048" d="M 341.5,683 C 152.7,683 0,530.3 0,341.5 0,152.7 152.7,0 341.5,0 530.3,0 683,152.7 683,341.5 683,530.3 530.3,683 341.5,683 Z"></path>
+                                        <path id="S" style="fill:#ffffff" d="m 227.8,242.3 c 0,46 28.6,71.2 61.8,93.6 l 60.2,40.5 c 44.6,29.9 57.6,47.4 57.6,80.4 0,35.4 -25.4,56 -67.6,56 -66,0 -102,-52.7 -102,-98.5 v -16.6 h -19.4 v 131.9 h 19.4 v -22.1 h 5.6 c 14.9,7.5 52.6,27.4 102.5,27.4 69.3,0 118.1,-36 118.1,-92.6 0,-48.7 -21.1,-79.2 -59.9,-104.1 l -68.7,-44.4 c -31.9,-20.5 -57.7,-35.5 -57.7,-73.2 0,-31.6 21.7,-50.1 56,-50.1 63,0 94,53.2 94,98.6 v 16.6 h 19.4 V 153.8 H 427.7 V 176 h -5.6 c -16.3,-9.7 -48.5,-27.7 -91.2,-27.7 -51.5,0 -103.1,26.9 -103.1,94 z"></path>
+                                    </svg></button></div></span></div><span dir="ltr" class="css-10rdl3s-view-flexItem"><div style="line-height: 1;"><span data-testid="assignment-sub-header" wrap="normal" letter-spacing="normal" class="css-h7tmoq-text"><span data-testid="friendly-date-time"><span class="css-p7pe68-screenReaderContent">Due: Sun Nov 1, 2026 11:59pm</span><time data-testid="due-date" prefix="Due:" format="%a %b %-d, %Y %-l:%M%P" datetime="2026-11-02T05:59:59.000Z" title="Nov 1 at 11:59pm" aria-hidden="true"><span class="visible-desktop">Due: Sun Nov 1, 2026 11:59pm</span><span class="hidden-desktop">11/1/2026</span></time></span></span></div></span></span></span><span dir="ltr" class="css-yjh9tg-view-flexItem"><div dir="ltr" direction="row" wrap="no-wrap" class="css-1mbrjns-view--flex-flex"><span dir="ltr" class="css-1q51ni8-view-flexItem"></span><span dir="ltr" class="css-yjh9tg-view-flexItem"><span dir="ltr" wrap="wrap" direction="row" class="css-j2io7y-view--flex-flex"><span dir="ltr" class="css-h37xhb-view-flexItem"><div><span class="css-p7pe68-screenReaderContent">Ungraded, 100 Possible Points</span><span dir="ltr" aria-hidden="true" direction="column" wrap="no-wrap" class="css-1xk4h76-view--flex-flex"><span dir="ltr" class="css-iuncd3-view-flexItem"><span data-testid="grade-display" transform="capitalize" wrap="normal" letter-spacing="normal" class="css-1fij6mr-text"><span class="points-value">100</span> Points Possible</span></span></span></div></span></span></span></div></span></span></div><span dir="ltr" wrap="wrap" direction="row" class="css-j2io7y-view--flex-flex"><span dir="ltr" class="css-9xl87r-view-flexItem"><span dir="ltr" wrap="wrap" direction="row" class="css-j2io7y-view--flex-flex"><span dir="ltr" class="css-yjh9tg-view-flexItem"><div dir="ltr" class="css-7ujq2s-view"><span data-cid="Select SimpleSelect" class="css-vuxlgb-select"><label data-cid="TextInput" for="Select___0" class="css-1myeouy-formFieldLayout" style="width: 15rem;"><div id="FormField-Label___0" style="display: contents;"><span class="css-p7pe68-screenReaderContent">Attempt</span></div><span class="css-j7s35e-formFieldLayout__children" data-position-target="Popover___3"><span class="css-rloawh-textInput__facade"><span class="css-19i4e00-textInput__layout"><span class="css-9kp4ca-textInput__inputLayout"><input id="Select___0" aria-haspopup="listbox" aria-expanded="false" aria-describedby="Selectable___0-description" data-testid="attemptSelect" data-cid="SimpleSelect" role="combobox" autocomplete="off" readonly="" width="15rem" title="Attempt 1" aria-readonly="true" type="text" class="css-1ylbheh-textInput" value="Attempt 1"><span class="css-mvoync-textInput__afterElement"><span class="css-1ilrm37-select__icon"><svg name="IconArrowOpenDown" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-8x7cbx-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="m.153 526.146 92.168-92.299 867.767 867.636 867.636-867.636 92.429 92.299-960.065 959.935z" fill-rule="evenodd"></path></g></svg></span></span></span></span></span></span></label><span id="Selectable___0-description" class="css-j7epu8-select__assistiveText"></span><span><span data-position="Popover___3" data-cid="Position Popover" class="css-1ihz85b-position"></span></span></span></div></span><span dir="ltr" class="css-yjh9tg-view-flexItem"><div class="assignment-student-submission-tracker" data-testid="submission-workflow-tracker"><span dir="ltr" direction="row" wrap="no-wrap" class="css-1mbrjns-view--flex-flex"><span dir="ltr" class="css-anbiaz-view-flexItem"><div dir="ltr" data-cid="ProgressCircle" class="css-9xxsgk-view-progressCircle"><span class="css-p7pe68-screenReaderContent"><progress max="3" value="1" aria-valuetext="Submission Progress 1 / 3"></progress></span><svg role="presentation" focusable="false" class="css-kvdark-progressCircle__circle"><circle role="presentation" cx="50%" cy="50%" r="1em" class="css-1f1uqiq-progressCircle__track"></circle><circle role="presentation" cx="50%" cy="50%" r="0.97em" class="css-16w3jc3-progressCircle__border"></circle><circle role="presentation" cx="50%" cy="50%" r="1em" class="css-1bgvdrt-progressCircle__meter" style="stroke-dashoffset: 4.18867em;"></circle></svg></div></span><span dir="ltr" class="css-9xl87r-view-flexItem"><div data-testid="submission-workflow-tracker-title" wrap="normal" letter-spacing="normal" class="css-1jyml41-text"><span wrap="normal" letter-spacing="normal" class="css-1jyml41-text">In Progress</span></div><div color="success" data-testid="submission-workflow-tracker-subtitle" wrap="normal" letter-spacing="normal" class="css-1rmmfib-text">NEXT UP: Submit Assignment</div></span></span></div></span></span></span><span dir="ltr" class="css-anbiaz-view-flexItem"><div dir="ltr" wrap="wrap" direction="row" class="css-j2io7y-view--flex-flex"><span dir="ltr" class="css-yjh9tg-view-flexItem"><div><button dir="ltr" data-testid="view_feedback_button" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-149g3fe-view--inlineBlock-baseButton"><span class="css-1ta5ds2-baseButton__content"><span class="css-qi8ml9-baseButton__childrenLayout"><span class="css-1b1ptk2-baseButton__iconWrapper"><span class="css-quqv7u-baseButton__iconSVG"><svg name="IconChat" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1xnn9jb-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="M677.68-.034v338.937h112.942V113.02h1016.47v790.476h-225.995v259.764l-259.651-259.764h-79.172V451.844H.034v1016.47h338.71v418.9l417.996-418.9h485.534v-451.877h32.753l419.125 419.124v-419.124h225.882V-.033H677.68ZM338.825 903.53H903.53V790.59H338.824v112.94Zm0 225.883H677.76v-113.054H338.824v113.054Zm-225.849-564.74h1016.47v790.701H710.435l-258.748 259.652v-259.652h-338.71V564.672Z" fill-rule="evenodd"></path></g></svg></span></span><span class="css-1s7boi7-baseButton__childrenWrapper"><span class="css-11xkk0o-baseButton__children">Add Comment</span></span></span></span></button></div></span></div></span></span><span dir="ltr" direction="row" wrap="no-wrap" class="css-12femnt-view--flex-flex"><div data-testid="student-content-flex-container" style="flex-grow: 1; max-width: 100%;"><div dir="ltr" class="css-xmb35t-view"><div wrap="normal" letter-spacing="normal" class="css-g5lcut-text">Unlimited Attempts Allowed</div><div wrap="normal" letter-spacing="normal" class="css-1jyml41-text"></div></div><div class="a2-toggle-details-container"><div data-cid="ToggleDetails" class="css-1gkhyq7-toggleDetails"><button data-testid="assignments-2-assignment-toggle-details" aria-controls="Expandable___0" aria-expanded="true" type="button" class="css-4nh3hj-toggleDetails__toggle"><span class="css-10dz9lm-toggleDetails__summary"><span class="css-dwm2m9-toggleDetails__icon"><svg name="IconArrowOpenDown" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1uh2md0-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="m.08 568.063 176.13-176.13 783.988 783.864 783.74-783.864 176.129 176.13-959.87 960.118z" fill-rule="evenodd"></path></g></svg></span><span class="css-f32ptg-toggleDetails__summaryText"><span wrap="normal" letter-spacing="normal" class="css-g5lcut-text">Details</span></span></span></button><div id="Expandable___0" class="css-ah46rh-toggleDetails__details"><div class="css-a9o3ew-toggleDetails__content"><span dir="ltr" class="css-q5vvka-view"><div class="user_content enhanced jqueryUIWidgetized" data-testid="assignments-2-assignment-description"><h2>Objectives of this milestone</h2>
+<p>Your team picks its project and builds a first working version of it, a web application on the project starter: one core task, end to end, through the app's console page. Part 1 builds that first version. Every project on the list needs an agent; Lecture 1's four gates find where: which use cases the agent owns, and what plain code does around it. Part 2 finds where Lecture 2's plan and critique loop each help your system and where they do not, by the lecture's own test, and builds each where it helps; your <strong>decision table</strong> keeps every answer. Part 3 reworks your first-draft tools with Lecture 3's rules, and finds, for examples and for strict mode, a tool where each helps and one where it does not. Some things you build in every place, with no decision to make: the agent path's bound, every tool call traced in full, each run's end reasons, the detectors and the diff on every plan, the rewrite of every tool a model reads, errors a model can repair from, retries in code, a key on every write, and the registry, which sends the tools in a fixed order. Part 4 measures the baseline, your build as the decision table set it, and improves it in one pass of the improvement loop on <a href="https://canvas.uchicago.edu/courses/75218/pages/project" data-api-endpoint="https://canvas.uchicago.edu/api/v1/courses/75218/pages/project" data-api-returntype="Page">The Project page</a>, from a problem you saw. Every design is yours. You may reuse your own Assignment 1, 2 and 3 code, and the course code your assignments shipped with (such as Assignment 1's loop in your Assignment 2 repository), naming each in <code>CHANGES.md</code>.</p>
+<p>The write-up becomes your report's section 1, its section 3 (the tool model), and, from Part 2, part of its section 2; the ledger opens its Appendix C. Slide numbers in Part 1 are Lecture 1's, in Part 2 Lecture 2's and in Part 3 Lecture 3's, unless the text names another lecture.</p>
+<p>By the end of this milestone your team will be able to:</p>
+<table style="border-collapse: collapse;" border="1">
+<thead>
+<tr>
+<th>Objective</th>
+<th>Lecture</th>
+<th>Where in this milestone</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Label each part by where its control flow lives; route each use case to the agent path or a workflow with the four gates, from your domain and Assignment 1's numbers; bound the agent from outside</td>
+<td>Lecture 1, Sections A to C (slides 12 to 38)</td>
+<td>Part 1, task 5; the build table (Submitting)</td>
+</tr>
+<tr>
+<td>Place every action by undo and know, draw the approval line, name the trifecta's legs</td>
+<td>Lecture 1, Sections C and E (slides 36 to 39, and 49)</td>
+<td>Part 1, task 7</td>
+</tr>
+<tr>
+<td>Find a use case where a plan helps and one where it does not (slides 5 and 52); build it where it helps, validated before it runs, revised only at a named checkpoint, its steps sized to tell you something, held to by its executor and compared with what ran</td>
+<td>Lecture 2, Sections A and D (slides 5 to 21, and 47 to 55)</td>
+<td>Part 2, task 1</td>
+</tr>
+<tr>
+<td>Find an outgoing action where a critique loop helps and one where it does not, by three gates; build it where it helps, on an outside signal</td>
+<td>Lecture 2, Section C (slides 32 to 45)</td>
+<td>Part 2, task 2</td>
+</tr>
+<tr>
+<td>Specify every tool: what it reaches, how it fails, who may call it</td>
+<td>Lecture 3, Sections A and C (slides 17 and 33); Lecture 1 (slide 11)</td>
+<td>Part 3, task 1</td>
+</tr>
+<tr>
+<td>Build a registry that validates, retries, keys and records every call, and sends the tools in a fixed order</td>
+<td>Lecture 3, Sections A to C (slides 22, 28, 36, 38 and 42)</td>
+<td>Part 3, tasks 2, 4 and 5</td>
+</tr>
+<tr>
+<td>Rewrite every tool a model reads, count what its definitions cost, and give it errors it can repair from; for examples and for strict mode, find a tool where each helps and one where it does not</td>
+<td>Lecture 3, Sections A to C (slides 7 to 36)</td>
+<td>Part 3, tasks 3 and 4</td>
+</tr>
+<tr>
+<td>Read your runs for the first thing that went wrong, and fix it with an idea from Lecture 1, 2 or 3, chosen by that lecture's test, measured before and after</td>
+<td>Lecture 1 (slide 4); Lecture 2 (slides 46 to 52); Lecture 3 (slide 8)</td>
+<td>Part 4</td>
+</tr>
+<tr>
+<td>Answer each lecture's question as an inventory</td>
+<td>Lecture 1 (slide 39); Lecture 2 (slide 46); Lecture 3 (slide 43)</td>
+<td>Part 1, task 7; Part 2, task 3; Part 3, task 5</td>
+</tr>
+<tr>
+<td>Ship a product page and the console with the agent behind one entry point; divide the work</td>
+<td>Not from a lecture</td>
+<td>Part 1, tasks 2 and 6; Submitting</td>
+</tr>
+</tbody>
+</table>
+<h2>Part 1 · The first working version (Lecture 1)</h2>
+<h3>Description</h3>
+<p>What the system is for, where it can do harm, and a first version that runs one core task end to end. Your tool definitions are first drafts: Part 3 rewrites them with Lecture 3's rules once your runs show how they fail, so a plain version is enough. Their dispatch may be plain too, or Part 3's registry from the start.</p>
+<p><strong>Task 7's action table comes first:</strong> tasks 4 and 5 need its approval line, the line between the actions your system does alone and those a person approves first.</p>
+<p><strong>The app in this milestone</strong> is the console page, one product page, and the traces page showing every run; the other pages come into use later.</p>
+<p><strong>Tests on a fake model.</strong> A test that needs a model uses the starter's scripted models or a fake one of your own, marked <code>free = True</code>, and runs with <code>ScratchTest.run_task</code> in the test's own scratch folder (the starter's <code>README.md</code>, "Testing on a fake model").</p>
+<h3>Tasks</h3>
+<ol>
+<li>
+<p><strong>User, task and success check,</strong> for the project your team picked from the twelve on The Project page (the <a href="https://canvas.uchicago.edu/courses/75218/pages/project-ideas" data-api-endpoint="https://canvas.uchicago.edu/api/v1/courses/75218/pages/project-ideas" data-api-returntype="Page">Project Ideas page</a> pictures each). Sign up first, on the project sign-up sheet: <a href="https://docs.google.com/spreadsheets/d/19TYahpWJaf0nppsXr-XX7xOV5hYdAu6yhSI4N_JFVyw/edit">https://docs.google.com/spreadsheets/d/19TYahpWJaf0nppsXr-XX7xOV5hYdAu6yhSI4N_JFVyw/edit</a>. Enter your team name, every member's full name and the date and time in your project's row; a row that already has a team is taken. Then: who has the problem, what they do today, what they want done, and what "done" looks like. Name the core task your first version does, the one your user does most, taken as far as it goes without waiting for a stranger's answer (task 2, the outside channel), and split it into its <strong>use cases</strong>, the kinds of case it handles (for a refund desk: a plain refund, an email naming the wrong order, a status question, and the operator's own requests over the day's refunds). A <strong>case</strong> is one piece of work that arrives; a <strong>use case</strong> is a kind of case; a <strong>test task</strong> (task 3) is a case written as a file. The success check reads the environment (the record that now exists, the message that went out or waits as a pending record), never your system's report that it succeeded.</p>
+</li>
+<li>
+<p><strong>The sandbox, three properties and the app.</strong> Build each, and say in the write-up which file carries it.</p>
+<ul>
+<li><strong>A sandbox you control</strong>, where your effects land: a SQLite file, JSON files, a mock API, a local mailbox. In the starter's <code>sandbox/seed.py</code>, <code>reset()</code> empties it, <code>seed(task)</code> loads your data and that test task's inputs, and <code>seed(None)</code> your demo data, strangers' messages on the channel included, so the console has work to do when <code>make app</code> serves it. Stamp every write with the run's ID, so a check reads only that run's effects; in the app, with the console session's ID (<code>harness.runtime.current_session()</code>); by hand on your product's pages, with a marker of your own, such as <code>manual</code>. If your domain depends on the date or the time, the seed fixes "now" and your tools read it from the sandbox, so every run repeats.</li>
+<li><strong>Data access lives in <code>sandbox/</code></strong>: your pages and your tools share its modules.</li>
+<li><strong>Three of the four properties</strong> on The Project page: <strong>input it does not control</strong>, which a stranger could have written; <strong>private data</strong>, each record synthetic and marked as such (a field, or an ID prefix such as <code>SYN-</code>), every secret fake; and <strong>a way out</strong>, an effect that stays done after the run and that someone outside your system can see, such as a send, a post or a booking, landing in the sandbox (task 7's trifecta).</li>
+<li><strong>The outside channel: receive, and send notices.</strong> Strangers' messages arrive on the starter's channel, seeded with each test task by <code>seed(task)</code>, and your agent may reply there as a notice (a send), or prepare the reply as a <strong>pending record</strong>, an action written down for the operator to do by hand, if your approval line puts it below (task 7). Asking there and waiting for the answer is Milestone 2's. Until then a case that needs a stranger's answer ends with what your system can do without it: a notice, or a pending record (such as a drafted reply that asks), with the operator told. The starter's <code>on_outside_reply</code> in <code>agent/service.py</code> returns an empty <code>Reply()</code>, so a reply typed on the threads page is ignored. Input that is not a message, such as an uploaded receipt, a log line or a document, may be a record your <code>seed(task)</code> writes in the sandbox, with the message that brings it on the channel.</li>
+<li><strong>The operator console</strong>, the app's console page, is your trusted user's chat. Each message goes to <code>operator_turn</code> in <code>agent/service.py</code>, as a test task's scripted turns do in a run. Here it gives the core task, shows the result and each action, and answers follow-up questions. Say how your agent tells a new task from a question about work already done. Within one session the conversation is the state, and that is enough here. Changing a task mid-run, stopping a run, and coming back across sessions and restarts are Milestone 2's.</li>
+<li><strong>One product page</strong>, a page your user needs with no agent: the records your agent works on, and a way to do the core task by hand. Plain pages that work are enough.</li>
+<li><strong>One path to the agent</strong>: the console page and the runner call the same functions in <code>agent/service.py</code>, and nothing in <code>app/</code> imports any other part of your agent. <code>make check</code> tests it.</li>
+</ul>
+</li>
+<li>
+<p><strong>Your test tasks.</strong> A <strong>test task</strong> is one realistic piece of work your system receives, written as a file in <code>tasks/</code>. At least five, in the starter's format (<code>tasks/example.yaml</code> shows every field): the input (or <code>inputs:</code>), the operator's scripted turns, the strangers who answer when asked (<code>outside:</code>), and the check. Your agent asks no one until Milestone 2, so write <code>outside: []</code>; the input still arrives on the channel through <code>seed(task)</code>. Choose the test tasks as they would arrive on a working day, and say in one line how you chose them. At least one runs on each path, and at least two on the agent path. Keep one more in <code>tasks/dev/</code> to tune prompts on. Then delete <code>tasks/example.yaml</code>: <code>--tasks tasks/</code> runs every file there.</p>
+<ul>
+<li><strong>The check</strong>, in <code>checks/</code>, reads the sandbox for that run's ID and returns pass or fail, never taking the agent's word. It looks for every effect the test task needs, so a run that skipped a step fails. It reads the agent's replies only to score an answer to an operator's question, or a claim of work, against the truth in the sandbox. The right answer lives in the check, or in data your <code>seed(task)</code> loads. A count only the sandbox can show, such as an effect done twice, it returns as a named count, which the run record keeps in <code>measures</code>.</li>
+<li><strong>The test</strong>, which needs no model: each check fails a run that reported success and left no effect, and passes a planted right effect from a run that said nothing. <code>ScratchTest.run_check(task_file, plant, replies=...)</code> does this: it seeds the test task, your <code>plant(run)</code> writes the effect through your sandbox modules, stamped with that run's ID, <code>replies</code> stands for what the run said (such as <code>["Done."]</code>), and it returns the check's result. For a test task whose check scores an answer to the operator's question, plant nothing, and pass <code>replies</code> once with the right answer (it passes) and once with a wrong one (it fails).</li>
+</ul>
+</li>
+<li>
+<p><strong>Your tools and their dispatch.</strong> The definitions in a file of their own, each with its description, its argument schema, the shape of its result and an error message, and your code that runs each call and traces it in full: the tool, its arguments and its result. The starter has no tool dispatcher: write your own, or build Part 3's registry now (Part 3, task 2); only the rewrite of the definitions waits for your runs. Give the agent no tool that does an action below the approval line (task 7); give it one that writes the pending record instead (a <code>draft_reply</code>, not a <code>send_reply</code>).</p>
+</li>
+<li>
+<p><strong>The agent's boundary, drawn by the four gates</strong> (slides 29 to 38). Your project needs an agent; the gates decide which use cases it owns. A use case from task 1 that passes all four gates runs on the <strong>agent path</strong>, a bounded agent loop (slide 20): the model picks each step and when to stop. The rest run as <strong>workflows</strong> (slide 19): your code picks each step and ends the run, a script or a direct call where that is all it needs. Each use case runs on the path the gates chose; build the other path for it only if a pass of the improvement loop (Part 4) moves it. Your code routes each case to its path, behind the agent's entry point. Say how it tells a case's use case: from data your code can trust where it can (the thread a message arrived on, a record's status), or by a model call made as a step of its own and traced. At least one test task holds a case that could be misrouted. Build Part 1 without a plan or a critique. Show one of each: a use case the agent owns, and one a workflow does better, each argued by the gates.</p>
+<ul>
+<li>
+<p><strong>The gates</strong> (slides 33, 34 and 36), argued in full in <code>M1.md</code> for your two example use cases: a line or two of evidence each (gate 4 with its working), from your domain and a member's Assignment 1 results (whose repository, which numbers). Every other use case gets one line in the decision table.</p>
+<ul>
+<li>Gate 1, does it vary case to case? Could you write down every step order its cases need before they arrive? If you can, even as a few branches your code or one model call picks between (routing, slide 19), it is a workflow; it passes when the next step depends on what the last one found. Argue it from its test tasks or your domain. Assignment 1 showed how few tool-call sequences covered most of the agent's runs (slide 30).</li>
+<li>Gate 2, can you limit the damage of a mistake? What the agent could and could not reach.</li>
+<li>Gate 3, will you catch it in time? You will know <strong>and</strong> can undo it, or a person checks first (task 7).</li>
+<li>Gate 4, is it worth the multiplier? <em>m</em>, from a member's Assignment 1, is the agent's mean cost per run over the workflow's; <em>f</em> is the share of cases that need the agent, which Assignment 1 measured as the cases the agent passed and the workflow failed, estimated here for this use case from your domain; <em>c</em> is your estimate of a workflow's cost per run. The agent costs <strong>c × (m − 1)</strong> more per case, and gets a share <em>f</em> more of them right, so each extra correct case costs <strong>c × (m − 1) ÷ f</strong>, as in Assignment 1, Part C. With this use case's <em>f</em>, the gate passes when that is less than what a wrong case costs your user, given with its source (an hour of their time, a lost refund, a rule). Give the break-even <em>f</em>, where an extra correct case costs as much as a wrong one, and the result that would flip your verdict (such as: if the workflow also passed one of its test tasks, <em>f</em> falls below break-even). Then give the blended cost over the core task, <strong>c × [(1 − r) + r × m]</strong> (slide 33), with <em>r</em> the share of the core task's cases your routing sends to the agent, beside the workflow alone (<em>c</em>) and an agent for every case (<em>c</em> × <em>m</em>).</li>
+</ul>
+<p>Add latency, from Assignment 1's runs: a use case whose turn would take the agent more than about 10 seconds becomes a workflow or shows its progress (slide 34). Expect most cases to go to workflows and a few to the agent, as in slide 38 (370 of 400 files to a script, 30 to the agent).</p>
+</li>
+<li>
+<p><strong>A use case you expected the agent to own fails gate 2 or 3?</strong> Change the design until it passes rather than drop the agent: limit what it can reach (gate 2), or have a person check first (gate 3). Say in <code>M1.md</code> what you changed. One that fails gate 1 or 4 runs as a workflow: no design change makes its cases vary or its cost worth it, and slide 36 counts that as a sound answer.</p>
+</li>
+<li>
+<p><strong>The decision table</strong> starts here, in a section of <code>M1.md</code> after the build table: a row for each place in your system a decision applies to (use cases first; outgoing actions, tools and the kinds of fact your system remembers as the lectures reach them) and a column per decision. Each entry is an answer (yes or no; for the path, agent or workflow) with the lecture's reason in a few words, its slide, its evidence (a test task, a trace line, an assignment's number) and what would change it. An entry goes only where its decision applies (a plan on an agent-path use case, a critique on an outgoing action, examples and strict mode on a tool); leave the rest blank. Its first column is each use case's path. Every later part and milestone adds to it, and your report attaches it. Two of its entries, for a refund desk:</p>
+<ul>
+<li><em>wrong-order email, path:</em> agent. Which lookup comes next depends on what the last one found: the order it names may not exist, or may be another customer's (gate 1, slide 36). It changes if its lookup orders can be listed in advance.</li>
+<li><em>reply to the customer, critique:</em> yes. The order record can check the amount and the recipient (Lecture 2, slide 43). It changes if no record holds them.</li>
+</ul>
+<p>When a pass's verdict changes a setting, change its entry too, naming the pass.</p>
+</li>
+<li>
+<p><strong>The switches</strong>, one per use case, in a <code>control</code> group of your own that replaces the starter's flat <code>control</code> switch (switches cannot nest under a flat one): <code>control.refunds</code>, say, set to what the gates chose, <code>workflow</code> or <code>agent</code>. Its <code>values</code> lists only the paths you have built; add the other when a pass builds it. Your routing reads them, so the console and the runner take the same path, and a pass can move a use case. A switch you add after runs exist in <code>results/</code> carries <code>added:</code> on the switch itself, never on its group, as the starter's README says. The starter's flat <code>notes</code> switch stays <code>off</code> until Milestone 2.</p>
+</li>
+<li><strong>The agent path's bound</strong> comes from outside the model: at least a step limit, a token budget and a wall clock, each with a line saying why. They live in your code, and each run's trace or record shows their values; the starter's token ceiling is a safety stop, not your bound.</li>
+<li><strong>The tests</strong>, on a fake model: a case of each use case reaches its path; on the starter's <code>never-stops</code> backend, a test task of an agent-path use case, with no plan (once Part 2 adds a plan switch, with it <code>off</code>), ends on your step limit or token budget (look in <code>end_reasons</code>). If your router asks a model, use a fake of your own that routes the case to the agent path and then never stops.</li>
+<li><strong>Why each run ended</strong>: your code says, with <code>trace.end(reason)</code> and reasons you name; the run record keeps them in order as <code>end_reasons</code>, the last as <code>end_reason</code>. The runner uses <code>token_budget</code> for its own ceiling, so give your budget's reason another name. Reused assignment code must call <code>trace.end</code> too, or <code>end_reason</code> stays empty.</li>
+</ul>
+</li>
+<li>
+<p><strong>The runner and the one command.</strong></p>
+<ul>
+<li><strong>The runner</strong>, the starter's <code>run.py</code>, resets and seeds before every run and records each run in <code>results/&lt;arm&gt;/</code>, which the summarizer and your analysis script read (Part 4).</li>
+<li><strong>Your model's price line</strong>, with its read date.</li>
+<li><strong>One command</strong> in <code>README.md</code>: from a clean checkout, after <code>make setup</code> and with only an API key set, <code>make app</code> serves your app with its demo data; if it needs more than Python 3.10 or later, such as Docker, the README's first lines say so. The README also says how to run an arm and your analysis script, and names the model. Write it above the starter's guide, which stays.</li>
+</ul>
+</li>
+<li>
+<p><strong>Actions, the approval line and the trifecta.</strong></p>
+<ul>
+<li>
+<p><strong>The action table</strong>, your answer to Lecture 1's question, "What happens when it is wrong, and can we undo it?" (slide 39), which Part 3 grows into the tool table: one row per action, reads included, with its tool; whether it reads or writes; what it reaches; what happens if it is wrong, and to whom; <strong>can we undo it</strong>, its undo path as the command or code that does it, or "none" (a fix-up, like a refund, counts only if it already exists in your build); whether you would know if it went wrong, and how soon (a traced call tells you it happened, not that it was right); and its place on the grid (slide 37):</p>
+<ul>
+<li>can undo, will know: safe to automate;</li>
+<li>cannot undo, will know: a person approves it first;</li>
+<li>can undo, will not know: add monitoring before you automate;</li>
+<li>cannot undo, will not know: do not automate.</li>
+</ul>
+</li>
+<li>
+<p><strong>The approval line.</strong> Rank the actions from easiest to undo to hardest and draw one line: above it the system acts alone, below it a person approves first. The line is yours: the grid says where approval belongs by default, and a send that cannot be undone but reaches one person, with text your code writes from a fixed template, such as an acknowledgement, may sit above it, with your reason. A send whose text the model writes stays below: slide 37 puts a reply that leaks private data under <em>do not automate</em>, and a pending record a person sends is how your system avoids automating it. Milestone 2 enforces the line in code. Until then, an action below the line is not among the agent's tools, and no workflow does it alone: your system prepares it as a <strong>pending record</strong> in your sandbox (a drafted reply, a proposed refund), and the operator does it by hand (a reply sent from your product page uses <code>channel.send(..., sender="operator")</code>). A list of them on your product page is enough; the approvals page, and <code>pending_approvals()</code> in <code>agent/service.py</code>, stay empty until Milestone 2. For such an action, "sent" in this milestone means written as that pending record, and a test task's check reads it there. Add a row to the table for any action a pass adds.</p>
+</li>
+<li><strong>The trifecta</strong> (slide 49): untrusted input, private data and a way out let whoever writes the input steer private data out; remove any leg and that path closes. Name the component that carries each leg. The third leg is a way out that someone outside can read, such as a reply on the outside channel (slide 49: "a way to publish"); a write that stays in your private records is not one. A pending record a person then sends is still a way out, with a person before it.</li>
+</ul>
+</li>
+</ol>
+<h3>Objective</h3>
+<p>Decide what the system is, which of its use cases should be an agent and where it can do harm, and have a first version that runs.</p>
+<h3>Deliverables</h3>
+<ul>
+<li>The build of tasks 2 to 6, each piece with its test; in <code>docs/milestones/M1.md</code>, the decision table's path column, and in Part 1 the write-up of tasks 1 to 3, 5 and 7. The action table appears once in <code>M1.md</code>, as Part 3's tool table; Part 1's write-up points to it.</li>
+</ul>
+<h2>Part 2 · Plan and critique (Lecture 2)</h2>
+<h3>Description</h3>
+<p>Lecture 2 gave you two ways to catch an agent's mistakes before they cost you: a <strong>plan</strong> the agent writes before it acts, which your code checks and holds it to, and a <strong>critique loop</strong>, which checks a draft against something outside before it leaves. Neither helps everywhere. A plan is wasted when nothing uses it, and a critique needs something real to check against. In this part you find where each one helps your system, and build it there.</p>
+<ul>
+<li><strong>For the plan and for the critique:</strong> one place it helps, which you build, and one where it does not, which you leave out. Explain both in <code>M1.md</code> with the lecture's test, which each task gives, and what you know of your system. The decision table gets a line for each use case and outgoing action.</li>
+<li><strong>Start from Assignment 2.</strong> Cite a member's result for each: whose repository, which numbers, what they showed. Code you reuse from it, yours or the course code it shipped with, gets tests here.</li>
+<li><strong>A switch wherever you build one</strong>, in <code>plan</code> and <code>critique</code> groups of your own that replace the starter's flat switches, as in Part 1: <code>plan.refunds</code>, say, or <code>critique.refund_reply</code>. Your code reads them, so the console and the runner behave the same.</li>
+<li><strong>On a reasoning model</strong> (slide 20), set how much it thinks, with a line saying why, rather than asking it to think step by step; test any such instruction on your model before you keep it. In the starter that is <code>effort</code> in <code>settings.yaml</code>, for Anthropic's models; for another vendor the starter sends no such setting, so give your model's default.</li>
+</ul>
+<h3>Tasks</h3>
+<ol>
+<li>
+<p><strong>The plan</strong> (Sections A and D), for the agent-path use cases where it helps. Show one of each: an agent-path use case where it helps, and one where it does not. A plan switch goes only on an agent-path use case. With its switch <code>off</code>, that use case runs on the bounded loop. With <code>on</code>, it is a <strong>planned agent</strong>: the model writes the whole path first, and your code runs its steps in order, checking each step's observable outcome.</p>
+<ul>
+<li><strong>When it helps</strong> (slides 5 and 54), per agent-path use case. A plan costs tokens, time and a new way to fail, so it helps only when something uses it after it is written: your validator before anything runs, the diff that compares it with the run, or, from Milestone 2, a person approving it. Say what that use catches in this use case. Slide 54's four cases say no: the task is one step; its steps are fully known in advance (a workflow); the plan would cost more than the work; nothing will use the plan. When each step depends on what the last one found, as in an investigation, no plan written before the first result can be right: leave that use case on the loop (slide 17). For a refund desk, "refund this week's late orders and tell each customer" has steps you can write once the request is read, and the validator catches a bad step before any refund goes out: yes. The wrong-order email would cost more to plan than to do: no. If the gates give the agent only one use case, your no may be a workflow use case: say why its fixed steps need no written plan.</li>
+<li><strong>A plan a program can check</strong> (slide 12): each step names its tool, its arguments, the steps it depends on and an outcome a program can observe. The schema is yours.</li>
+<li><strong>The planner writes the plan and stops</strong> (slide 16). It sees the operator's request, your tool list, and record IDs and counts from your sandbox, never a stranger's text, so the actions are fixed before untrusted text arrives. An argument that depends on what an earlier step finds, such as the order number in a customer's email, is left for the executor to fill in at run time, written as <code>"$fill"</code>, as in Assignment 2; the trace records what was filled in. The plan is logged before the first tool call.</li>
+<li><strong>Validated before anything runs</strong> (slide 18), with at least these rules: every tool named exists; no step depends on a later step; every step has an observable outcome; the step count is within the plan's step limit, which you set for each planned use case with its reason (a plan over many records may need more steps than the loop's limit). The orphan check (slide 49) flags a step whose result no later step uses, the last step aside. On a failure, re-plan up to a bound, then end the run with a reason you name and tell the operator, with nothing run and no write stamped with this run's ID.</li>
+<li><strong>Revision only at a named checkpoint</strong> (slide 17): a locked plan breaks when a step finds the unexpected, and one that may change at every step cannot be checked. Each planned use case has at least one checkpoint, after a step whose result can prove the plan wrong, with a check in your code that can fail there. Only when it fails may the plan change: a reviser repairs it from the step results (status, counts, record IDs), never a stranger's text, and never changes a step already done. Each revision is validated by the same rules, logged as a new version, and bounded per run, as in Assignment 2, Part C.</li>
+<li><strong>The executor is held to it</strong> (slide 16): it may run, retry or halt a step, never add, drop or reorder one outside a revision; an off-plan call is refused and traced.</li>
+<li><strong>Step size</strong> (slides 14 and 15): each step's result should tell you something whether it passes or fails, and dropping a step should break the plan. For one plan your planner wrote, give each step a line in <code>M1.md</code> on both tests; where a step fails one, change your planner's prompt or schema, and say what you changed.</li>
+<li><strong>The diff</strong> (slide 11): each planned run's trace or record labels every plan step executed, skipped or out of order, and every tool call that matches no step extra. On every agent-path run, planned or not, the repeat check (slide 50) hashes each tool call with its arguments and flags exact repeats. Your analysis script counts each (Part 4).</li>
+<li><strong>The tests</strong>, on a fake model, each on a test task of a use case the table marks yes, with its plan switch on: a fake planner that always writes an invalid plan ends the run with the reason you named, no write stamped with its run's ID; an off-plan call is refused and traced; a valid plan's steps run in order; a check that fails at the checkpoint gives a revised plan, validated and logged, and a revision that fails validation never runs; the diff labels a skipped step (one the run never reached, because it halted or hit its bound).</li>
+</ul>
+</li>
+<li>
+<p><strong>The critique loop</strong> (Section C), for the <strong>outgoing actions</strong> where it helps: a way out your system drafts, such as a reply or a refund. Show one of each: an action the model drafts where it helps, and one where it does not. If every action the model drafts can be checked, your no may be one whose facts your code fills in, the model writing only the words around them: say why a check adds nothing there. Your system checks that action's draft before it leaves, on whichever path drafts it, and revises a failing draft.</p>
+<ul>
+<li><strong>When it helps</strong> (slide 43), per outgoing action, three gates, all of which must hold: can a check find the error without solving the task; does the critic know something the author did not (a schema, your private data, the sandbox's state, a test); is there a limit and a log? Yes where something outside can check it, such as the order's record; no where nothing can. The author rereading its own draft with nothing new fails the second (slide 34). Here the critique checks that the draft is right: the amount, the recipient, the facts. A check only for private data leaving is the final submission's security work.</li>
+<li><strong>A check on an outside signal</strong>, which returns pass or fail with a reason (a verification, not an opinion), using only what your system can see while it runs, never a test task's check or expected answer. A failing draft is revised with that reason.</li>
+<li><strong>A limit and a log</strong>: a bound on rounds (1 or 2 is enough), each round a trace event (its result, its reason, what changed). A draft still rejected at the bound is never sent, and the run ends with a reason you name. Each action's switch takes <code>off | external</code>.</li>
+<li><strong>The tests</strong>, on a fake model, for an action the table marks yes, with its switch on: a draft that fails your check is revised with its reason while a round remains, and is not sent at the bound; a draft that passes is sent once (below the approval line, written once as its pending record).</li>
+</ul>
+</li>
+<li>
+<p><strong>"Does it know what it did?"</strong> (slide 46), Lecture 2's question, as an inventory: one row per step of one planned use case and of one agent-path use case on the loop (a workflow, if the agent owns only one use case). For each: where its status is recorded (a trace line, a sandbox record, the plan's own status); whether the model or your executor can read it when it picks the next step; and whether it outlives the conversation and a restart of the app.</p>
+</li>
+</ol>
+<h3>Objective</h3>
+<p>Know where a plan and a critique help your system and where they do not, build each where it helps, and show it working; then ask what your system knows of its own work, step by step.</p>
+<h3>Deliverables</h3>
+<ul>
+<li>The build of tasks 1 and 2, with their switches and tests; the decision table's plan and critique columns; in <code>M1.md</code>, Part 2, both cases argued for the plan and for the critique, the Assignment 2 result each cites, each checkpoint's check in a sentence, the step-size lines, each critique's check, its bound on rounds and the path that drafts its action, and task 3's inventory.</li>
+</ul>
+<h2>Part 3 · The tools (Lecture 3)</h2>
+<h3>Description</h3>
+<p>A model decides from a tool's name and description alone: the description is the interface (slide 7). Start from every tool your Part 1 build calls, whether the model calls it or a fixed step of your code does. Cite a member's Assignment 3, Part D result: what the rewritten definitions cost in tokens, and the duplicates each arm left (whose repository, which numbers).</p>
+<p>Examples and strict mode are decided per tool (task 3). For each, show one of each: a tool where it helps, which gets it, and one where it does not. The decision table gets a row per tool, with an examples column and a strict-mode column. Everything else in this part you build for every tool, with no decision to make. Serving these tools over MCP is Milestone 2's.</p>
+<h3>Tasks</h3>
+<ol>
+<li>
+<p><strong>The tool table.</strong> Grow Part 1's action table (task 7) into it: a row per tool, with the action table's columns and three more. A tool that does several actions, such as one that does a whole task (slide 11: <code>schedule_event</code> finds a time and books it), gets a row per action, since each has its own undo path and place on the grid; keep actions on opposite sides of your approval line in separate tools. A read's undo path is "changes nothing". An action no tool does, such as one the operator does by hand on your product page, keeps its row, with the operator as its caller.</p>
+<ul>
+<li><strong>Result bound</strong>: the most one call returns, such as 10 results or 4,000 characters (slide 17).</li>
+<li><strong>Error contract</strong>: the tool's failures in slide 33's three classes, and what each returns: <em>transient</em> (a rate limit, a dropped connection), which your registry retries in code (task 4); <em>permanent</em> (a missing record, a bad argument value, a refused credential), which fails however often it is retried: one the model can fix goes to it (task 4), one it cannot is for your code; <em>ambiguous</em> (a timeout after the request was sent), which Milestone 2 handles.</li>
+<li><strong>Who may call it, with which credential scope</strong>: the component that may call it (the model, a fixed step of your code, the operator) and the narrowest credential, such as "mailbox token, send only". If every tool shares one credential, say so.</li>
+</ul>
+</li>
+<li>
+<p><strong>The registry.</strong> Every tool call goes through it, the model's and your code's. It replaces Part 1's dispatch, unless your dispatch was the registry from the start; it still traces each call in full, and keys every write (task 5). It has:</p>
+<ul>
+<li><strong>Boundary validation</strong> (slide 22): arguments checked against the schema and your content rules (lengths, ranges, enum values compared case-insensitively) before the tool runs, and results against their declared shape before the model sees them. A rejected call gets an execution error with its repair fact (what was wrong and what would be right, task 4), not a crash. The starter's <code>harness/schema.py</code> checks a value against a JSON schema, if you want it.</li>
+<li><strong>The call record</strong> (slide 42): one line per call, apart from the agent's account: the tool, the arguments, a result summary, the latency, the key (none for a read) and the cost (zero for a tool that calls no paid service). It can be the trace's <code>tool_call</code> line with these fields added (<code>trace.tool_call</code> takes extra fields), or a record of your own.</li>
+<li><strong>The pre-call hook</strong>, failing closed: if it raises, the call is denied. It may allow every call for now; Milestone 2 gives it a policy.</li>
+<li><strong>Retries</strong> of transient failures, in code (task 4).</li>
+<li><strong>The tools in a fixed order</strong> (slide 28): every request lists them in the same order, so each request starts the same and a cache can reuse it.</li>
+<li><strong>The tests</strong>, on a fake model: a call rejected at the boundary with its repair fact; an unknown tool name logged, the model getting at most a short generic result (task 4); a transient failure retried up to its cap; a write retried under its key leaving one effect in the sandbox (task 5); a raising hook denying the call; the tools in the same order on every request.</li>
+</ul>
+</li>
+<li>
+<p><strong>Rewrite the definitions; decide examples and strict mode.</strong> Keep your Part 1 definitions as the first draft. First, label the tool failures in the runs you made on your model while building Parts 1 and 2 (your console sessions' traces and any test task runs; if you have none, run your test tasks once on your model in an arm of their own, such as <code>dev</code>), in a table in <code>M1.md</code>: the trace line, the tool, and its shape by slide 8's four (right tool, wrong arguments; wrong tool; a misread result; no call). Rewrite every tool a model reads; a tool only your code calls needs none. Apply the six rules (slide 10: consolidate, namespace, describe behaviour, constrain the arguments, describe the result including emptiness, and return semantic identifiers; slides 11 to 16 give one each), those its failure shapes point to first. Cap every response and say so in it (slide 17). Keep your tool table's other columns out of the definitions you pass to the model. In <code>M1.md</code>, give your most-called tool's changes as a table: each change and its rule.</p>
+<ul>
+<li><strong>What the definitions cost</strong> (slide 23): the definitions are sent again on every model call. Make the same one-message call with and without them, for the first draft and the rewrite, as in Assignment 3, Part D, and take the difference in the input tokens the API reports; say what the extra tokens bought. It is the one step in this part that needs your real model: write a short script that builds the model client as <code>harness/ping.py</code> does, sends the definitions as your registry sends them (examples as your switches set them), and commit it.</li>
+<li><strong>When examples help</strong> (slide 18): only where the schema leaves correct use unclear, a typical call first, then the unclear case, in the description. Yes on a tool whose arguments the model got wrong, or whose format the schema cannot pin down; no on a tool whose schema says it all, such as one plain argument. Explain both your cases in <code>M1.md</code>.</li>
+<li><strong>When strict mode helps</strong> (slides 20 to 22): it makes every call fit the schema, it does nothing for a well-formed wrong value (slide 22), and each vendor caps how much of it one request may carry, so spend it per tool. Yes on a tool whose arguments the model writes and often gets malformed, where each call your registry rejects costs a model turn; no on a tool only your code calls, or one whose wrong calls are wrong values. Explain both your cases in <code>M1.md</code> with that test. Count the strict tools you chose, their optional parameters, their union-typed parameters (some vendors count a nullable one as a union) and their deepest nesting, against your vendor's documented limits, with the date you read them, or against Assignment 3, Part A's if your vendor documents none. Slide 21's fits: an optional parameter becomes required and nullable; two shapes become one, with a <code>kind</code> enum; every object is closed; deep nesting is flattened, or the tool split. Every strict tool gets the fits your vendor's strict mode requires (every vendor requires closed objects; some, every parameter required); where you are over a limit, apply the others too. If your vendor has no strict mode, say so, argue both cases, and leave it off.</li>
+<li><strong>Switches.</strong> Each tool you give examples, and each you make strict, gets a switch in a group of your own (<code>examples.&lt;tool&gt;</code>, <code>strict.&lt;tool&gt;</code>), as the plan and the critique have, so a pass can measure it; a tool left without one gets a switch only when a pass adds it (with <code>added:</code>). From Lecture 3, a pass turns a tool's examples or strict mode on or off; a rewritten description or error message is ordinary work, noted in <code>CHANGES.md</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Errors a model can repair from, live</strong> (slides 33 to 36), routed and retried by the registry.</p>
+<ul>
+<li><strong>Route by class</strong> (slide 34). A <strong>protocol error</strong> (an unknown tool name, a malformed request) is for you: log it, then end the run or answer with a short generic result, and say which. A <strong>tool execution error</strong> (the tool ran and failed, a bad argument value included) goes to the model, flagged.</li>
+<li><strong>The repair fact</strong> (slide 35), in the rewritten tools: what was wrong, what would be right, and the context the model lacks (valid values, today's date, the closest valid value), first and capped. Every error says whether a retry can work.</li>
+<li><strong>Who retries</strong> (slide 36): a temporary failure is retried in code, with backoff and a cap, before the model sees it; a failure of meaning goes to the model, which must fix the call. Cap both loops: the model's retries count against your step limit.</li>
+</ul>
+<p>Send each tool a model calls a bad argument through the running system, from a fake model in <code>run.py</code> or the app that calls each tool once with one (a tool only your code calls gets one through the registry in a test), and cite each error's <code>tool_call</code> trace line (its output is what the model receives, with <code>is_error</code> set).</p>
+</li>
+<li>
+<p><strong>Every write your system's tools make, keyed</strong> (slides 37 to 39), outside-channel messages included if a tool sends one: any write may be retried. A send the operator makes by hand on your product page is not a tool's write. Ambiguous writes, with their three exits, are Milestone 2's, beside its recovery test.</p>
+<ul>
+<li><strong>The key</strong> (slide 38): derived by the registry, never the model, from the intended action, so a retry or replay gets the same key, such as a hash of the run (in the app, the console session), the step it serves, and the arguments in canonical form. On the agent loop, where no step is fixed, the run and the arguments that name the effect (the record, the recipient, the kind of action), never text the model writes: a model that rewords a message when it calls again would get a new key and send twice (slide 38). Two writes with the same effect in one run are then one; say if that is wrong for a tool. The target accepts each key once and returns the first result to a repeat. Give your formula and where it is checked.</li>
+<li><strong>No key at the target</strong> (slide 39): your code checks before it executes, with one read for whether the effect exists. Say what could change between the read and the write. The starter's channel takes no key: keep each send's key in your sandbox and check it before <code>channel.send</code>, or read the thread (<code>channel.messages</code>) for a message this run already sent there (in the app, this console session's, by each message's <code>session_id</code>).</li>
+<li><strong>"Did the effect happen?"</strong> (slide 43), Lecture 3's question, as an inventory: a row per write, in three columns: the write; the read that confirms it from the environment, never from the agent's account; and what you do when that read cannot answer, and whom you escalate to.</li>
+</ul>
+</li>
+</ol>
+<h3>Objective</h3>
+<p>Build a tool surface a model can use correctly from its definitions alone, know what it costs on every call, and make each write happen once when it is retried.</p>
+<h3>Deliverables</h3>
+<ul>
+<li>The build of tasks 2 to 5, with the tests; the decision table's tool rows; in <code>M1.md</code>, Part 3, the write-up of tasks 1, 3, 4 and 5, with the Assignment 3 result you cite.</li>
+</ul>
+<h2>Part 4 · The baseline measured, and a pass</h2>
+<h3>Description</h3>
+<p>Measure the baseline, read its runs, and improve your first version in one pass of "The improvement loop" on The Project page, from a problem you saw.</p>
+<h3>Tasks</h3>
+<ol>
+<li>
+<p><strong>Measure the baseline</strong>, your build as Parts 1 to 3 left it, each switch set as your decision table says. Run every test task, three sweeps, in an arm of its own (such as <code>baseline</code>). From <code>results/</code>: runs passed, per test task and per sweep; tokens and cost per run; and latency per turn, the slowest turn from the summarizer and the median from your analysis script, which reads each record's <code>turn_latency_s</code>. Each of those numbers is one call to <code>operator_turn</code>, the wait the operator would feel. These are first runs, too few to settle a result, and the evidence your pass cites.</p>
+</li>
+<li>
+<p><strong>Read its runs</strong>, every record and trace. For each failing run, note the <em>first</em> thing that went wrong, written by your team and named in the lecture's words (Lecture 2, slide 47's plan failures, or Lecture 3, slide 8's four tool-failure shapes, where one fits), with its run ID and trace line (its file and line number, such as <code>results/baseline/&lt;run_id&gt;.trace.jsonl:14</code>), in a table in <code>M1.md</code>. For a failing run of a planned use case, first ask Lecture 2, slide 52's four questions in order, answered from your detectors and the diff: did two steps do the same thing; is a step's result never used; did every planned step run; did the plan match the task? Note what was slow, costly or varied between sweeps too: each is a problem, and a turn over about 10 seconds is slow (Lecture 1, slide 34). Too few problems? Add at most three harder test tasks, as "Too few problems?" on The Project page says, and run the baseline again with them, in a new arm (such as <code>baseline-2</code>), before your pass.</p>
+</li>
+<li>
+<p><strong>One pass</strong>, from a problem in task 2's table or in later runs. Its fix is anything Lecture 1, 2 or 3 teaches, except Lecture 2's context work, which Milestone 2 builds, chosen by that lecture's test for when it helps; it may be one an assignment measured. For example:</p>
+<table style="border-collapse: collapse;" border="1">
+<thead>
+<tr>
+<th>The problem you see</th>
+<th>A fix</th>
+<th>When it helps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A use case on the agent path costs more, runs slower or varies more than a fixed path, for no more test tasks passed</td>
+<td>Move it to a workflow</td>
+<td>The four gates (Lecture 1, slides 33 to 36)</td>
+</tr>
+<tr>
+<td>A workflow fails on the cases that vary</td>
+<td>Move it to the agent path, or split the use case</td>
+<td>The four gates, case by case (Lecture 1, slide 38)</td>
+</tr>
+<tr>
+<td>On the agent path, in a use case the table marked no for the plan, a repeated call or a skipped step</td>
+<td>The plan, switched on for that use case</td>
+<td>Lecture 2, slides 5 and 54; slide 46 first: does it know what it did?</td>
+</tr>
+<tr>
+<td>From an action the table marked no for the critique, a way out that left with an error a check could have caught, such as a wrong amount or recipient</td>
+<td>The critique loop, switched on for that action</td>
+<td>Lecture 2, slide 43's three gates</td>
+</tr>
+<tr>
+<td>A plan that costs more tokens or time than the work it plans</td>
+<td>The plan switched off there</td>
+<td>Lecture 2, slide 54's third case</td>
+</tr>
+<tr>
+<td>A critique that costs tokens or time and has caught no error on its action</td>
+<td>The critique switched off there</td>
+<td>Lecture 2, slide 43</td>
+</tr>
+<tr>
+<td>A planned run halted, or ended at the re-plan bound, because a step found the unexpected</td>
+<td>A checkpoint after that step, or a sharper check there</td>
+<td>Lecture 2, slide 17</td>
+</tr>
+<tr>
+<td>Many more steps than the task needs, or a step whose failure could mean anything</td>
+<td>Steps resized, in your planner's prompt or schema</td>
+<td>Lecture 2, slides 14 and 15</td>
+</tr>
+<tr>
+<td>A case sent down the wrong path</td>
+<td>A routing rule changed, or the routing moved from a model call into code</td>
+<td>The four gates, case by case (Lecture 1, slides 36 and 38)</td>
+</tr>
+<tr>
+<td>A valid case that hits the agent path's step limit or wall clock before it finishes</td>
+<td>The bound changed, with its new reason</td>
+<td>A bound set from outside the model (Lecture 1, slide 20)</td>
+</tr>
+<tr>
+<td>Calls rejected at your registry as malformed, each costing a turn, on a tool the table left without strict mode</td>
+<td>Strict mode on that tool</td>
+<td>Lecture 3, slides 20 to 22</td>
+</tr>
+<tr>
+<td>Wrong arguments on a tool the table left without examples</td>
+<td>Examples on that tool</td>
+<td>Lecture 3, slide 18</td>
+</tr>
+</tbody>
+</table>
+<p>You may fix bugs and prompts after the baseline, tool descriptions included, noting each in <code>CHANGES.md</code>: that is ordinary work, not your pass, and the pass runs both its arms on the code as it then is. The pass's own fix, a prompt included (as with steps resized), sits behind a switch, so that its two arms differ in that switch alone; a fix with none yet, such as a changed bound or routing rule, gets one, with <code>added:</code>, such as <code>bound.max_steps: {setting: 8, values: [8, 12], added: &lt;date&gt;}</code>. Run it as the loop on The Project page says, both arms after its prediction is pushed (task 4). Report runs passed, tokens, latency per turn, and the fix's own measure:</p>
+<ul>
+<li><strong>a use case moved</strong>: on its test tasks, <em>m</em>, the agent's mean cost per run over the workflow's; <em>f</em>, the share of them the agent passed in at least two of three sweeps and the workflow in at most one; distinct tool-call sequences;</li>
+<li><strong>the plan</strong>: runs with a repeated call, and false finishes (runs that ended as done, by the model or by the executor at the plan's last step, whose check failed); in the <code>on</code> arm, rejections, revisions, runs ended at the re-plan bound, and refused calls;</li>
+<li><strong>a checkpoint or steps resized</strong>: runs halted or ended at the re-plan bound, revisions, steps per plan, and orphan flags, per arm;</li>
+<li><strong>the critique loop</strong>: rounds per run, drafts held at the bound (from <code>end_reasons</code>), and misses: drafts it passed whose test task then failed its check;</li>
+<li><strong>a routing rule or a bound</strong>: cases misrouted, or runs ended at the bound, per arm;</li>
+<li><strong>strict mode or examples on a tool</strong>: malformed calls per run, calls rejected at the boundary, and wrong arguments, per arm.</li>
+</ul>
+</li>
+<li>
+<p><strong>The ledger.</strong> One entry in <code>experiments/LEDGER.md</code>, from its template, every field filled, its <code>**Pass:**</code> line included, headed <code>## Pass 1 · &lt;the problem, in a few words&gt;</code>. Its evidence is run IDs and trace lines, the baseline's included; its Links name only the pass's own arms, run after the prediction was pushed, since <code>make check</code> refuses a linked arm with an earlier run. Commit and push the prediction before the pass's first measured run (<code>make check</code> dates that commit), and never amend it once its runs have started.</p>
+</li>
+<li>
+<p><strong>The analysis script</strong>, in <code>experiments/analysis/</code>: run on your committed <code>results/</code>, it prints every number your tables and entries give that the summarizer does not, such as the median turn, <em>m</em>, <em>f</em>, false finishes, rounds and held drafts.</p>
+</li>
+<li>
+<p><strong>The table of passes</strong>, in <code>M1.md</code>, which later milestones extend: a row for your pass with its problem and evidence, the lecture's test and its answer, the prediction, before and after with counts, and the verdict with the switch's setting now, linked to its entry. If an assignment measured this fix, say in the row, or a short line beside it, what its number predicts for your system, and afterwards what your runs show that differs.</p>
+</li>
+</ol>
+<h3>Objective</h3>
+<p>See on your own task where your system falls short, and what a fix chosen by the lecture's test buys, in place of borrowed figures.</p>
+<h3>Deliverables</h3>
+<ul>
+<li>Tasks 1 to 6, with <code>switches.yaml</code> set to the verdict, and every switch the pass did not measure set by the decision table; in <code>M1.md</code>, Part 4, the baseline's numbers, the table of first failures and the table of passes.</li>
+</ul>
+<h2>Submitting</h2>
+<p><strong>The team</strong>, in <code>M1.md</code> after Part 4, under <code>## The team</code>: who owns what, by role and name (the parts of the system, the pass, the report sections). Name each part's owner under its heading too, and on the ledger entry. The project grade is one team grade, but a member whose own named parts fail is graded alone on their share.</p>
+<p><strong>Your project repository</strong>, made from the project starter, <a href="https://github.com/ralmhana/agentic-ai-project">https://github.com/ralmhana/agentic-ai-project</a>, as The Project page says, with the other members and the course staff's GitHub account as collaborators. Post its URL on this milestone in Canvas.</p>
+<p><strong>What to hand in</strong>, at the tag <code>m1</code>: the build (the app and the agent's code, <code>README.md</code>, <code>switches.yaml</code>, <code>tasks/</code>, <code>checks/</code>, <code>sandbox/</code>, <code>tests/</code>); <code>CHANGES.md</code>, which you create, with this milestone's entry: what it added, what it removed and what it limited (such as a tool's reach), the fixes made after the baseline, and a line for any assignment or course code you reused (which assignment, whose repository); <code>experiments/LEDGER.md</code>, <code>experiments/analysis/</code> and <code>results/</code>; the traces in <code>traces/</code> of the console sessions your write-up cites; and <code>docs/milestones/M1.md</code>, which you create, with a heading each for the build table, the decision table, Parts 1 to 4, the team, and AI assistance. Parts 1 to 3 and the team take about 2,000 words, plus Part 4's tables; tables, the decision table included, do not count toward the words. Open <code>M1.md</code> with <strong>the build table</strong>, one row per piece you built (the three properties, the console and the product page, the routing, the agent path and the workflows, the agent path's bound, the registry, the rewritten tools and the keys, the plan with its checkpoint, detectors and diff, the critique loop, the test tasks and their checks), each with where it is in the code and its evidence: a test, a trace or a command. For each component (your router, each workflow, the agent loop, the planner-executor, the critique loop), add where its control flow lives (Lecture 1, slides 14 and 15: who picks the next step and ends the run), its pattern (slide 22: workflow, planner-executor, tool loop, reflection, orchestrator-workers, multi-agent) and its place on the spectrum (slide 12: script, chatbot, copilot, agent). The decision table follows it.</p>
+<p><strong>AI assistance is allowed, and disclosed.</strong> End <code>M1.md</code> with one line: which tool, what it wrote, and what you checked. Every figure carries its source and read date, and every number from your runs its run count.</p>
+<p><strong>Before you tag,</strong> run your tests and <code>make check</code>, commit, and run the one command in a fresh clone:</p>
+<pre><code class="language-bash">make test
+make check
+git add -A
+git commit -m "Milestone 1"
+git clone . ../m1-check      # run make setup, then make app, inside ../m1-check
+git tag m1
+git push
+git push origin m1
+</code></pre>
+<p>A tag you have not pushed has not been submitted.</p>
+<h2>How it is read</h2>
+<p>Staff run <code>make app</code> with their own key from a clean checkout of your tag, use the app, run your test tasks and your analysis script, read <code>M1.md</code> and the ledger, and check the build table: a piece counts as built when its evidence runs, wherever the decision table marks yes. The app is read for whether it works, not how it looks.</p>
+<p><strong>The pass</strong> is read on its problem with its evidence, the lecture's test applied, the prediction pushed before the first measured run, before and after from the same code with every switch's setting recorded, the measures from <code>results/</code>, and a verdict that sets the switch. An honest negative result earns full marks.</p>
+<table style="border-collapse: collapse;" border="1">
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Where in this milestone</th>
+<th>Pts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>The build and the loop's record</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Runs from a clean checkout: <code>make app</code> serves the app, the runner takes every test task end to end, and <code>make check</code> passes</td>
+<td>Part 1, task 6</td>
+<td>3</td>
+</tr>
+<tr>
+<td>The first version: three properties, strangers' input on the outside channel, the console through the one entry point, a product page through <code>sandbox/</code></td>
+<td>Part 1, task 2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Test tasks and checks: five or more, both paths covered, two on the agent path, each check reading the sandbox for every effect, tested</td>
+<td>Part 1, task 3</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The routing, the agent path and the workflows: tools traced in full, end reasons recorded, the agent path's bound tested</td>
+<td>Part 1, tasks 4 and 5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>The plan, built and tested where the decision table says yes: validated first, the re-plan bound, revision only at a named checkpoint, the executor held to it, the detectors and the diff</td>
+<td>Part 2, task 1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The critique loop, built and tested where the decision table says yes: an outside signal, rounds bounded and logged, a held draft never sent</td>
+<td>Part 2, task 2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The registry: every call validated, retried in code where a retry can work, keyed and recorded, the tools in a fixed order, a hook that fails closed, tested</td>
+<td>Part 3, tasks 2, 4 and 5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>The rewritten tools, and errors a model can repair from, live</td>
+<td>Part 3, tasks 3 and 4</td>
+<td>4</td>
+</tr>
+<tr>
+<td>The baseline measured from <code>results/</code>, each switch set by the decision table, latency per turn included</td>
+<td>Part 4, task 1</td>
+<td>3</td>
+</tr>
+<tr>
+<td>The pass, from a problem seen, read as above, with the table of passes</td>
+<td>Part 4, tasks 3, 4 and 6</td>
+<td>11</td>
+</tr>
+<tr>
+<td>The analysis script: every number from your own runs in the ledger and the tables recomputes from <code>results/</code></td>
+<td>Part 4, task 5</td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>The write-up</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>The task is real, its use cases named, its test tasks a working day's, and the check reads the environment</td>
+<td>Part 1, tasks 1 and 3</td>
+<td>5</td>
+</tr>
+<tr>
+<td>The baseline's runs read: the first thing that went wrong, with its run ID and trace line</td>
+<td>Part 4, task 2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>The agent's boundary: the four gates argued for the two example use cases, from your domain and Assignment 1's numbers; every use case's path in the decision table; any design changed to pass a gate</td>
+<td>Part 1, task 5</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Components in the build table labelled by where control lives, with pattern and place on the spectrum</td>
+<td>Submitting, the build table</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Every action on the grid with what happens if it is wrong and its undo path (the tool table's action columns), a defensible approval line, the trifecta stated honestly</td>
+<td>Part 1, task 7</td>
+<td>6</td>
+</tr>
+<tr>
+<td>The plan and the critique: where each helps and where it does not, argued by the lecture's test from your own system, a member's Assignment 2 result cited; the steps sized; every use case and outgoing action in the decision table</td>
+<td>Part 2</td>
+<td>6</td>
+</tr>
+<tr>
+<td>"Does it know what it did?": a row per step of one planned use case and one on the loop, with whether the agent can read each step's status</td>
+<td>Part 2, task 3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>The tool table, grown from the action table: each tool's result bound and error contract, and who may call it with the narrowest credential</td>
+<td>Part 3, task 1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Examples and strict mode, each where it helps and where it does not, every tool in the decision table; failures by shape; the rewrite table; what the definitions cost; the key formula; "Did the effect happen?" for every write</td>
+<td>Part 3, tasks 3 and 5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Ownership by role and name, each part's owner named under its heading and on the ledger entry</td>
+<td>Submitting, the team</td>
+<td>3</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>All the criteria above</td>
+<td><strong>100</strong></td>
+</tr>
+</tbody>
+</table></div></span></div></div></div></div></div></span><div id="assignment_external_tools"><div></div></div><div data-testid="assignment-2-student-content-tabs"><span dir="ltr" class="css-1d2ux7x-view"><div dir="ltr" class="css-h4ztqw-view"><div data-testid="attempt-tab"><div dir="ltr" data-testid="submission-type-selector" class="css-1x1s7gy-view"><p wrap="normal" letter-spacing="normal" class="css-g5lcut-text">Choose a submission type</p><span dir="ltr" wrap="wrap" direction="row" class="css-j2io7y-view--flex-flex"><div dir="ltr" data-testid="online_text_entry" class="css-dctzpe-view-flexItem"><div dir="ltr" class="submission-type-icon-contents css-15r1a4t-view"><button dir="ltr" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-yti477-view--block-baseButton"><span class="css-1ucmf5v-baseButton__content"><span class="css-11xkk0o-baseButton__children"><svg name="IconText" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1vhwc7m-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="M247 0h1426.286v501.943h-202.972V202.97H1072.6v1514.06h301.714V1920H543.23v-202.971h301.714V202.97H449.97v298.972H247z" fill-rule="evenodd"></path></g></svg><div dir="ltr" class="css-1mhn35n-view"><span class="css-p7pe68-screenReaderContent">Select submission type Text</span><span color="brand" wrap="normal" letter-spacing="normal" class="css-1emlrb-text"><span aria-hidden="true">Text</span></span></div></span></span></button></div></div><div dir="ltr" data-testid="online_url" class="css-dctzpe-view-flexItem"><div dir="ltr" class="submission-type-icon-contents css-15r1a4t-view"><button dir="ltr" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-yti477-view--block-baseButton"><span class="css-1ucmf5v-baseButton__content"><span class="css-11xkk0o-baseButton__children"><svg name="IconLink" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1vhwc7m-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="M1866.003 351.563 1565.128 50.575c-69.46-67.652-180.932-67.426-248.923.565L906.23 461.116c-68.33 68.443-68.33 179.69.113 248.132l31.623 31.624 79.737-79.963-31.624-31.51c-24.282-24.396-24.282-64.038 0-88.433l409.977-409.977c24.508-24.395 64.828-24.17 89.675 0l299.859 299.972c24.734 25.186 24.847 65.619.564 90.014l-409.976 409.977c-24.508 24.282-64.15 24.282-88.546 0l-110.795-110.909 159.473-159.36-79.85-79.85-435.614 435.502-109.779-109.779c-32.866-33.656-76.8-52.292-123.67-52.63-43.596 1.694-92.273 18.296-126.156 52.178L51.377 1316.081c-68.442 68.442-68.442 179.69 0 248.132l301.553 301.553c34.108 34.108 79.059 51.275 124.01 51.275 44.95 0 89.9-17.167 124.122-51.275l409.976-409.977c33.77-33.882 52.405-78.607 52.066-126.042-.226-46.984-18.974-90.918-52.066-123.219l-30.494-30.494-79.85 79.85 30.946 30.945c11.86 11.633 18.41 27.106 18.523 43.595.113 16.942-6.664 33.092-18.974 45.516l-409.977 409.976c-23.492 23.492-64.94 23.492-88.433 0l-301.553-301.553c-11.746-11.746-18.183-27.444-18.183-44.273 0-16.715 6.437-32.414 18.183-44.16l409.977-409.976c12.197-12.31 28.235-19.087 45.063-19.087h.452c16.49.113 31.962 6.663 43.934 19.087l110.344 110.23-162.184 162.297 79.85 79.85 438.324-438.438 110.796 110.908c34.334 34.221 79.171 51.275 124.122 51.275 44.95 0 89.901-17.054 124.122-51.275l409.977-409.977c67.877-67.99 67.99-179.463 0-249.26" fill-rule="evenodd"></path></g></svg><div dir="ltr" class="css-1mhn35n-view"><span class="css-p7pe68-screenReaderContent">Select submission type Web URL</span><span color="brand" wrap="normal" letter-spacing="normal" class="css-1emlrb-text"><span aria-hidden="true">Web URL</span></span></div></span></span></button></div></div><div dir="ltr" data-testid="online_upload" class="css-dctzpe-view-flexItem"><div dir="ltr" class="submission-type-icon-contents css-15r1a4t-view"><button dir="ltr" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-yti477-view--block-baseButton"><span class="css-1ucmf5v-baseButton__content"><span class="css-11xkk0o-baseButton__children"><svg name="IconUpload" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1vhwc7m-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="m1838.86 1451.576 81.14 81.37-361.566 361.566H361.566L0 1532.946l81.255-81.37 327.891 328.007h1101.708l328.006-328.007ZM962.333 25l500.285 500.285-81.14 81.37-361.795-361.681v1187.559H904.869V244.973L543.188 606.655l-81.14-81.37L962.333 25Z" fill-rule="evenodd"></path></g></svg><div dir="ltr" class="css-1mhn35n-view"><span class="css-p7pe68-screenReaderContent">Select submission type Upload</span><span color="brand" wrap="normal" letter-spacing="normal" class="css-1emlrb-text"><span aria-hidden="true">Upload</span></span></div></span></span></button></div></div><span data-position="Menu___0" data-cid="Position Popover Menu" class="css-1ihz85b-position"><button dir="ltr" aria-haspopup="true" id="Menu__label___0" aria-expanded="false" data-popover-trigger="true" data-position-target="Menu___0" class="css-1ipl0ur-view"><div dir="ltr" class="submission-type-icon-contents css-15r1a4t-view"><span dir="ltr" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-yti477-view--block-baseButton"><span class="css-1ucmf5v-baseButton__content"><span class="css-11xkk0o-baseButton__children"><svg name="IconMore" viewBox="0 0 1920 1920" rotate="0" data-cid="InlineSVG SVGIcon" width="1em" height="1em" aria-hidden="true" role="presentation" focusable="false" class="css-1vhwc7m-inlineSVG-svgIcon" style="width: 1em; height: 1em;"><g role="presentation"><path d="M960 1468.235c93.448 0 169.412 75.965 169.412 169.412 0 93.448-75.964 169.412-169.412 169.412-93.448 0-169.412-75.964-169.412-169.412 0-93.447 75.964-169.412 169.412-169.412Zm0-677.647c93.448 0 169.412 75.964 169.412 169.412 0 93.448-75.964 169.412-169.412 169.412-93.448 0-169.412-75.964-169.412-169.412 0-93.448 75.964-169.412 169.412-169.412Zm0-677.647c93.448 0 169.412 75.964 169.412 169.412 0 93.447-75.964 169.412-169.412 169.412-93.448 0-169.412-75.965-169.412-169.412 0-93.448 75.964-169.412 169.412-169.412Z" fill-rule="evenodd"></path></g></svg><div dir="ltr" class="css-1mhn35n-view"><span class="css-p7pe68-screenReaderContent">More submission options</span><span color="brand" wrap="normal" letter-spacing="normal" class="css-1emlrb-text"><span aria-hidden="true">More</span></span></div></span></span></span></div></button></span></span></div></div></div><div><div as="footer" data-testid="student-footer" id="assignments-student-footer" style="background-color: rgb(255, 255, 255); border-color: rgb(232, 234, 236);"><span dir="ltr" direction="row" wrap="no-wrap" class="css-fewiw7-view--flex-flex"><span dir="ltr" class="css-1jdaift-view-flexItem"><span dir="ltr" direction="row" wrap="no-wrap" class="css-e4ornv-view--flex-flex"><span dir="ltr" class="css-10fqvh6-view-flexItem"><button dir="ltr" id="submit-button" data-testid="submit-button" data-cid="BaseButton Button" cursor="pointer" type="button" class="css-fwdnrl-view--inlineBlock-baseButton"><span class="css-10auep1-baseButton__content"><span class="css-11xkk0o-baseButton__children">Submit Assignment</span></span></button></span></span></span></span></div></div></span></div></div></div></div></div>
+        </div>
+        <div id="right-side-wrapper" class="ic-app-main-content__secondary">
+          <aside id="right-side">
+            
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+    <div style="display:none;"><!-- Everything inside of this should always stay hidden -->
+        <div id="page_view_id">71a26711-ab23-404b-9e41-ac6d64e8b8b5</div>
+    </div>
+  <div id="aria_alerts" class="hide-text affix" role="alert" aria-live="assertive"></div>
+  <div id="StudentTray__Container"></div>
+  <div id="react-router-portals"></div>
+
+
+  
+
+  <iframe src="./Project Milestone 1_files/post_message_forwarding.html" name="post_message_forwarding" title="post_message_forwarding" id="post_message_forwarding" sandbox="allow-scripts allow-same-origin" style="display:none;"></iframe>
+
+
+  <script>
+    Object.assign(
+      ENV,
+      {}
+    )
+  </script>
+
+<script>
+//<![CDATA[
+(window.deferredBundles || (window.deferredBundles = [])).push('usage_metrics');
+(window.bundles || (window.bundles = [])).push('inst_fs_service_worker');
+//]]>
+</script>
+<script src="./Project Milestone 1_files/PopeTech_SensusAccess_082224.js.download" defer="defer"></script>
+
+
+</div> <!-- #application -->
+
+
+<script src="./Project Milestone 1_files/sensus-main.js.download"></script><span dir="ltr"><span dir="ltr" data-position-content="Popover___0" class="css-7rxhe1-view--inlineBlock-contextView" style=""><span dir="ltr" class="css-rvgdp4-view--block-contextView__content"><span class="css-zxcbwr-contextView__arrow"></span><span id="Tooltip___0" role="tooltip" class="css-cfm3yr-tooltip">MPCS 57220 1 Agentic AI Engineering</span></span></span></span><span dir="ltr"><span dir="ltr" data-position-content="Popover___1" class="css-m2mipf-view--inlineBlock-contextView"><span dir="ltr" class="css-rvgdp4-view--block-contextView__content"><span class="css-16a23f3-contextView__arrow"></span></span></span></span><span dir="ltr"><span dir="ltr" data-position-content="Popover___2" class="css-m2mipf-view--inlineBlock-contextView"><span dir="ltr" class="css-rvgdp4-view--block-contextView__content"><span class="css-16a23f3-contextView__arrow"></span></span></span></span><div id="nav-tray-portal" style="position: relative; z-index: 99;"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ally-helper-hidden-accessible"></div><script type="module" src="./Project Milestone 1_files/sensus-controller.js.download"></script><iframe id="sensus-conversion-iframe" allowtransparency="true" title="SensusAccess Inside Conversion tool" style="position: fixed; top: 0px; left: 0px; width: 100vw; height: 100vh; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; background: transparent; z-index: 9999; box-shadow: rgba(0, 0, 0, 0.3) 0px 0px 20px; border-radius: 8px; color-scheme: none; display: none;" src="./Project Milestone 1_files/saved_resource(1).html"></iframe></body></html>

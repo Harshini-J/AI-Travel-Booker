@@ -1,0 +1,12 @@
+@import 'https://uchicago.evaluationkit.com/CanvasScripts/uchicago.css?v=1';
+
+/**********************************************
+************  Accordion Style  ****************
+**********************************************/
+#accordion-custom p {
+    padding-left: 25px;
+}
+
+#accordion-custom .ui-accordion-header {
+    margin-bottom: 0px;
+}
