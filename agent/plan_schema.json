@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "description": "1 when you write the plan; the reviser raises it on each revision."
+    },
+    "steps": {
+      "type": "array",
+      "description": "The plan: its steps, in the order they run.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique within the plan; steps are numbered 1, 2, 3 in order."
+          },
+          "action": {
+            "type": "string",
+            "description": "What the step does, in words."
+          },
+          "tool": {
+            "type": "string",
+            "description": "The one tool the step calls, by name. Every step has one."
+          },
+          "args_json": {
+            "type": "string",
+            "description": "The tool's arguments as a JSON object written as text, e.g. {\"traveller_id\": \"SYN-001\"}. An argument that depends on an earlier step's result is the string \"$fill\"."
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {"type": "integer"},
+            "description": "Ids of earlier steps whose results this step uses: [] if none, [1, 3] for steps 1 and 3. A step with a \"$fill\" argument must list the step it fills from."
+          },
+          "expected_result": {
+            "type": "string",
+            "description": "What the step returns when it worked, in a few words."
+          },
+          "outcome": {
+            "type": "object",
+            "description": "The same expectation as a check a program can run on the step's result.",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": ["count_at_least", "field_present", "status_equals", "record_created"],
+                "description": "count_at_least: the list at `field` has at least `value` items. field_present: `field` exists in the result. status_equals: `field` equals `value`. record_created: the result names a new record id at `field`."
+              },
+              "field": {"type": "string", "description": "Name of the result field the check reads."},
+              "value": {"type": "string", "description": "The expected value or count, as text."}
+            },
+            "required": ["kind", "field", "value"],
+            "additionalProperties": false
+          },
+          "checkpoint": {
+            "type": ["string", "null"],
+            "description": "Name of the code check that runs after this step and may trigger a revision, or null for none."
+          },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "done", "failed"],
+            "description": "Always pending when you write the plan; the executor updates it."
+          }
+        },
+        "required": ["id", "action", "tool", "args_json", "depends_on",
+                     "expected_result", "outcome", "checkpoint", "status"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["version", "steps"],
+  "additionalProperties": false
+}
