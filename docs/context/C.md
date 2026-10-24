@@ -3,6 +3,7 @@
 ## 1. What I built and where it lives
 
 - `agent/plan_schema.json`: the plan step schema.
+- `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
 - `agent/plan.py`: loads the schema and holds the shared constants. The validator, planner, reviser and executor are not written yet.
 
 ## 2. Functions or interfaces others may call
@@ -22,11 +23,19 @@ A plan is `{"version": int, "steps": [...]}`. Each step has:
 
 One step per record: a bulk request over N records gets a plan with one step per record, so its step limit is set above the loop's.
 
-Critique interface: not published yet.
+**Critique interface** (`agent/critique.py`).
+
+`critique(action, draft, context, check, revise, trace) -> CritiqueResult(passed, draft, rounds, reason)`.
+
+- `check(draft, context) -> Verdict(passed, reason)` is code on an outside signal (policy, booking record). It never reads the task's check or expected answer.
+- `revise(draft, reason) -> draft` writes the next draft from the failure reason.
+- At most `ROUND_BOUND` (3) checks per draft. Each round writes one trace line `critique` with `action`, `round`, `verdict` (`pass`, `revise` or `hold`) and `reason`.
+- B: call it inside each `draft_*` tool before the pending record is written. Write the record only if `result.passed`, once. If not, write nothing stamped with the run ID, tell the operator `result.reason`, and end the run with `trace.end(HELD_AT_BOUND)` (`draft_held_at_bound`).
+- `action` is the tool name, such as `draft_itinerary`. The switch `critique.<action>` (`off | external`) is not agreed with B yet.
 
 ## 3. What is stubbed or half done
 
-Everything except the schema: validator, planner, reviser, checkpoints, executor, diff and repeat detectors, critique loop.
+Everything except the schema and the critique loop: validator, planner, reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
 
 ## 4. What I need from the others
 
