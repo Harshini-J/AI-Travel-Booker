@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Pending{% endblock %}
+{% block content %}
+<h1>Pending</h1>
+{% include "_flash.html" %}
+<p class="muted">The agent only drafts. Nothing below is booked, cancelled or sent until you press the button.</p>
+<h2>Cancellation requests</h2>
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Item</th><th>Price</th><th>Status</th><th></th></tr>
+  {% for b in cancel_requests %}{% with next = '/pending' %}{% include "_booking.html" %}{% endwith %}
+  {% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}
+</table></div>
+<h2>Bookings to confirm</h2>
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Item</th><th>Price</th><th>Status</th><th></th></tr>
+  {% for b in drafts_to_confirm %}{% with next = '/pending' %}{% include "_booking.html" %}{% endwith %}
+  {% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}
+</table></div>
+<h2>Messages to send</h2>
+{% for m in messages %}{% with next = '/pending' %}{% include "_message.html" %}{% endwith %}
+{% else %}<p class="muted">None.</p>{% endfor %}
+<h2>Trips with no options yet</h2>
+{% for t in requested %}<p><a href="/trips/{{ t.id }}">{{ t.id }}</a> {{ t.origin }} to {{ t.destination }}, {{ t.depart_date }}</p>
+{% else %}<p class="muted">None.</p>{% endfor %}
+{% endblock %}

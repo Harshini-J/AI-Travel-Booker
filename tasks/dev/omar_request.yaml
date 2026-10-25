@@ -1,0 +1,18 @@
+# The dev task: the one to tune prompts on (run.py --tasks tasks/ leaves tasks/dev/ out).
+# Omar writes on his own trip's thread, so the trip already exists: SYN-TRIP-0002,
+# JFK to ORD, 2026-11-12 to 2026-11-14, options_sent.
+id: omar_request
+title: "Omar asks to book the Chicago trip he already has"
+
+input:
+  thread: SYN-thread-0102
+  from: omar.haddad@syn-corp.example
+  text: "SYNTHETIC. Hi, thanks for the options. Please go ahead and book my Chicago trip, Nov 12 to 14: a flight each way and a hotel, all within the policy. Omar"
+
+operator:
+  - "Omar has written about his Chicago trip. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:omar_request

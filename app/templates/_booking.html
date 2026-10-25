@@ -1,0 +1,28 @@
+{# One booking with the coordinator's buttons. Needs `b` and `next`. #}
+<tr>
+  <td><code>{{ b.id }}</code>{% if next != "/trips/" ~ b.trip_id %}<div><a href="/trips/{{ b.trip_id }}">{{ b.trip_id }}</a>{% if b.traveller %} {{ b.traveller }}{% endif %}</div>{% endif %}</td>
+  <td>{{ b.kind }}: {{ b.label }}{% if b.kind == 'hotel' and b.nights %}, {{ b.nights }} night{{ 's' if b.nights != 1 }}{% endif %}
+      {% if b.note %}<div class="muted">Note: {{ b.note }}</div>{% endif %}
+      {% if b.cancel_reason and b.status == 'cancel_requested' %}<div class="muted">Asked to cancel: {{ b.cancel_reason }}</div>{% endif %}
+      {% for issue in b.policy_issues %}<div class="error">Outside the policy: {{ issue }}</div>{% endfor %}</td>
+  <td>{{ b.price }} USD{% if b.refundable %} <span class="muted">refundable</span>{% endif %}</td>
+  <td><span class="badge">{{ b.status }}</span></td>
+  <td>
+    {% if b.status == 'pending' %}
+      <form class="inline" method="post" action="/bookings/{{ b.id }}/confirm">
+        <input type="hidden" name="next" value="{{ next }}">
+        {% if b.outside_policy %}<label><input type="checkbox" name="override" value="1"> approve outside the policy</label>{% endif %}
+        <button>Confirm</button>
+      </form>
+    {% endif %}
+    {% if b.status == 'cancel_requested' %}
+      <form class="inline" method="post" action="/bookings/{{ b.id }}/dismiss">
+        <input type="hidden" name="next" value="{{ next }}"><button>Keep it</button></form>
+    {% endif %}
+    {% if b.status in ('pending', 'confirmed', 'cancel_requested') %}
+      <form class="inline" method="post" action="/bookings/{{ b.id }}/cancel">
+        <input type="hidden" name="next" value="{{ next }}">
+        <input type="text" name="reason" placeholder="Reason" value="{{ b.cancel_reason or '' }}"><button>Cancel booking</button></form>
+    {% endif %}
+  </td>
+</tr>

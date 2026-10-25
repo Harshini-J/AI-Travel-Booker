@@ -28,3 +28,9 @@ critique:
   setting: "off"
   values: ["off", "self", "external"]
   about: The critique loop on the way out. self, the same model rereads its draft; external, a check on an outside signal. Lecture 2.
+
+privacy:
+  masking:
+    setting: "on"
+    values: ["off", "on"]
+    about: Whether the agent sees masked passport and card identifiers (on) or the full numbers (off).
