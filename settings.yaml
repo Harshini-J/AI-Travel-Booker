@@ -20,10 +20,11 @@
 #
 # Then add your model's price line to pricing.yaml and run `make ping`.
 
-provider: null
-model: null
-base_url: null
-api_key_env: null
+
+provider: openai-compatible
+model: gemini-3.5-flash-lite
+base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+api_key_env: GEMINI_API_KEY
 
 # Output cap for one model response. Lower it if your model's limit is smaller.
 max_tokens: 8000
@@ -31,6 +32,8 @@ max_tokens: 8000
 # Anthropic only. Thinking effort: null leaves the API default; otherwise low |
 # medium | high | xhigh | max. Set it, with your reason, rather than asking the model to
 # think step by step. Held fixed across every arm you compare.
+# Our choice: null. The provider is OpenAI-compatible (Gemini), which has no effort control, and
+# the planner, a single structured call, runs at the API default in every arm.
 effort: null
 
 # Anthropic only. "default" lets the API re-run a declined request on the model

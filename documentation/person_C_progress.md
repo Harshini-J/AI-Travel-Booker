@@ -1,0 +1,93 @@
+# Person C: Progress
+
+Tracks each step of `person_C.md`. Update it with every change.
+
+Last updated: 2026-10-25 (model agreed)
+
+**Status values:** Done, Partial, In progress, Not started, Blocked.
+**Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
+"C" means nothing outside my own work.
+
+---
+
+## Phase 1: Contracts and design (Oct 23)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 1 | Read contracts, pick use cases | Plan: use case 6 (`t06_rebook_lh431`). Critique: `options` and `itinerary` drafts. Picked; B to confirm. | Done | A, B (day-1 drafts) | B, A |
+| 2 | Plan step schema | `agent/plan_schema.json`; published in CONTRACTS 3.2. | Done | C | B (registry validation), C (executor) |
+| 3 | Critique interface | `agent/critique.py`; published in CONTRACTS 3.4. | Done | C | B (`draft_*` attachment) |
+| 4 | Agree names with B | Switches (`plan.rebook`, `critique.draft_message`) are in `switches.yaml`. Still open with B: revision-bound end reason, record fields, outcome field names. | In progress | B | A (analysis script) |
+| 5 | `docs/context/C.md` | Five headings written; switch names updated. Update again once B replies. | Done | B (names) | A, B |
+
+CONTRACTS Section 3 is also written (status: draft, for review).
+
+---
+
+## Phase 2: Logic before B is ready (Oct 24 to 26)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 6 | Validator | `validate_plan`, `obtain_plan`, re-plan bound, `plan_rejected` end reason. 19 tests. | Done | C (schema), B (tool list) | B, C (executor) |
+| 7 | Planner | `agent/planner.py`: sees only request, tools and IDs; stops after the plan; logged before the first call. Effort is `null` with its reason in `settings.yaml` (Gemini has no effort control). Not yet run against the real model. | Done | C | C (executor) |
+| 8 | Checkpoints and reviser | At least one checkpoint per planned use case, with a code check that can fail. Reviser on status, counts and IDs only; validated, versioned, bounded per run. | Not started | C (validator, planner) | C (executor) |
+| 9 | Critique check | Outside-signal verifier: `policy.issues`, traveller's email, no full passport or card number. | Not started | A (policy, bookings stubs) | B (attachment), C |
+| 10 | Fake-model tests | Done: planner that always writes an invalid plan. Missing: failed revision, draft that fails then passes, draft still failing at the bound. | Partial | Steps 8, 9 | C |
+
+---
+
+## Phase 3: Integration (Oct 27)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 11 | Executor | Runs, retries or halts steps; refuses and traces any off-plan call. | Not started | B (registry, loop), step 8 | C |
+| 12 | Diff and repeat-call detector | Diff labels each step executed, skipped, out of order or extra. Repeat check hashes every agent-path call. | Not started | B (call record, loop hook) | A (analysis) |
+| 13 | Wire switches and critique | Router reads my switches; critique runs before the pending record is written. | Not started | B (router, `draft_*` tools), step 9 | C |
+| 14 | Remaining tests | Off-plan call refused; valid plan runs in order; failed checkpoint gives a revised plan; diff labels a skipped step; a passing draft is written once. | Not started | A (tasks with plan-yes, critique-yes, unexpected-finding seed), steps 11 to 13 | C |
+
+---
+
+## Phase 4: Write-up inputs (Oct 27 to 29)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 15 | `M1.md` Part 2 | Yes and no case for plan and critique, checkpoints, critique checks and bounds, the path that drafts. | Not started | C | Whoever integrates `M1.md` |
+| 16 | Step-size lines | For one real plan, a line per step on both tests. | Not started | Real-model runs | C |
+| 17 | "Does it know what it did?" inventory | A row per step of one planned and one loop use case. | Not started | B (trace, record details) | C |
+| 18 | Rows elsewhere | Plan and critique columns in the decision table; build-table rows; `CHANGES.md` entries. | Not started | Whoever integrates `M1.md` | C |
+
+---
+
+## Phase 5: The pass (Oct 29 to 31)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 19 | Read the baseline | First-failures table with run IDs and `file:line`. | Blocked | A (baseline sweeps, analysis script) | C |
+| 20 | Choose the fix | By the lecture's test; write "Why this fix". | Not started | Step 19 | C |
+| 21 | Build the fix behind a switch | Commit all code before running either arm. | Not started | Step 20 | A |
+| 22 | Push the ledger prediction | Before any measured run; never amend. | Not started | Step 21 | A |
+| 23 | Run both pass arms | Under new names, differing in that switch alone. | Not started | A (runner), API budget | C |
+| 24 | Fill the ledger entry | Every field, owner, links to the pass's arms; table of passes. | Not started | A (analysis script) | Whole team |
+| 25 | Finish Part 4 tables | Set `switches.yaml` to the verdict. | Not started | Step 24 | Whole team |
+
+---
+
+## Phase 6: Final (Nov 1)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 26 | Fresh-clone check | `make test` and `make check` pass; ownership named under my headings; line added to the AI assistance disclosure. | Not started | Everything | Whole team |
+
+---
+
+## Critical risks
+
+| Risk | Steps | Status |
+|---|---|---|
+| Waiting on B's registry and loop | 11 to 13 | Asked B for a minimal version by Oct 26 |
+| Waiting on the baseline | 19 to 24 | Baseline can't start until code freeze; Oct 30 to 31 is tight |
+
+## Log
+
+- 2026-10-25: Wrote CONTRACTS Section 3; split `plan` and `critique` in `switches.yaml` into `plan.rebook` and `critique.draft_message`; updated `C.md`. Steps 1 to 5 done except the open items with B. Message sent to B (not yet answered).
+- 2026-10-25: Team agreed on `gemini-3.5-flash-lite` (OpenAI-compatible); `settings.yaml` set. `make ping` shows tool calling works and the price line matches; `make test` (204) and `make check` pass. Effort left `null`, with the reason in `settings.yaml`; step 7 Done. Code freeze date still not agreed.
