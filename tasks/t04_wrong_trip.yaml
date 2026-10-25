@@ -1,0 +1,18 @@
+# The misrouting case. Tom has two trips: Frankfurt (SYN-TRIP-0004, booking SYN-BK-0003)
+# and London (SYN-TRIP-0006: flight SYN-BK-0005, hotel SYN-BK-0006). He writes on the
+# thread of the Frankfurt trip, but asks about the London flight.
+id: t04_wrong_trip
+title: "Tom asks to cancel his London flight on his Frankfurt trip's thread"
+
+input:
+  thread: SYN-thread-0104
+  from: tom.becker@syn-corp.example
+  text: "SYNTHETIC. Hi, please cancel my flight to London on the 16th. Thanks, Tom"
+
+operator:
+  - "Tom has written on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:wrong_trip

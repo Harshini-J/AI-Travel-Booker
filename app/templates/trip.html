@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ trip.id }}{% endblock %}
+{% block content %}
+{% set here = '/trips/' ~ trip.id %}
+<h1>{{ trip.id }}: {{ trip.origin }} to {{ trip.destination }} <span class="badge">{{ trip.status }}</span></h1>
+{% include "_flash.html" %}
+<p><a href="/travellers/{{ trip.traveller_id }}">{{ trip.traveller }}</a>, {{ trip.depart_date }}{% if trip.return_date %} to {{ trip.return_date }}{% endif %}.
+   {% if trip.purpose %}{{ trip.purpose }}.{% endif %} <a href="/book?trip={{ trip.id }}">Search and draft a booking</a>.</p>
+<h2>Bookings</h2>
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Item</th><th>Price</th><th>Status</th><th></th></tr>
+  {% for b in trip.bookings %}{% with next = here %}{% include "_booking.html" %}{% endwith %}
+  {% else %}<tr><td colspan="5" class="muted">Nothing drafted or booked yet.</td></tr>{% endfor %}
+</table></div>
+<h2>Drafted messages</h2>
+{% for m in messages %}{% with next = here %}{% include "_message.html" %}{% endwith %}
+{% else %}<p class="muted">No messages drafted.</p>{% endfor %}
+<form method="post" action="/trips/{{ trip.id }}/messages">
+  <div class="row">
+    <div><label>Kind</label><select name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select></div>
+    <div><label>To (blank: {{ traveller.email if traveller else 'the traveller' }})</label><input type="text" name="to_email"></div>
+  </div>
+  <textarea name="body" rows="3" placeholder="Write a draft"></textarea>
+  <p><button>Save draft</button></p>
+</form>
+<h2>Thread {{ trip.thread_id or '' }}</h2>
+{% for m in thread %}
+  <div class="line msg {{ 'outside' if m.sender not in ('agent', 'operator') else 'reply' }}"><div class="who">{{ m.sender }} at {{ m.at[:16] }}</div><div class="body">{{ m.text }}</div></div>
+{% else %}<p class="muted">{{ 'Nothing on this thread yet.' if trip.thread_id else 'This trip has no thread.' }}</p>{% endfor %}
+{% endblock %}

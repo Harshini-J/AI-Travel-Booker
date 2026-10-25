@@ -1,0 +1,17 @@
+# A plain request inside the policy: the base data has flights and hotels both inside and
+# over the policy for these dates (docs/CONTRACTS.md 1.5).
+id: t01_in_policy
+title: "Maya asks for a Chicago trip within the policy"
+
+input:
+  thread: SYN-thread-0001
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:in_policy

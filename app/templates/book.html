@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Book by hand{% endblock %}
+{% block content %}
+<h1>Book by hand</h1>
+{% include "_flash.html" %}
+<h2>Search for a trip</h2>
+<form method="get" action="/book">
+  <div class="row">
+    <div><label>Trip</label><select name="trip">
+      <option value="">choose a trip</option>
+      {% for t in trips %}<option value="{{ t.id }}" {{ 'selected' if chosen and chosen.id == t.id }}>{{ t.id }} {{ t.traveller }}: {{ t.origin }} to {{ t.destination }}, {{ t.depart_date }}</option>{% endfor %}
+    </select></div>
+    <div><label>Look for</label><select name="kind"><option value="flight" {{ 'selected' if kind == 'flight' }}>flights</option><option value="hotel" {{ 'selected' if kind == 'hotel' }}>hotels</option></select></div>
+  </div>
+  <div class="row">
+    <div><label>From</label><input type="text" name="origin" value="{{ form.origin }}" size="5"></div>
+    <div><label>To</label><input type="text" name="destination" value="{{ form.destination }}" size="5"></div>
+    <div><label>Date</label><input type="date" name="date" value="{{ form.date }}"></div>
+    <div><label>City (hotels)</label><input type="text" name="city" value="{{ form.city }}" size="10"></div>
+    <div><label>Check in</label><input type="date" name="checkin" value="{{ form.checkin }}"></div>
+    <div><label>Check out</label><input type="date" name="checkout" value="{{ form.checkout }}"></div>
+    <div><button>Search</button></div>
+  </div>
+</form>
+{% if search_error %}<p class="error">{{ search_error }}</p>{% endif %}
+{% if searched and chosen and not search_error %}
+<div class="scroll"><table>
+  <tr><th>Option</th><th>Price</th><th>Policy</th><th></th></tr>
+  {% for o in results %}
+  <tr><td>{% if kind == 'flight' %}{{ o.flight_no }} {{ o.origin }} to {{ o.destination }}, {{ o.depart.replace('T', ' ') }}, {{ o.cabin }}{% else %}{{ o.name }}, {{ o.city }}{% endif %}</td>
+      <td>{% if kind == 'flight' %}{{ o.fare }} USD{% else %}{{ o.rate_per_night }} USD a night{% endif %}</td>
+      <td>{% if o.issues %}{% for i in o.issues %}<span class="error">{{ i }}{{ ";" if not loop.last }}</span> {% endfor %}{% else %}<span class="muted">within the policy</span>{% endif %}</td>
+      <td><form class="inline" method="post" action="/book/draft">
+        <input type="hidden" name="trip_id" value="{{ chosen.id }}"><input type="hidden" name="kind" value="{{ kind }}">
+        <input type="hidden" name="item_id" value="{{ o.id }}"><input type="hidden" name="nights" value="{{ o.nights or '' }}">
+        <input type="text" name="note" placeholder="Note"><button>Draft</button></form></td></tr>
+  {% else %}<tr><td colspan="4" class="muted">Nothing matches.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+<h2>Start a trip</h2>
+<form method="post" action="/trips">
+  <div class="row">
+    <div><label>Traveller</label><select name="traveller_id">{% for p in travellers %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}</select></div>
+    <div><label>From</label><input type="text" name="origin" size="5"></div>
+    <div><label>To</label><input type="text" name="destination" size="5"></div>
+    <div><label>Depart</label><input type="date" name="depart_date"></div>
+    <div><label>Return (blank: one way)</label><input type="date" name="return_date"></div>
+  </div>
+  <div class="row">
+    <div><label>Purpose</label><input type="text" name="purpose"></div>
+    <div><label>Thread (optional)</label><input type="text" name="thread_id"></div>
+    <div><button>Start trip</button></div>
+  </div>
+</form>
+{% endblock %}
