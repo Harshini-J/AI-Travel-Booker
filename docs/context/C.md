@@ -1,5 +1,9 @@
 # Context card: C (plan, critique and the pass)
 
+The published contract is `docs/CONTRACTS.md` Section 3; this card says where things stand.
+
+**Where plan and critique apply:** plan on use case 6 (`t06_rebook_lh431`, agent path), switch `plan.rebook` (`off | on`); critique on `options` and `itinerary` drafts, switch `critique.draft_message`. Both are declared in `switches.yaml`.
+
 ## 1. What I built and where it lives
 
 - `agent/plan_schema.json`: the plan step schema.
@@ -31,7 +35,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 - `revise(draft, reason) -> draft` writes the next draft from the failure reason.
 - At most `ROUND_BOUND` (3) checks per draft. Each round writes one trace line `critique` with `action`, `round`, `verdict` (`pass`, `revise` or `hold`) and `reason`.
 - B: call it inside each `draft_*` tool before the pending record is written. Write the record only if `result.passed`, once. If not, write nothing stamped with the run ID, tell the operator `result.reason`, and end the run with `trace.end(HELD_AT_BOUND)` (`draft_held_at_bound`).
-- `action` is the tool name, such as `draft_itinerary`. The switch `critique.<action>` (`off | external`) is not agreed with B yet.
+- `action` is the switch's name, `draft_message`. The switch `critique.draft_message` is `off | external`, and applies to the `options` and `itinerary` kinds only. Not yet confirmed by B.
 
 **Validator** (`agent/plan.py`).
 
@@ -50,7 +54,7 @@ Everything except the schema, the critique loop, the validator and the planner: 
 
 ## 4. What I need from the others
 
-- B: tool names and result shapes, so I can fix the `outcome` field names. Switch names and end-reason names, so I can agree mine (`plan.<usecase>`, `critique.<action>`, re-plan bound, draft held at bound).
+- B: tool names and result shapes, so I can fix the `outcome` field names. Confirm my switch names (`plan.rebook`, `critique.draft_message`) and end reasons (`plan_rejected`, `draft_held_at_bound`), and agree the revision-bound end reason and the record fields I write.
 - A: the sandbox stubs for the policy and bookings.
 
 ## 5. Decisions I made and why

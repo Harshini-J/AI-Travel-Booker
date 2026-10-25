@@ -15,9 +15,10 @@ control:
   about: Who picks each next step and ends the run. workflow, your code; agent, the model, on the bounded loop. Lecture 1.
 
 plan:
-  setting: "off"
-  values: ["off", "on"]
-  about: Whether the agent writes a plan that is validated before any step runs, and follows it. Lecture 2.
+  rebook:
+    setting: "off"
+    values: ["off", "on"]
+    about: Whether the agent writes a plan for a bulk rebooking (use case 6), validated before any step runs, and follows it. Lecture 2.
 
 notes:
   setting: "off"
@@ -25,9 +26,10 @@ notes:
   about: Whether the agent keeps notes outside the conversation, in every context, untouched by compaction. Lecture 2.
 
 critique:
-  setting: "off"
-  values: ["off", "self", "external"]
-  about: The critique loop on the way out. self, the same model rereads its draft; external, a check on an outside signal. Lecture 2.
+  draft_message:
+    setting: "off"
+    values: ["off", "external"]
+    about: The critique loop on an options or itinerary message before its draft is written. external, a code check on the policy and the booking record, at most 3 checks per draft. Lecture 2.
 
 privacy:
   masking:

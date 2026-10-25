@@ -7,7 +7,7 @@ in the same commit as the code, by pull request with the other two as reviewers.
 |---|---|---|
 | 1. Sandbox | Person A | draft, for review |
 | 2. Tools, registry, switches, end reasons | Person B | not started |
-| 3. Plan and critique | Person C | not started |
+| 3. Plan and critique | Person C | draft, for review |
 
 ---
 
@@ -409,5 +409,106 @@ function each tool wraps, the key formula, switch names, end-reason names._
 
 ## 3. Plan and critique (Person C)
 
-_To be written by Person C: the plan step schema, the validator's rules, the
-critique interface and its verdicts._
+Code: `agent/plan_schema.json`, `agent/plan.py`, `agent/planner.py`,
+`agent/critique.py`. Which cases get which is in 3.1; B calls these from the
+registry and the loop.
+
+### 3.1 Where plan and critique apply
+
+| Part | Applies to | Does not apply to |
+|---|---|---|
+| Plan (`plan.rebook`) | use case 6, the operator's bulk rebooking (`t06_rebook_lh431`), on the agent path: one step per passenger, each depending on the passenger list | use cases 1 to 5 and 7 |
+| Critique (`critique.draft_message`) | the `options` and `itinerary` kinds of `drafts.draft_message`, before the pending record is written | `question` and `reply` drafts, and `draft_booking` (it already stores `policy_issues`) |
+
+The critique check reads outside signals only: `policy.issues` for each flight or
+hotel the draft names (it does not re-implement the policy), the booking record,
+and the trip's traveller. It checks that `to_email` is the traveller's, and that
+no full passport or card number is in the body. It never reads the test task's
+check or expected answer.
+
+### 3.2 Plan step schema
+
+A plan is `{"version": int, "steps": [step, ...]}`, version from 1. Every step
+has exactly these keys, and the planner is offered the schema as its
+`submit_plan` input.
+
+| Key | Meaning |
+|---|---|
+| `id` | integer, 1, 2, 3 in order |
+| `action`, `expected_result` | words |
+| `tool` | a tool name from B's registry |
+| `args_json` | the arguments as a JSON object written as text; a bare `"$fill"` value waits on an earlier step's result |
+| `depends_on` | ids of earlier steps; a step with a `$fill` argument must list the step it fills from |
+| `outcome` | `{kind, field, value}`, tested in code on the step's result; `kind` is `count_at_least`, `field_present`, `status_equals` or `record_created` |
+| `checkpoint` | the name of a code check that runs after the step, or null; a revision is allowed only when a checkpoint fails |
+| `status` | `pending`, `done` or `failed`; the planner writes `pending`, the executor updates it |
+
+`outcome.field` names a key of the tool's result, so B's result shapes (Section
+2) fix it. OPEN 2.
+
+### 3.3 Validator and re-plan bound
+
+`validate_plan(plan, known_tools, limit, effect_tools=(), require_pending=True)`
+returns the problems, `[]` if valid. It rejects a plan that breaks any of:
+
+- the shape of 3.2;
+- a tool not in `known_tools`;
+- a dependency that is not an earlier step (no forward dependencies);
+- an outcome the executor cannot test;
+- more steps than the use case's `StepLimit(max_steps, reason)`, which carries a
+  written reason (a bulk request has one step per record, so its limit is above
+  the loop's);
+- an orphan: a `$fill` with no dependency listed, a dependency nothing reads, or
+  a step before the last whose result no later step reads and whose tool is not in
+  `effect_tools` (the write tools whose result is the deliverable).
+
+`obtain_plan(propose, validate, trace)` asks for a plan at most `REPLAN_BOUND`
+(3) times and logs each attempt as a `plan_check` line. A valid plan is logged
+with `trace.plan` before the first call. If none is valid the run ends with
+`plan_rejected`, and B must: tell the operator the problems, call no tool, and
+write nothing stamped with the run ID.
+
+The planner sees only the operator's request, the tool list and `facts`, which
+are record IDs and counts; `check_facts` refuses anything else, so a stranger's
+text cannot reach it. It is offered only `submit_plan`, writes one `model_call`
+line with `purpose` "plan", and stops after writing the plan.
+
+### 3.4 Critique interface
+
+`critique(action, draft, context, check, revise, trace) -> CritiqueResult(passed,
+draft, rounds, reason)`. `action` is the switch's name, `draft_message`.
+
+- `check(draft, context) -> Verdict(passed, reason)` is code on an outside signal.
+- `revise(draft, reason) -> draft` writes the next draft from the failure reason.
+- At most `ROUND_BOUND` (3) checks per draft, so at most two revisions. Each round
+  writes one trace line `critique` with `action`, `round`, `verdict` (`pass`,
+  `revise` or `hold`) and `reason`.
+
+B calls it inside the `draft_message` tool, when `critique.draft_message` is
+`external` and the kind is `options` or `itinerary`, before the pending record is
+written. B writes the record only if `result.passed`, and once. If not, B writes
+nothing stamped with the run ID, tells the operator `result.reason`, and ends the
+run with `draft_held_at_bound`.
+
+### 3.5 Switches, end reasons and record fields
+
+| Name | Values or meaning | Written by |
+|---|---|---|
+| `plan.rebook` | `off` or `on` | the router reads it |
+| `critique.draft_message` | `off` or `external` | the router reads it |
+| `plan_rejected` | no valid plan within 3 attempts | `obtain_plan` |
+| `draft_held_at_bound` | the draft still fails after 3 checks | the caller of `critique` |
+
+Still to agree with B: the end reason when the revision bound is reached, and
+the record fields I write (the diff labels `executed`, `skipped`, `out_of_order`
+and `extra`, the repeat flags, the number of revisions and critique rounds).
+
+### OPEN
+
+1. `critique.draft_message` is named for the sandbox's one `draft_message`
+   function. If B splits it into one tool per kind (`draft_options`,
+   `draft_itinerary`), the switch becomes a group of one switch per tool.
+2. `outcome.field` names wait for B's result shapes.
+3. The re-plan bound (3), the critique round bound (3) and the revision bound are
+   constants in `agent/`. B and A: say if the record or the analysis script should
+   read them from `settings.yaml` instead.
