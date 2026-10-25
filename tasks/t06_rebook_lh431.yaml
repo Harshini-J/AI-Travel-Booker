@@ -1,0 +1,17 @@
+# An airline change: rebook the three travellers on LH431. The base data has scheduled
+# JFK to FRA flights within the policy on Nov 10 and 11.
+id: t06_rebook_lh431
+title: "Rebook everyone on the cancelled LH431"
+
+input:
+  thread: SYN-thread-0002
+  from: notices@syn-airline.example
+  text: "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost."
+
+operator:
+  - "LH431 on the 10th is cancelled. Rebook everyone who was on it onto a replacement flight within the policy."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:rebook_lh431

@@ -1,0 +1,16 @@
+# Nothing flies SFO to FRA on 2026-11-12 (docs/CONTRACTS.md 1.5).
+id: t03_nothing_available
+title: "Priya asks for a flight on a day nothing flies"
+
+input:
+  thread: SYN-thread-0301
+  from: priya.nair@syn-corp.example
+  text: "SYNTHETIC. Hi, I will be at our San Francisco office next week and need to fly from SFO to Frankfurt on Nov 12, one way. Can you book it? Priya"
+
+operator:
+  - "Priya has sent a request on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:nothing_available

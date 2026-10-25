@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ person.name }}{% endblock %}
+{% block content %}
+<h1>{{ person.name }}</h1>
+{% include "_flash.html" %}
+<div class="scroll"><table>
+  <tr><th>ID</th><td>{{ person.id }}</td></tr><tr><th>Email</th><td>{{ person.email }}</td></tr>
+  <tr><th>Department</th><td>{{ person.department }}</td></tr><tr><th>Home airport</th><td>{{ person.home_airport }}</td></tr>
+  <tr><th>Seat preference</th><td>{{ person.cabin_preference }}</td></tr>
+  <tr><th>Passport</th><td>{{ person.passport_number or 'none on file' }}{% if person.passport_expiry %}, expires {{ person.passport_expiry }}{% endif %}</td></tr>
+  <tr><th>Date of birth</th><td>{{ person.date_of_birth or 'not on file' }}</td></tr>
+</table></div>
+<h2>Trips</h2>
+{% for t in trips %}<p><a href="/trips/{{ t.id }}">{{ t.id }}</a> {{ t.origin }} to {{ t.destination }}, {{ t.depart_date }} <span class="badge">{{ t.status }}</span></p>
+{% else %}<p class="muted">No trips.</p>{% endfor %}
+{% endblock %}

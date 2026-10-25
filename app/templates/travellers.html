@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Travellers{% endblock %}
+{% block content %}
+<h1>Travellers</h1>
+{% include "_flash.html" %}
+<div class="scroll"><table>
+  <tr><th>Name</th><th>Email</th><th>Department</th><th>Home</th><th>Passport</th></tr>
+  {% for p in travellers %}
+  <tr><td><a href="/travellers/{{ p.id }}">{{ p.name }}</a></td><td>{{ p.email }}</td><td>{{ p.department }}</td>
+      <td>{{ p.home_airport }}</td><td>{{ p.passport_number or 'none on file' }}</td></tr>{% endfor %}
+</table></div>
+<h2>Company card</h2>
+<p>{{ card.holder }} <code>{{ card.number }}</code>: {{ card.spent }} of {{ card.credit_limit }} USD spent. The limit is shown, not enforced.</p>
+<h2>Policy</h2>
+<p>Fares up to {{ policy.max_fare_domestic }} USD domestic and {{ policy.max_fare_international }} USD international, {{ policy.cabin }} cabin,
+   booked {{ policy.advance_days }} days ahead. Hotels per night:
+   {% for city, cap in policy.hotel_cap_per_night.items() %}{{ city }} {{ cap }}{% if not loop.last %}, {% endif %}{% endfor %}; other cities {{ policy.default_hotel_cap }}.</p>
+{% endblock %}

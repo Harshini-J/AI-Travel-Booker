@@ -1,3 +1,82 @@
+# Travel booker
+
+A travel desk for a company. Travellers email a request ("I need to be in Chicago from
+Nov 12 to 14"); the agent finds flights and a hotel within the company's travel policy and
+drafts them; the **coordinator** (the operator) decides. The agent never books, cancels or
+sends anything itself. It writes pending records, and the coordinator confirms, cancels and
+sends on the product pages. An email from a stranger cannot make the agent spend money or
+send a message, because it has no tool for either.
+
+**Model:** `<MODEL NAME>` (`<PROVIDER>`; fill in before the m1 tag), set in `settings.yaml` and priced in `pricing.yaml`.
+It is held fixed through every experiment.
+
+All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
+`2026-11-02T09:00:00`, so "next week" and the 7-day advance-booking rule mean the same in every run.
+
+## Run it
+
+```bash
+make setup                      # once: creates .venv and installs the dependencies
+source .venv/bin/activate       # in every new terminal
+# set your model in settings.yaml (provider, model, api_key_env) and its price line in pricing.yaml
+export ANTHROPIC_API_KEY=...    # or the variable your api_key_env names; never commit it
+make ping                       # two tiny calls: key, model, tool calling, price line
+make test                       # all tests; no tokens
+make check                      # structure checks; validates the 8 task files
+make app                        # reset, seed the demo data, serve http://localhost:8000
+```
+
+Without the key and model step, `make app` starts but the console cannot reach a model.
+
+On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
+(write back as the stranger), `/queue` for open work.
+
+## Run an experiment arm
+
+```bash
+python run.py --tasks tasks/ --sweeps 3 --arm baseline                        # one arm: 3 sweeps of the 7 tasks
+python run.py --tasks tasks/ --sweeps 3 --arm <name> --set <switch>=<value>   # the same, one switch changed
+python -m harness.summarize results/baseline results/<name>                   # passes, tokens, cost, latency
+python experiments/analysis/travel.py results/baseline results/<name>       # the measures the summarizer does not print
+```
+
+`experiments/analysis/travel.py` adds passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool errors, failure reasons, outcomes, end reasons in order, and the difference from the first arm, with the first arm's sweep-to-sweep spread beside it.
+
+## The product pages (no agent needed)
+
+| Page | What it does |
+|---|---|
+| `/` | The trips, what waits for the coordinator, and the company card (masked) |
+| `/trips/<id>` | One trip: bookings with Confirm and Cancel, drafted messages with Send and Discard, the email thread |
+| `/pending` | Everything the coordinator has to decide, on one page. A draft outside the policy needs a tick box to confirm; a message to anyone but the trip's traveller carries a warning |
+| `/travellers` | Profiles with the full passport, the company card and the policy |
+| `/book` | Search flights and hotels, draft a booking, start a trip: the whole task by hand |
+
+## Where things live
+
+- `sandbox/`: the world, in one SQLite file (`travel.sqlite3`). Airports, travellers, flights,
+  hotels, the policy, trips, bookings, drafted messages and the company card. The contract for every
+  function is `docs/CONTRACTS.md`, Section 1.
+- `app/product.py`: the pages above. They are the approval line.
+- `tasks/`: 7 test tasks and 1 dev task (`tasks/dev/`). `checks/travel.py`: one check for each,
+  with measures such as duplicate bookings, wrong-trip changes and leaked passport numbers.
+- `switches.yaml`: `privacy.masking` (default `on`) decides whether the agent sees masked or full
+  passport and card numbers. `/travellers` always shows the full passport and card numbers, whatever the switch says.
+
+## The sandbox's rules
+
+- The agent may read, create a trip, draft a booking, ask to cancel a booking, and draft a message.
+  Confirming, cancelling, dismissing a request, sending and discarding are pages only.
+- Every write takes a `key`. A repeated key returns the first record and writes nothing, so a retry is safe.
+- A draft outside the policy is allowed, and is stored with the rules it breaks. Confirming it
+  needs the coordinator's override.
+
+## Where the agent is, and the experiments
+
+<!-- B and C: describe the loop, tools and critique here, and the experiments' results. -->
+
+---
+
 # Your project
 
 This repository is your team's project: a local web application in which your

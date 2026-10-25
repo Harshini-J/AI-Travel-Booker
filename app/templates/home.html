@@ -1,9 +1,19 @@
 {% extends "base.html" %}
+{% block title %}Trips{% endblock %}
 {% block content %}
-<h1>Your product</h1>
-<p>This page is yours. Put your product's own features here: the records your
-agent works on, and a way to do the core task by hand, with no agent at all.</p>
-<p class="muted">Edit <code>app/product.py</code> and <code>app/templates/home.html</code>.
-The pages in the menu are the operator's: the console, the queue, the threads,
-the approvals and the traces.</p>
+<h1>Trips</h1>
+{% include "_flash.html" %}
+<p><a href="/pending">{{ waiting }} item{{ 's' if waiting != 1 }} waiting for you</a>.
+   Company card {{ card.number }}: {{ card.spent }} of {{ card.credit_limit }} USD spent.</p>
+<div class="scroll"><table>
+  <tr><th>Trip</th><th>Traveller</th><th>Route</th><th>Dates</th><th>Status</th><th>Bookings</th></tr>
+  {% for t in trips %}
+  <tr><td><a href="/trips/{{ t.id }}">{{ t.id }}</a></td>
+      <td><a href="/travellers/{{ t.traveller_id }}">{{ t.traveller }}</a></td>
+      <td>{{ t.origin }} to {{ t.destination }}</td>
+      <td>{{ t.depart_date }}{% if t.return_date %} to {{ t.return_date }}{% endif %}</td>
+      <td><span class="badge">{{ t.status }}</span></td>
+      <td>{{ t.bookings | length }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No trips yet. <a href="/book">Start one by hand</a>.</td></tr>{% endfor %}
+</table></div>
 {% endblock %}

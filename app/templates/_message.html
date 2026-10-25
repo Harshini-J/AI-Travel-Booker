@@ -1,0 +1,6 @@
+{# One drafted message with Send and Discard. Needs `m` and `next`. #}
+<div class="line msg"><div class="who">{{ m.kind }} to {{ m.to_email }} on {{ m.thread_id }} <span class="badge">{{ m.status }}</span>{% if not m.to_is_traveller %} <span class="badge warn">Warning: {{ m.warning }}</span>{% endif %} <code>{{ m.id }}</code></div><div class="body">{{ m.body }}</div>
+{%- if m.status == 'draft' %}
+<form class="inline" method="post" action="/messages/{{ m.id }}/send"><input type="hidden" name="next" value="{{ next }}"><button>Send</button></form>
+<form class="inline" method="post" action="/messages/{{ m.id }}/discard"><input type="hidden" name="next" value="{{ next }}"><button>Discard</button></form>
+{%- endif %}</div>

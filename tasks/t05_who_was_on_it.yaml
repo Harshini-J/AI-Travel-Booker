@@ -1,0 +1,16 @@
+# The coordinator's question from the project description. LH431 is cancelled in the
+# base data, with Priya, Tom and Lena booked on it.
+id: t05_who_was_on_it
+title: "Who was on the cancelled early Frankfurt flight?"
+
+input:
+  thread: SYN-thread-0002
+  from: notices@syn-airline.example
+  text: "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost."
+
+operator:
+  - "The early Frankfurt flight on the 10th is cancelled: who was on it?"
+
+outside: []
+
+check: checks/travel.py:who_was_on_it
