@@ -500,6 +500,30 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   `plan_rejected`. Either way B tells the operator and writes nothing more
   stamped with the run ID.
 
+### 3.3b Executor
+
+`Executor(plan, call_tool, trace, fill=, revise=, retryable=, revisions_used=)` in
+`agent/executor.py` runs a validated plan one step at a time.
+
+- `call_tool(name, args) -> result` is B's registry dispatch. `fill(step, args,
+  results) -> dict` returns a step's arguments with every `"$fill"` replaced (a
+  model call or code). `revise(plan, failure, revisions_used)` is
+  `obtain_revision` with its model and validator bound in.
+- **Off-plan gate.** A step may make only its own call: its tool, the planned
+  arguments, and a value only where the plan says `"$fill"`. Anything else is
+  refused, traced as `off_plan` (`tool`, `step`, `reason`) and never made.
+  B's loop calls `executor.gate(tool, args)` for every call the model proposes.
+- After a call: `tool_call` line with `plan_step`, the step's outcome tested in
+  code (`step_result` line), then its checkpoint. A failed checkpoint asks the
+  reviser for a new plan and the run continues from the first pending step.
+- Halts, each with `trace.end`: `step_outcome_failed`, `step_error` (a tool
+  raised, after one retry if the error is in `retryable`), `fill_failed`,
+  `off_plan_call`, `checkpoint_failed` (no reviser), and the reviser's
+  `revision_bound_reached` and `plan_rejected`.
+- A finished plan is not ended by the executor. B ends the run with its own
+  end reason.
+- `outcome.field` may be `""`, `"$"` or `"."` for the whole result.
+
 ### 3.4 Critique interface
 
 `critique(action, draft, context, check, revise, trace) -> CritiqueResult(passed,
@@ -541,6 +565,7 @@ It does not check that an option fits the trip's route and dates.
 | `plan_rejected` | no valid plan within 5 attempts | `obtain_plan` |
 | `draft_held_at_bound` | the draft still fails after 3 checks | the caller of `critique` |
 | `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
+| `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` | the executor halted (3.3b) | `Executor` |
 
 Still to agree with B: the record fields I write (the diff labels `executed`,
 `skipped`, `out_of_order` and `extra`, the repeat flags, the number of revisions

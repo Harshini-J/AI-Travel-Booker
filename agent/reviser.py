@@ -49,6 +49,7 @@ class RevisionResult:
     attempts: int  # revised plans the reviser wrote
     problems: list[str]  # the last attempt's problems; [] when ok
     revisions_used: int  # revisions this run has used, counting this one if ok
+    ended: str | None = None  # the end reason written when not ok
 
 
 def kept_steps_problems(old: dict, new: dict) -> list[str]:
@@ -113,7 +114,8 @@ def obtain_revision(plan: dict, failure: Failure, propose: Callable[[dict, Failu
     """
     if revisions_used >= bound:
         trace.end(REVISION_BOUND_REACHED, detail=f"{failure.checkpoint} failed after step {failure.step}")
-        return RevisionResult(False, None, 0, [f"already revised {revisions_used} times"], revisions_used)
+        return RevisionResult(False, None, 0, [f"already revised {revisions_used} times"], revisions_used,
+                              REVISION_BOUND_REACHED)
     problems: list[str] = []
     for attempt in range(1, attempts + 1):
         revised = copy.deepcopy(propose(plan, failure, problems))
@@ -127,4 +129,4 @@ def obtain_revision(plan: dict, failure: Failure, propose: Callable[[dict, Failu
             trace.plan(revised["version"], revised)
             return RevisionResult(True, revised, attempt, [], revisions_used + 1)
     trace.end(PLAN_REJECTED, detail="revision: " + "; ".join(problems))
-    return RevisionResult(False, None, attempts, problems, revisions_used)
+    return RevisionResult(False, None, attempts, problems, revisions_used, PLAN_REJECTED)
