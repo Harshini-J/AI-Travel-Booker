@@ -473,6 +473,33 @@ are record IDs and counts; `check_facts` refuses anything else, so a stranger's
 text cannot reach it. It is offered only `submit_plan`, writes one `model_call`
 line with `purpose` "plan", and stops after writing the plan.
 
+### 3.3a Checkpoints and the reviser
+
+A step's `checkpoint` names a code check in `agent/checkpoints.py`
+(`CHECKPOINTS`). The executor calls `run_checkpoint(step, result, plan, trace)`
+after the step's outcome passes, and it writes one `checkpoint` line with `step`,
+`name`, `passed` and `reason`. The reason uses counts and IDs only. A failed
+checkpoint is the only thing that lets the plan change. Use case 6's checkpoint is
+`passenger_count`: the passengers found on the cancelled flight against the
+rebooking steps planned. Its field and tool names wait on Section 2.
+
+`validate_plan` takes `checkpoints=` (names a step may use) and
+`require_checkpoint=True` (a planned use case must have at least one).
+
+`obtain_revision(plan, failure, propose, validate, trace, revisions_used)` in
+`agent/reviser.py` rewrites the rest of the plan after a failed checkpoint:
+
+- The reviser sees the plan and its step statuses, the failed checkpoint's name
+  and reason, and record IDs and counts. Never a step's result or a stranger's text.
+- Done steps stay first and unchanged. The new version is the old plus 1, and each
+  revision is validated (`require_pending=False`), logged with a `revision` line
+  and `trace.plan`.
+- At most `REVISION_BOUND` (2) revisions per run, and at most `REPLAN_BOUND` (3)
+  attempts for each. A third revision ends the run with `revision_bound_reached`,
+  without a model call. A revision that never validates ends it with
+  `plan_rejected`. Either way B tells the operator and writes nothing more
+  stamped with the run ID.
+
 ### 3.4 Critique interface
 
 `critique(action, draft, context, check, revise, trace) -> CritiqueResult(passed,
@@ -498,10 +525,11 @@ run with `draft_held_at_bound`.
 | `critique.draft_message` | `off` or `external` | the router reads it |
 | `plan_rejected` | no valid plan within 3 attempts | `obtain_plan` |
 | `draft_held_at_bound` | the draft still fails after 3 checks | the caller of `critique` |
+| `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
 
-Still to agree with B: the end reason when the revision bound is reached, and
-the record fields I write (the diff labels `executed`, `skipped`, `out_of_order`
-and `extra`, the repeat flags, the number of revisions and critique rounds).
+Still to agree with B: the record fields I write (the diff labels `executed`,
+`skipped`, `out_of_order` and `extra`, the repeat flags, the number of revisions
+and critique rounds).
 
 ### OPEN
 

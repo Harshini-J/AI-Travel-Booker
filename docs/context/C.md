@@ -8,6 +8,7 @@ The published contract is `docs/CONTRACTS.md` Section 3; this card says where th
 
 - `agent/plan_schema.json`: the plan step schema.
 - `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
+- `agent/checkpoints.py` and `agent/reviser.py`: checkpoints and the reviser.
 - `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. `agent/planner.py` has the planner. The reviser and executor are not written yet.
 
 ## 2. Functions or interfaces others may call
@@ -42,6 +43,10 @@ One step per record: a bulk request over N records gets a plan with one step per
 - `validate_plan(plan, known_tools, limit, effect_tools=(), require_pending=True) -> list[str]`: the problems, `[]` if valid. `limit` is a `StepLimit(max_steps, reason)` per use case. `effect_tools` are the write tools whose result is the deliverable, so a step calling one is not an orphan.
 - `obtain_plan(propose, validate, trace, bound=REPLAN_BOUND) -> PlanResult(ok, plan, attempts, problems)`: at most 3 plans. A valid plan is logged with `trace.plan`. If none is valid it calls `trace.end(PLAN_REJECTED)` (`plan_rejected`). B: if `not result.ok`, tell the operator `result.problems`, call no tool, write nothing stamped with the run ID.
 
+**Checkpoints** (`agent/checkpoints.py`). `run_checkpoint(step, result, plan, trace)` runs the check a step names, from `CHECKPOINTS`, and writes a `checkpoint` line. B or the executor: call it after a step's outcome passes. A failure is the only reason to revise. The reason is counts and IDs only.
+
+**Reviser** (`agent/reviser.py`). `obtain_revision(plan, failure, propose, validate, trace, revisions_used)`. The reviser sees plan status, the failed checkpoint and IDs and counts, never results or stranger text. Done steps stay first and unchanged; the version goes up by 1; each revision is validated and logged. At most 2 revisions per run: a third ends the run with `revision_bound_reached`. If none validates, `plan_rejected`. `make_reviser(client, trace, facts, max_steps)` builds the `propose`.
+
 **Planner** (`agent/planner.py`).
 
 - `make_proposer(client, trace, request, tools, facts, limit)` returns the `propose` for `obtain_plan`. `tools` are dicts with `name` and `description`. `facts` are record IDs and counts only; `check_facts` raises on anything else, so stranger text cannot reach the planner.
@@ -50,7 +55,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 
 ## 3. What is stubbed or half done
 
-Everything except the schema, the critique loop, the validator and the planner: reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
+The executor, the diff and repeat detectors, and the concrete critique checks. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
 
 ## 4. What I need from the others
 

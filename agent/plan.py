@@ -58,7 +58,8 @@ def _fills(value) -> bool:
 
 
 def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
-                  effect_tools: Iterable[str] = (), require_pending: bool = True) -> list[str]:
+                  effect_tools: Iterable[str] = (), require_pending: bool = True,
+                  checkpoints: Iterable[str] | None = None, require_checkpoint: bool = False) -> list[str]:
     """Check a plan before any step runs. Returns the problems, one sentence each; [] means valid.
 
     Rules: the shape the schema gives; every tool exists in `known_tools`; every dependency is an
@@ -68,9 +69,11 @@ def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
     (its tool is in `effect_tools`, a write whose result is the deliverable).
 
     `require_pending` is True for a plan the planner just wrote; the reviser passes False, since
-    the steps it keeps are done.
+    the steps it keeps are done. If `checkpoints` is given, a step may name only one of them.
+    `require_checkpoint` is True for a use case that must have at least one checkpoint in its plan.
     """
     known, effects = set(known_tools), set(effect_tools)
+    named = None if checkpoints is None else set(checkpoints)
     if not isinstance(plan, dict) or set(plan) != {"version", "steps"}:
         return ["the plan must be an object with exactly 'version' and 'steps'"]
     problems: list[str] = []
@@ -108,6 +111,8 @@ def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
         if step["checkpoint"] is not None and (not isinstance(step["checkpoint"], str)
                                                or not step["checkpoint"].strip()):
             problems.append(f"{where}: checkpoint must be a name or null")
+        elif named is not None and step["checkpoint"] is not None and step["checkpoint"] not in named:
+            problems.append(f"{where}: checkpoint {step['checkpoint']!r} does not exist")
 
         outcome = step["outcome"]
         if not isinstance(outcome, dict) or set(outcome) != _OUTCOME_KEYS:
@@ -150,6 +155,9 @@ def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
             problems.append(f"{where}: has a \"$fill\" argument but depends_on is empty; list the step it fills from")
         if deps and not filled:
             problems.append(f"{where}: depends on {deps} but no argument is \"$fill\"; the dependency reads nothing")
+
+    if require_checkpoint and not any(isinstance(s, dict) and s.get("checkpoint") for s in steps):
+        problems.append("the plan has no checkpoint; name one on a step whose result a code check can test")
 
     for index, step in enumerate(steps[:-1], start=1):
         if (isinstance(step, dict) and index not in used and step.get("tool") not in effects
