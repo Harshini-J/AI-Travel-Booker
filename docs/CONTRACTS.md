@@ -567,9 +567,21 @@ It does not check that an option fits the trip's route and dates.
 | `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
 | `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` | the executor halted (3.3b) | `Executor` |
 
-Still to agree with B: the record fields I write (the diff labels `executed`,
-`skipped`, `out_of_order` and `extra`, the repeat flags, the number of revisions
-and critique rounds).
+**What I write, and where.** The run record is written by `run.py`, so I write
+trace lines, which A's analysis script reads with `harness.trace.read_trace`:
+
+- `plan_audit`, once, just before the run ends (B: call `agent.plan_diff.audit(trace)`
+  in the loop's end path). It has `plan_diff` and `repeat_calls`, or `plan_diff`
+  null when the run had no plan.
+  - `plan_diff`: `steps` (step id to `executed`, `out_of_order` or `skipped`, for the
+    last plan), `extra` (indexes of calls that match no step) and `counts`.
+  - `repeat_calls`: `total`, `repeats` (calls after the first of the same tool and
+    arguments) and `repeated`. Every call counts, planned or not.
+- `revision` (one per revision) and `critique` (one per round), written as they
+  happen; the counts are the number of those lines.
+- `off_plan` (a refused call), `checkpoint` and `step_result`.
+
+A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 
 ### OPEN
 

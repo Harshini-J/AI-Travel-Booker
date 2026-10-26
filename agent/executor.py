@@ -58,15 +58,15 @@ class ExecResult:
     off_plan: list = field(default_factory=list)  # refused calls: {"tool", "step", "reason"}
 
 
-def _matches(planned, actual) -> bool:
+def matches_plan(planned, actual) -> bool:
     """A planned value matches if equal, with "$fill" matching anything but null."""
     if planned == FILL:
         return actual is not None
     if isinstance(planned, dict):
         return (isinstance(actual, dict) and set(planned) == set(actual)
-                and all(_matches(planned[k], actual[k]) for k in planned))
+                and all(matches_plan(planned[k], actual[k]) for k in planned))
     if isinstance(planned, list):
-        return isinstance(actual, list) and len(planned) == len(actual) and all(map(_matches, planned, actual))
+        return isinstance(actual, list) and len(planned) == len(actual) and all(map(matches_plan, planned, actual))
     return planned == actual
 
 
@@ -121,7 +121,7 @@ class Executor:
             verdict = Gate(False, "the plan has no step left to run")
         elif tool != step["tool"]:
             verdict = Gate(False, f"step {step['id']} calls {step['tool']}, not {tool}")
-        elif not _matches(json.loads(step["args_json"]), args):
+        elif not matches_plan(json.loads(step["args_json"]), args):
             verdict = Gate(False, f"the arguments are not step {step['id']}'s: they change what the plan fixed")
         else:
             return Gate(True)

@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-25 (step 11 partly done)
+Last updated: 2026-10-25 (step 12 done)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -41,7 +41,7 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
 | 11 | Executor | `agent/executor.py`: runs steps, tests outcome then checkpoint, calls the reviser, retries a retryable error once, halts with a named reason, refuses and traces any off-plan call (`gate`). Built on injected tools, filler and reviser; tested on fakes (`tests/test_executor.py`, 19 tests). Left: B's registry as `call_tool`, a model-based `fill`, and B's loop calling `gate`. | Partial | B (registry, loop), step 8 | C |
-| 12 | Diff and repeat-call detector | Diff labels each step executed, skipped, out of order or extra. Repeat check hashes every agent-path call. | Not started | B (call record, loop hook) | A (analysis) |
+| 12 | Diff and repeat-call detector | `agent/plan_diff.py`: pure functions over the trace (`tool_call` and `plan` lines); `audit(trace)` writes one `plan_audit` line. 15 tests. Left: B's loop calls `audit` before the run ends. | Done | B (loop calls `audit`) | A (analysis) |
 | 13 | Wire switches and critique | Router reads my switches; critique runs before the pending record is written. | Not started | B (router, `draft_*` tools), step 9 | C |
 | 14 | Remaining tests | Off-plan call refused; valid plan runs in order; failed checkpoint gives a revised plan; diff labels a skipped step; a passing draft is written once. | Not started | A (tasks with plan-yes, critique-yes, unexpected-finding seed), steps 11 to 13 | C |
 
@@ -96,3 +96,4 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-25: Tried the planner on `gemini-3.5-flash-lite` with a t06-shaped request and guessed tool names (about $0.02 per 3 runs). First prompt: 0 of 9 attempts valid. After telling it the checkpoint names and the `depends_on`, orphan and outcome rules, and reading the words "null"/"none" or a missing checkpoint as null (`clean_plan`): 3 of 6 runs valid within 3 attempts. Remaining failures: steps no one reads (a policy lookup, a search per passenger), omitted required keys, and occasional corrupted tool names. Valid plans can still be wrong (invented flight ID, search in the wrong direction), which the validator cannot see. Open: raise `REPLAN_BOUND`, simplify the schema, or accept the rate for the baseline.
 - 2026-10-25: Raised `REPLAN_BOUND` from 3 to 5. Same Gemini test, 6 runs: 5 valid (was 3 of 6), valid ones took 1, 3, 3, 3 and 5 attempts, cost about $0.045 for the 6 runs. The reason for the bound: a cheap retry that turns a 50% rejection rate into about 83%. Still to tell A (budget) and agree whether the bound belongs in `settings.yaml`.
 - 2026-10-25: Built the executor (`agent/executor.py`, `tests/test_executor.py`). `RevisionResult` now carries `ended`. Added end reasons `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` to CONTRACTS 3.5 (proposed to B). Step 11 Partial: waits on B's registry and loop, and on a model-based `fill`.
+- 2026-10-25: Built the plan diff and repeat-call check (`agent/plan_diff.py`, `tests/test_plan_diff.py`). They read the trace, so no format from B was needed. `make test` (276) and `make check` pass. Record fields settled in CONTRACTS 3.5: a `plan_audit` trace line, plus the existing `revision`, `critique`, `off_plan`, `checkpoint` lines. Step 4 only waits on B's reply now. Renamed the executor's `_matches` to `matches_plan`.
