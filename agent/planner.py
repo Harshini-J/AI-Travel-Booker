@@ -37,6 +37,8 @@ involved. Write the plan by calling submit_plan once, then stop. Rules:
 - Every step except the last must be used: either a later step reads its result through "$fill", or it
   is a tool that writes a record (its result is the deliverable). Leave out any step that is neither.
 - outcome.kind is exactly one of count_at_least, field_present, status_equals, record_created.
+- A lookup that gives the same answer for every record, such as one flight search all of them can use,
+  is done once: later steps list it in depends_on and read it with "$fill". Do not repeat it per record.
 - Order steps so each depends only on earlier ones.
 - Name a checkpoint only from the list you are given, spelled exactly, on the step whose result it
   checks. If none is listed, use null. A step with no checkpoint has checkpoint null.

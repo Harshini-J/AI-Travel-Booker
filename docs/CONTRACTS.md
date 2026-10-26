@@ -469,7 +469,9 @@ with `trace.plan` before the first call. If none is valid the run ends with
 write nothing stamped with the run ID.
 
 The planner sees only the operator's request, the tool list and `facts`, which
-are record IDs and counts; `check_facts` refuses anything else, so a stranger's
+are record IDs and counts (for use case 6: the cancelled flight's ID, the passenger
+count, and the origin and destination airport IDs, without which it searched the
+wrong way); `check_facts` refuses anything else, so a stranger's
 text cannot reach it. It is offered only `submit_plan`, writes one `model_call`
 line with `purpose` "plan", and stops after writing the plan.
 
