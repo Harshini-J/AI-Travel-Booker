@@ -1,0 +1,98 @@
+# Person C: Progress
+
+Tracks each step of `person_C.md`. Update it with every change.
+
+Last updated: 2026-10-25 (step 11 partly done)
+
+**Status values:** Done, Partial, In progress, Not started, Blocked.
+**Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
+"C" means nothing outside my own work.
+
+---
+
+## Phase 1: Contracts and design (Oct 23)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 1 | Read contracts, pick use cases | Plan: use case 6 (`t06_rebook_lh431`). Critique: `options` and `itinerary` drafts. Picked; B to confirm. | Done | A, B (day-1 drafts) | B, A |
+| 2 | Plan step schema | `agent/plan_schema.json`; published in CONTRACTS 3.2. | Done | C | B (registry validation), C (executor) |
+| 3 | Critique interface | `agent/critique.py`; published in CONTRACTS 3.4. | Done | C | B (`draft_*` attachment) |
+| 4 | Agree names with B | Switches (`plan.rebook`, `critique.draft_message`) are in `switches.yaml`. Still open with B: revision-bound end reason, record fields, outcome field names. | In progress | B | A (analysis script) |
+| 5 | `docs/context/C.md` | Five headings written; switch names updated. Update again once B replies. | Done | B (names) | A, B |
+
+CONTRACTS Section 3 is also written (status: draft, for review).
+
+---
+
+## Phase 2: Logic before B is ready (Oct 24 to 26)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 6 | Validator | `validate_plan`, `obtain_plan`, re-plan bound, `plan_rejected` end reason. 19 tests. | Done | C (schema), B (tool list) | B, C (executor) |
+| 7 | Planner | `agent/planner.py`: sees only request, tools and IDs; stops after the plan; logged before the first call. Effort is `null` with its reason in `settings.yaml` (Gemini has no effort control). Tried on `gemini-3.5-flash-lite` (see log): 5 of 6 runs gave a valid plan within the 5-attempt bound (3 of 6 at 3 attempts). | Done | C | C (executor) |
+| 8 | Checkpoints and reviser | `agent/checkpoints.py` (`passenger_count`, validator can require one per plan) and `agent/reviser.py` (status, counts and IDs only; done steps kept; validated, versioned, max 2 per run). Field and tool names in `passenger_count` are guesses until B replies. | Done | C (validator, planner), B (result shapes, to fix names) | C (executor) |
+| 9 | Critique check | `agent/draft_check.py`: `policy.issues`, trip bookings, traveller's email, no full passport or card number; plus `make_revise`. Reads no task check. | Done | A (policy, bookings stubs) | B (attachment), C |
+| 10 | Fake-model tests | Done: planner that always writes an invalid plan; revision that fails validation (`tests/test_reviser.py`, 18 tests with checkpoints). Critique loop (`tests/test_draft_check.py`, 16 tests): draft that fails then passes, draft still failing at the bound. Left: the pending record written once, which needs B's tool (step 14). | Done | Steps 8, 9 | C |
+
+---
+
+## Phase 3: Integration (Oct 27)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 11 | Executor | `agent/executor.py`: runs steps, tests outcome then checkpoint, calls the reviser, retries a retryable error once, halts with a named reason, refuses and traces any off-plan call (`gate`). Built on injected tools, filler and reviser; tested on fakes (`tests/test_executor.py`, 19 tests). Left: B's registry as `call_tool`, a model-based `fill`, and B's loop calling `gate`. | Partial | B (registry, loop), step 8 | C |
+| 12 | Diff and repeat-call detector | Diff labels each step executed, skipped, out of order or extra. Repeat check hashes every agent-path call. | Not started | B (call record, loop hook) | A (analysis) |
+| 13 | Wire switches and critique | Router reads my switches; critique runs before the pending record is written. | Not started | B (router, `draft_*` tools), step 9 | C |
+| 14 | Remaining tests | Off-plan call refused; valid plan runs in order; failed checkpoint gives a revised plan; diff labels a skipped step; a passing draft is written once. | Not started | A (tasks with plan-yes, critique-yes, unexpected-finding seed), steps 11 to 13 | C |
+
+---
+
+## Phase 4: Write-up inputs (Oct 27 to 29)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 15 | `M1.md` Part 2 | Yes and no case for plan and critique, checkpoints, critique checks and bounds, the path that drafts. | Not started | C | Whoever integrates `M1.md` |
+| 16 | Step-size lines | For one real plan, a line per step on both tests. Real Gemini plans exist now (script in the session scratchpad, not in the repo); the tool names are guesses until B's. | Not started | Real-model runs | C |
+| 17 | "Does it know what it did?" inventory | A row per step of one planned and one loop use case. | Not started | B (trace, record details) | C |
+| 18 | Rows elsewhere | Plan and critique columns in the decision table; build-table rows; `CHANGES.md` entries. | Not started | Whoever integrates `M1.md` | C |
+
+---
+
+## Phase 5: The pass (Oct 29 to 31)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 19 | Read the baseline | First-failures table with run IDs and `file:line`. | Blocked | A (baseline sweeps, analysis script) | C |
+| 20 | Choose the fix | By the lecture's test; write "Why this fix". | Not started | Step 19 | C |
+| 21 | Build the fix behind a switch | Commit all code before running either arm. | Not started | Step 20 | A |
+| 22 | Push the ledger prediction | Before any measured run; never amend. | Not started | Step 21 | A |
+| 23 | Run both pass arms | Under new names, differing in that switch alone. | Not started | A (runner), API budget | C |
+| 24 | Fill the ledger entry | Every field, owner, links to the pass's arms; table of passes. | Not started | A (analysis script) | Whole team |
+| 25 | Finish Part 4 tables | Set `switches.yaml` to the verdict. | Not started | Step 24 | Whole team |
+
+---
+
+## Phase 6: Final (Nov 1)
+
+| # | Step | Description | Status | Depends on | Needed by |
+|---|---|---|---|---|---|
+| 26 | Fresh-clone check | `make test` and `make check` pass; ownership named under my headings; line added to the AI assistance disclosure. | Not started | Everything | Whole team |
+
+---
+
+## Critical risks
+
+| Risk | Steps | Status |
+|---|---|---|
+| Waiting on B's registry and loop | 11 to 13 | Asked B for a minimal version by Oct 26 |
+| Waiting on the baseline | 19 to 24 | Baseline can't start until code freeze; Oct 30 to 31 is tight |
+
+## Log
+
+- 2026-10-25: Wrote CONTRACTS Section 3; split `plan` and `critique` in `switches.yaml` into `plan.rebook` and `critique.draft_message`; updated `C.md`. Steps 1 to 5 done except the open items with B. Message sent to B (not yet answered).
+- 2026-10-25: Team agreed on `gemini-3.5-flash-lite` (OpenAI-compatible); `settings.yaml` set. `make ping` shows tool calling works and the price line matches; `make test` (204) and `make check` pass. Effort left `null`, with the reason in `settings.yaml`; step 7 Done. Code freeze date still not agreed.
+- 2026-10-25: Built checkpoints and the reviser (`agent/checkpoints.py`, `agent/reviser.py`), `checkpoints=` and `require_checkpoint=` on `validate_plan`, `tests/test_reviser.py`. `make test` (222) and `make check` pass. Added end reason `revision_bound_reached` to CONTRACTS 3.5 (proposed to B). Step 8 Done; step 10 half done.
+- 2026-10-25: Built the critique check (`agent/draft_check.py`, `tests/test_draft_check.py`); `make test` (238) and `make check` pass. Steps 9 Done and 10 Done except the write-once test, which needs B's tool.
+- 2026-10-25: Tried the planner on `gemini-3.5-flash-lite` with a t06-shaped request and guessed tool names (about $0.02 per 3 runs). First prompt: 0 of 9 attempts valid. After telling it the checkpoint names and the `depends_on`, orphan and outcome rules, and reading the words "null"/"none" or a missing checkpoint as null (`clean_plan`): 3 of 6 runs valid within 3 attempts. Remaining failures: steps no one reads (a policy lookup, a search per passenger), omitted required keys, and occasional corrupted tool names. Valid plans can still be wrong (invented flight ID, search in the wrong direction), which the validator cannot see. Open: raise `REPLAN_BOUND`, simplify the schema, or accept the rate for the baseline.
+- 2026-10-25: Raised `REPLAN_BOUND` from 3 to 5. Same Gemini test, 6 runs: 5 valid (was 3 of 6), valid ones took 1, 3, 3, 3 and 5 attempts, cost about $0.045 for the 6 runs. The reason for the bound: a cheap retry that turns a 50% rejection rate into about 83%. Still to tell A (budget) and agree whether the bound belongs in `settings.yaml`.
+- 2026-10-25: Built the executor (`agent/executor.py`, `tests/test_executor.py`). `RevisionResult` now carries `ended`. Added end reasons `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` to CONTRACTS 3.5 (proposed to B). Step 11 Partial: waits on B's registry and loop, and on a model-based `fill`.

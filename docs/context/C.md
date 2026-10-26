@@ -1,10 +1,17 @@
 # Context card: C (plan, critique and the pass)
 
+The published contract is `docs/CONTRACTS.md` Section 3; this card says where things stand.
+
+**Where plan and critique apply:** plan on use case 6 (`t06_rebook_lh431`, agent path), switch `plan.rebook` (`off | on`); critique on `options` and `itinerary` drafts, switch `critique.draft_message`. Both are declared in `switches.yaml`.
+
 ## 1. What I built and where it lives
 
 - `agent/plan_schema.json`: the plan step schema.
 - `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
-- `agent/plan.py`: loads the schema and holds the shared constants. The validator, planner, reviser and executor are not written yet.
+- `agent/checkpoints.py` and `agent/reviser.py`: checkpoints and the reviser.
+- `agent/executor.py`: runs a plan step by step and gates off-plan calls.
+- `agent/draft_check.py`: the critique check for options and itinerary drafts, and its reviser.
+- `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. `agent/planner.py` has the planner. The reviser and executor are not written yet.
 
 ## 2. Functions or interfaces others may call
 
@@ -31,15 +38,35 @@ One step per record: a bulk request over N records gets a plan with one step per
 - `revise(draft, reason) -> draft` writes the next draft from the failure reason.
 - At most `ROUND_BOUND` (3) checks per draft. Each round writes one trace line `critique` with `action`, `round`, `verdict` (`pass`, `revise` or `hold`) and `reason`.
 - B: call it inside each `draft_*` tool before the pending record is written. Write the record only if `result.passed`, once. If not, write nothing stamped with the run ID, tell the operator `result.reason`, and end the run with `trace.end(HELD_AT_BOUND)` (`draft_held_at_bound`).
-- `action` is the tool name, such as `draft_itinerary`. The switch `critique.<action>` (`off | external`) is not agreed with B yet.
+- `action` is the switch's name, `draft_message`. The switch `critique.draft_message` is `off | external`, and applies to the `options` and `itinerary` kinds only. Not yet confirmed by B.
+
+**Validator** (`agent/plan.py`).
+
+- `validate_plan(plan, known_tools, limit, effect_tools=(), require_pending=True) -> list[str]`: the problems, `[]` if valid. `limit` is a `StepLimit(max_steps, reason)` per use case. `effect_tools` are the write tools whose result is the deliverable, so a step calling one is not an orphan.
+- `obtain_plan(propose, validate, trace, bound=REPLAN_BOUND) -> PlanResult(ok, plan, attempts, problems)`: at most 5 plans (`REPLAN_BOUND`: 5 gave 5 valid plans in 6 Gemini runs, 3 gave 3 in 6; about 2.5 calls per valid plan). A valid plan is logged with `trace.plan`. If none is valid it calls `trace.end(PLAN_REJECTED)` (`plan_rejected`). B: if `not result.ok`, tell the operator `result.problems`, call no tool, write nothing stamped with the run ID.
+
+**Checkpoints** (`agent/checkpoints.py`). `run_checkpoint(step, result, plan, trace)` runs the check a step names, from `CHECKPOINTS`, and writes a `checkpoint` line. B or the executor: call it after a step's outcome passes. A failure is the only reason to revise. The reason is counts and IDs only.
+
+**Reviser** (`agent/reviser.py`). `obtain_revision(plan, failure, propose, validate, trace, revisions_used)`. The reviser sees plan status, the failed checkpoint and IDs and counts, never results or stranger text. Done steps stay first and unchanged; the version goes up by 1; each revision is validated and logged. At most 2 revisions per run: a third ends the run with `revision_bound_reached`. If none validates, `plan_rejected`. `make_reviser(client, trace, facts, max_steps)` builds the `propose`.
+
+**Executor** (`agent/executor.py`). `Executor(plan, call_tool, trace, fill=, revise=, retryable=)`, then `.run()`. B: pass your registry's dispatch as `call_tool`, and call `executor.gate(tool, args)` for every call the model proposes in the loop; a refusal returns `Gate(False, reason)` and writes an `off_plan` line. It halts with `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call` or `checkpoint_failed`; a finished plan is not ended by it, you end the run with your reason. Rules in CONTRACTS 3.3b.
+
+**Critique check** (`agent/draft_check.py`). `check_draft(draft, context)` is the `check` for `critique(...)` on `options` and `itinerary` drafts, and `make_revise(client, trace)` the `revise`. `draft` is `{kind, to_email, body}`, `context` is `{trip_id}`. B: call `critique("draft_message", draft, {"trip_id": ...}, check_draft, make_revise(client, trace), trace)` and write the record only if it passed. It reads the policy (`policy.issues`), the trip's bookings and the traveller's email, and finds the named items by ID in the body. Rules are in CONTRACTS 3.4.
+
+**Planner** (`agent/planner.py`).
+
+- `make_proposer(client, trace, request, tools, facts, limit)` returns the `propose` for `obtain_plan`. `tools` are dicts with `name` and `description`. `facts` are record IDs and counts only; `check_facts` raises on anything else, so stranger text cannot reach the planner.
+- `make_proposer` also takes `checkpoints` (name and description, `agent.checkpoints.DESCRIPTIONS`) so the model is told which it may name. `clean_plan` reads a checkpoint written as "null" or "none", or left out, as null (Gemini does this).
+- One model call per attempt, offered only `submit_plan` (the plan schema as its input), so it cannot call a real tool. Each call writes a `model_call` line with `purpose` "plan".
+- If the model does not call `submit_plan`, the plan is `{}`, which the validator rejects.
 
 ## 3. What is stubbed or half done
 
-Everything except the schema and the critique loop: validator, planner, reviser, checkpoints, executor, diff and repeat detectors, and the concrete critique checks.
+The diff and repeat detectors, the model-based `fill`, and wiring the executor to B's registry and loop. The executor itself is built and tested on fake tools. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
 
 ## 4. What I need from the others
 
-- B: tool names and result shapes, so I can fix the `outcome` field names. Switch names and end-reason names, so I can agree mine (`plan.<usecase>`, `critique.<action>`, re-plan bound, draft held at bound).
+- B: tool names and result shapes, so I can fix the `outcome` field names. Confirm my switch names (`plan.rebook`, `critique.draft_message`) and end reasons (`plan_rejected`, `draft_held_at_bound`), and agree the revision-bound end reason and the record fields I write.
 - A: the sandbox stubs for the policy and bookings.
 
 ## 5. Decisions I made and why
