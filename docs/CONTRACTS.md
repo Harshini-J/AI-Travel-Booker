@@ -535,11 +535,16 @@ draft, rounds, reason)`. `action` is the switch's name, `draft_message`.
   writes one trace line `critique` with `action`, `round`, `verdict` (`pass`,
   `revise` or `hold`) and `reason`.
 
-B calls it inside the `draft_message` tool, when `critique.draft_message` is
-`external` and the kind is `options` or `itinerary`, before the pending record is
-written. B writes the record only if `result.passed`, and once. If not, B writes
-nothing stamped with the run ID, tells the operator `result.reason`, and ends the
-run with `draft_held_at_bound`.
+B's `draft_message` tool calls `agent.attach.draft_with_critique(kind, to_email,
+body, trip_id, write=..., client=..., trace=...)` instead of writing directly.
+`write(kind, to_email, body, trip_id)` is B's sandbox call; it is made at most
+once. With `critique.draft_message` `off`, or for a `question` or `reply`, the
+draft is written straight. With `external`, an `options` or `itinerary` draft is
+critiqued first and written only if it passes, as the revised text. If it still
+fails at the bound, nothing is written, the wrapper ends the run with
+`draft_held_at_bound`, and B tells the operator `outcome.reason`.
+`outcome.written` says which. The router asks
+`agent.attach.plan_enabled("rebook")` whether use case 6 plans.
 
 `agent/draft_check.py` holds the check for `options` and `itinerary`
 (`check_draft(draft, context)`) and its `make_revise(client, trace)`. B passes

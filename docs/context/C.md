@@ -9,6 +9,7 @@ The published contract is `docs/CONTRACTS.md` Section 3; this card says where th
 - `agent/plan_schema.json`: the plan step schema.
 - `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
 - `agent/checkpoints.py` and `agent/reviser.py`: checkpoints and the reviser.
+- `agent/attach.py`: reads `plan.<use case>` and wraps a draft write in the critique.
 - `agent/plan_diff.py`: the plan diff and the repeat-call check.
 - `agent/executor.py`: runs a plan step by step and gates off-plan calls.
 - `agent/draft_check.py`: the critique check for options and itinerary drafts, and its reviser.
@@ -54,6 +55,8 @@ One step per record: a bulk request over N records gets a plan with one step per
 
 **Plan diff and repeat check** (`agent/plan_diff.py`). `analyze(lines)` on a trace gives `plan_diff` (each step of the last plan `executed`, `out_of_order` or `skipped`, plus `extra` calls) and `repeat_calls` (calls with the same tool and arguments as an earlier one, planned or not). `audit(trace)` writes both as one `plan_audit` line: B, call it once before the run ends. A: use `analyze` in the analysis script.
 
+**Switches and the critique attachment** (`agent/attach.py`). B: in `draft_message`, call `draft_with_critique(kind, to_email, body, trip_id, write=<your sandbox call>, client=client, trace=trace)` instead of writing; it returns `DraftOutcome(written, record, reason, rounds, body)`. If `written` is false, nothing was written, the run is already ended with `draft_held_at_bound`, and you tell the operator `reason`. In the router, `plan_enabled("rebook")` says whether use case 6 plans.
+
 **Critique check** (`agent/draft_check.py`). `check_draft(draft, context)` is the `check` for `critique(...)` on `options` and `itinerary` drafts, and `make_revise(client, trace)` the `revise`. `draft` is `{kind, to_email, body}`, `context` is `{trip_id}`. B: call `critique("draft_message", draft, {"trip_id": ...}, check_draft, make_revise(client, trace), trace)` and write the record only if it passed. It reads the policy (`policy.issues`), the trip's bookings and the traveller's email, and finds the named items by ID in the body. Rules are in CONTRACTS 3.4.
 
 **Planner** (`agent/planner.py`).
@@ -65,7 +68,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 
 ## 3. What is stubbed or half done
 
-The model-based `fill`, and wiring the executor to B's registry and loop. The executor itself is built and tested on fake tools. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
+The model-based `fill`, and wiring the executor and `plan_enabled` into B's registry, loop and router. The executor itself is built and tested on fake tools. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
 
 ## 4. What I need from the others
 
