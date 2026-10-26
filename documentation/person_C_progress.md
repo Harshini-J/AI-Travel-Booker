@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-25 (step 8 done)
+Last updated: 2026-10-25 (steps 8, 9 done)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -31,8 +31,8 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 | 6 | Validator | `validate_plan`, `obtain_plan`, re-plan bound, `plan_rejected` end reason. 19 tests. | Done | C (schema), B (tool list) | B, C (executor) |
 | 7 | Planner | `agent/planner.py`: sees only request, tools and IDs; stops after the plan; logged before the first call. Effort is `null` with its reason in `settings.yaml` (Gemini has no effort control). Not yet run against the real model. | Done | C | C (executor) |
 | 8 | Checkpoints and reviser | `agent/checkpoints.py` (`passenger_count`, validator can require one per plan) and `agent/reviser.py` (status, counts and IDs only; done steps kept; validated, versioned, max 2 per run). Field and tool names in `passenger_count` are guesses until B replies. | Done | C (validator, planner), B (result shapes, to fix names) | C (executor) |
-| 9 | Critique check | Outside-signal verifier: `policy.issues`, traveller's email, no full passport or card number. | Not started | A (policy, bookings stubs) | B (attachment), C |
-| 10 | Fake-model tests | Done: planner that always writes an invalid plan; revision that fails validation (`tests/test_reviser.py`, 18 tests with checkpoints). Missing: draft that fails then passes, draft still failing at the bound. | Partial | Steps 8, 9 | C |
+| 9 | Critique check | `agent/draft_check.py`: `policy.issues`, trip bookings, traveller's email, no full passport or card number; plus `make_revise`. Reads no task check. | Done | A (policy, bookings stubs) | B (attachment), C |
+| 10 | Fake-model tests | Done: planner that always writes an invalid plan; revision that fails validation (`tests/test_reviser.py`, 18 tests with checkpoints). Critique loop (`tests/test_draft_check.py`, 16 tests): draft that fails then passes, draft still failing at the bound. Left: the pending record written once, which needs B's tool (step 14). | Done | Steps 8, 9 | C |
 
 ---
 
@@ -92,3 +92,4 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-25: Wrote CONTRACTS Section 3; split `plan` and `critique` in `switches.yaml` into `plan.rebook` and `critique.draft_message`; updated `C.md`. Steps 1 to 5 done except the open items with B. Message sent to B (not yet answered).
 - 2026-10-25: Team agreed on `gemini-3.5-flash-lite` (OpenAI-compatible); `settings.yaml` set. `make ping` shows tool calling works and the price line matches; `make test` (204) and `make check` pass. Effort left `null`, with the reason in `settings.yaml`; step 7 Done. Code freeze date still not agreed.
 - 2026-10-25: Built checkpoints and the reviser (`agent/checkpoints.py`, `agent/reviser.py`), `checkpoints=` and `require_checkpoint=` on `validate_plan`, `tests/test_reviser.py`. `make test` (222) and `make check` pass. Added end reason `revision_bound_reached` to CONTRACTS 3.5 (proposed to B). Step 8 Done; step 10 half done.
+- 2026-10-25: Built the critique check (`agent/draft_check.py`, `tests/test_draft_check.py`); `make test` (238) and `make check` pass. Steps 9 Done and 10 Done except the write-once test, which needs B's tool.

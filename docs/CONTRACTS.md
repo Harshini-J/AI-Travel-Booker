@@ -517,6 +517,21 @@ written. B writes the record only if `result.passed`, and once. If not, B writes
 nothing stamped with the run ID, tells the operator `result.reason`, and ends the
 run with `draft_held_at_bound`.
 
+`agent/draft_check.py` holds the check for `options` and `itinerary`
+(`check_draft(draft, context)`) and its `make_revise(client, trace)`. B passes
+`draft = {"kind", "to_email", "body"}` and `context = {"trip_id"}`; the flights
+and hotels a draft names are the `SYN-FL-...` and `SYN-HTL-...` IDs in its body,
+so B's tool needs no extra argument. The check requires:
+
+- the trip exists and the draft goes to its traveller;
+- no full passport or card number (the synthetic formats) in the body;
+- at least one named flight or hotel, each one real;
+- options: an item outside the policy (`policy.issues`) may be named only if the
+  body says it is outside the policy;
+- itinerary: it names exactly the trip's bookings that are not cancelled.
+
+It does not check that an option fits the trip's route and dates.
+
 ### 3.5 Switches, end reasons and record fields
 
 | Name | Values or meaning | Written by |

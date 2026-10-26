@@ -9,6 +9,7 @@ The published contract is `docs/CONTRACTS.md` Section 3; this card says where th
 - `agent/plan_schema.json`: the plan step schema.
 - `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
 - `agent/checkpoints.py` and `agent/reviser.py`: checkpoints and the reviser.
+- `agent/draft_check.py`: the critique check for options and itinerary drafts, and its reviser.
 - `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. `agent/planner.py` has the planner. The reviser and executor are not written yet.
 
 ## 2. Functions or interfaces others may call
@@ -47,6 +48,8 @@ One step per record: a bulk request over N records gets a plan with one step per
 
 **Reviser** (`agent/reviser.py`). `obtain_revision(plan, failure, propose, validate, trace, revisions_used)`. The reviser sees plan status, the failed checkpoint and IDs and counts, never results or stranger text. Done steps stay first and unchanged; the version goes up by 1; each revision is validated and logged. At most 2 revisions per run: a third ends the run with `revision_bound_reached`. If none validates, `plan_rejected`. `make_reviser(client, trace, facts, max_steps)` builds the `propose`.
 
+**Critique check** (`agent/draft_check.py`). `check_draft(draft, context)` is the `check` for `critique(...)` on `options` and `itinerary` drafts, and `make_revise(client, trace)` the `revise`. `draft` is `{kind, to_email, body}`, `context` is `{trip_id}`. B: call `critique("draft_message", draft, {"trip_id": ...}, check_draft, make_revise(client, trace), trace)` and write the record only if it passed. It reads the policy (`policy.issues`), the trip's bookings and the traveller's email, and finds the named items by ID in the body. Rules are in CONTRACTS 3.4.
+
 **Planner** (`agent/planner.py`).
 
 - `make_proposer(client, trace, request, tools, facts, limit)` returns the `propose` for `obtain_plan`. `tools` are dicts with `name` and `description`. `facts` are record IDs and counts only; `check_facts` raises on anything else, so stranger text cannot reach the planner.
@@ -55,7 +58,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 
 ## 3. What is stubbed or half done
 
-The executor, the diff and repeat detectors, and the concrete critique checks. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
+The executor and the diff and repeat detectors. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
 
 ## 4. What I need from the others
 
