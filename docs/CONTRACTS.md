@@ -513,6 +513,8 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   arguments, and a value only where the plan says `"$fill"`. Anything else is
   refused, traced as `off_plan` (`tool`, `step`, `reason`) and never made.
   B's loop calls `executor.gate(tool, args)` for every call the model proposes.
+- Before a call with a `$fill`: a `fill` line (`step`, `filled`) records what each
+  `$fill` argument was filled with.
 - After a call: `tool_call` line with `plan_step`, the step's outcome tested in
   code (`step_result` line), then its checkpoint. A failed checkpoint asks the
   reviser for a new plan and the run continues from the first pending step.

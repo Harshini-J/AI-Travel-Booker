@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-25 (step 13 partly done)
+Last updated: 2026-10-25 (step 15 drafted)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -51,10 +51,10 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
-| 15 | `M1.md` Part 2 | Yes and no case for plan and critique, checkpoints, critique checks and bounds, the path that drafts. | Not started | C | Whoever integrates `M1.md` |
+| 15 | `M1.md` Part 2 | Drafted in `docs/milestones/M1.md` (plan yes/no, critique yes/no, the build, checkpoint, bounds, tests). Assignment 2 citations added (Mulhim's `LAB_02.md`, Part F). Placeholders left: the step-size lines (needs B's tools), the path that drafts messages (B), and the loop row of the inventory (B). | Partial | Team (Assignment 2 citation), B (path) | Whoever integrates `M1.md` |
 | 16 | Step-size lines | For one real plan, a line per step on both tests. Real Gemini plans exist now (script in the session scratchpad, not in the repo); the tool names are guesses until B's. | Not started | Real-model runs | C |
 | 17 | "Does it know what it did?" inventory | A row per step of one planned and one loop use case. | Not started | B (trace, record details) | C |
-| 18 | Rows elsewhere | Plan and critique columns in the decision table; build-table rows; `CHANGES.md` entries. | Not started | Whoever integrates `M1.md` | C |
+| 18 | Rows elsewhere | Plan and critique entries for the decision table are drafted at the end of Part 2 in `M1.md`. The decision table and build table do not exist in `M1.md` yet, so the rows, the build-table rows and the `CHANGES.md` entries wait for whoever integrates. | Partial | Whoever integrates `M1.md` | C |
 
 ---
 
@@ -98,3 +98,5 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-25: Built the executor (`agent/executor.py`, `tests/test_executor.py`). `RevisionResult` now carries `ended`. Added end reasons `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` to CONTRACTS 3.5 (proposed to B). Step 11 Partial: waits on B's registry and loop, and on a model-based `fill`.
 - 2026-10-25: Built the plan diff and repeat-call check (`agent/plan_diff.py`, `tests/test_plan_diff.py`). They read the trace, so no format from B was needed. `make test` (276) and `make check` pass. Record fields settled in CONTRACTS 3.5: a `plan_audit` trace line, plus the existing `revision`, `critique`, `off_plan`, `checkpoint` lines. Step 4 only waits on B's reply now. Renamed the executor's `_matches` to `matches_plan`.
 - 2026-10-25: Built `agent/attach.py` and `tests/test_attach.py`: the router's `plan_enabled` and the critique wrapper for `draft_message`. Step 13 Partial (needs B to call them); step 14's fake-model tests are all in place. `make test` and `make check` pass.
+- 2026-10-25: Drafted `M1.md` Part 2 (steps 15 and 18 Partial), then cut it to the deliverables only (decision-table rows with the why inside, the checkpoint, the critique check and bound, the inventory). Executor now writes a `fill` trace line recording what each `$fill` was filled with, as the spec asks (test added). Open before step 15 can finish: which member's Assignment 2 to cite for plan and for critique; the path that drafts options and itinerary messages (B); the step limit for use case 6 once B's tools exist. Steps 16 and 17 wait on a plan and a trace made with B's real tools. Noticed: `M1.md` has a `Task 6 [C]` placeholder (runner, one command, README, model price line) that is not in `person_C.md`.
+- 2026-10-25: Added the Assignment 2 citations for plan and critique to `M1.md` Part 2, from `Da7mMulhim/Agentic-AI-Assignment2` `reports/LAB_02.md`. Still open in Part 2: step-size lines, the path that drafts messages (B), the loop row of the inventory (B).

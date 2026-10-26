@@ -16,8 +16,9 @@ asks the reviser for a new plan; a failed outcome, a tool that keeps failing, a 
 cannot be filled or an off-plan call halts the run with a named end reason. The executor never
 ends a run that finished its plan: the caller does, with its own end reason.
 
-Trace lines: `tool_call` (with plan_step), `step_result` (step, status, reason), `off_plan` (tool,
-step, reason), and the checkpoint and revision lines of agent.checkpoints and agent.reviser.
+Trace lines: `tool_call` (with plan_step), `fill` (step, filled: what each "$fill" argument was
+filled with), `step_result` (step, status, reason), `off_plan` (tool, step, reason),
+and the checkpoint and revision lines of agent.checkpoints and agent.reviser.
 """
 
 from __future__ import annotations
@@ -157,6 +158,9 @@ class Executor:
                 args = self.fill(copy.deepcopy(step), copy.deepcopy(planned), dict(self.results))
             except Exception as exc:  # the filler is a model call or code; either can fail
                 return self._halt(step, FILL_FAILED, f"filling failed: {type(exc).__name__}")
+            if isinstance(args, dict):
+                self.trace.event("fill", step=step["id"],
+                                 filled={k: args.get(k) for k, v in planned.items() if _has_fill(v)})
         else:
             args = planned
         if not self.gate(step["tool"], args).allowed:
