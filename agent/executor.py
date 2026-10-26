@@ -16,8 +16,9 @@ asks the reviser for a new plan; a failed outcome, a tool that keeps failing, a 
 cannot be filled or an off-plan call halts the run with a named end reason. The executor never
 ends a run that finished its plan: the caller does, with its own end reason.
 
-Trace lines: `tool_call` (with plan_step), `step_result` (step, status, reason), `off_plan` (tool,
-step, reason), and the checkpoint and revision lines of agent.checkpoints and agent.reviser.
+Trace lines: `tool_call` (with plan_step), `fill` (step, filled: what each "$fill" argument was
+filled with), `step_result` (step, status, reason), `off_plan` (tool, step, reason),
+and the checkpoint and revision lines of agent.checkpoints and agent.reviser.
 """
 
 from __future__ import annotations
@@ -58,15 +59,15 @@ class ExecResult:
     off_plan: list = field(default_factory=list)  # refused calls: {"tool", "step", "reason"}
 
 
-def _matches(planned, actual) -> bool:
+def matches_plan(planned, actual) -> bool:
     """A planned value matches if equal, with "$fill" matching anything but null."""
     if planned == FILL:
         return actual is not None
     if isinstance(planned, dict):
         return (isinstance(actual, dict) and set(planned) == set(actual)
-                and all(_matches(planned[k], actual[k]) for k in planned))
+                and all(matches_plan(planned[k], actual[k]) for k in planned))
     if isinstance(planned, list):
-        return isinstance(actual, list) and len(planned) == len(actual) and all(map(_matches, planned, actual))
+        return isinstance(actual, list) and len(planned) == len(actual) and all(map(matches_plan, planned, actual))
     return planned == actual
 
 
@@ -121,7 +122,7 @@ class Executor:
             verdict = Gate(False, "the plan has no step left to run")
         elif tool != step["tool"]:
             verdict = Gate(False, f"step {step['id']} calls {step['tool']}, not {tool}")
-        elif not _matches(json.loads(step["args_json"]), args):
+        elif not matches_plan(json.loads(step["args_json"]), args):
             verdict = Gate(False, f"the arguments are not step {step['id']}'s: they change what the plan fixed")
         else:
             return Gate(True)
@@ -157,6 +158,9 @@ class Executor:
                 args = self.fill(copy.deepcopy(step), copy.deepcopy(planned), dict(self.results))
             except Exception as exc:  # the filler is a model call or code; either can fail
                 return self._halt(step, FILL_FAILED, f"filling failed: {type(exc).__name__}")
+            if isinstance(args, dict):
+                self.trace.event("fill", step=step["id"],
+                                 filled={k: args.get(k) for k, v in planned.items() if _has_fill(v)})
         else:
             args = planned
         if not self.gate(step["tool"], args).allowed:

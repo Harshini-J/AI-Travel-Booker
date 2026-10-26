@@ -469,7 +469,9 @@ with `trace.plan` before the first call. If none is valid the run ends with
 write nothing stamped with the run ID.
 
 The planner sees only the operator's request, the tool list and `facts`, which
-are record IDs and counts; `check_facts` refuses anything else, so a stranger's
+are record IDs and counts (for use case 6: the cancelled flight's ID, the passenger
+count, and the origin and destination airport IDs, without which it searched the
+wrong way); `check_facts` refuses anything else, so a stranger's
 text cannot reach it. It is offered only `submit_plan`, writes one `model_call`
 line with `purpose` "plan", and stops after writing the plan.
 
@@ -513,6 +515,8 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   arguments, and a value only where the plan says `"$fill"`. Anything else is
   refused, traced as `off_plan` (`tool`, `step`, `reason`) and never made.
   B's loop calls `executor.gate(tool, args)` for every call the model proposes.
+- Before a call with a `$fill`: a `fill` line (`step`, `filled`) records what each
+  `$fill` argument was filled with.
 - After a call: `tool_call` line with `plan_step`, the step's outcome tested in
   code (`step_result` line), then its checkpoint. A failed checkpoint asks the
   reviser for a new plan and the run continues from the first pending step.
@@ -535,11 +539,16 @@ draft, rounds, reason)`. `action` is the switch's name, `draft_message`.
   writes one trace line `critique` with `action`, `round`, `verdict` (`pass`,
   `revise` or `hold`) and `reason`.
 
-B calls it inside the `draft_message` tool, when `critique.draft_message` is
-`external` and the kind is `options` or `itinerary`, before the pending record is
-written. B writes the record only if `result.passed`, and once. If not, B writes
-nothing stamped with the run ID, tells the operator `result.reason`, and ends the
-run with `draft_held_at_bound`.
+B's `draft_message` tool calls `agent.attach.draft_with_critique(kind, to_email,
+body, trip_id, write=..., client=..., trace=...)` instead of writing directly.
+`write(kind, to_email, body, trip_id)` is B's sandbox call; it is made at most
+once. With `critique.draft_message` `off`, or for a `question` or `reply`, the
+draft is written straight. With `external`, an `options` or `itinerary` draft is
+critiqued first and written only if it passes, as the revised text. If it still
+fails at the bound, nothing is written, the wrapper ends the run with
+`draft_held_at_bound`, and B tells the operator `outcome.reason`.
+`outcome.written` says which. The router asks
+`agent.attach.plan_enabled("rebook")` whether use case 6 plans.
 
 `agent/draft_check.py` holds the check for `options` and `itinerary`
 (`check_draft(draft, context)`) and its `make_revise(client, trace)`. B passes
@@ -567,9 +576,21 @@ It does not check that an option fits the trip's route and dates.
 | `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
 | `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` | the executor halted (3.3b) | `Executor` |
 
-Still to agree with B: the record fields I write (the diff labels `executed`,
-`skipped`, `out_of_order` and `extra`, the repeat flags, the number of revisions
-and critique rounds).
+**What I write, and where.** The run record is written by `run.py`, so I write
+trace lines, which A's analysis script reads with `harness.trace.read_trace`:
+
+- `plan_audit`, once, just before the run ends (B: call `agent.plan_diff.audit(trace)`
+  in the loop's end path). It has `plan_diff` and `repeat_calls`, or `plan_diff`
+  null when the run had no plan.
+  - `plan_diff`: `steps` (step id to `executed`, `out_of_order` or `skipped`, for the
+    last plan), `extra` (indexes of calls that match no step) and `counts`.
+  - `repeat_calls`: `total`, `repeats` (calls after the first of the same tool and
+    arguments) and `repeated`. Every call counts, planned or not.
+- `revision` (one per revision) and `critique` (one per round), written as they
+  happen; the counts are the number of those lines.
+- `off_plan` (a refused call), `checkpoint` and `step_result`.
+
+A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 
 ### OPEN
 

@@ -75,6 +75,12 @@ class RunTest(unittest.TestCase):
         self.assertEqual([l["plan_step"] for l in trace.lines if l["type"] == "tool_call"], [1, 2, 3])
         self.assertNotIn("end", trace.kinds())  # the caller ends a finished run, not the executor
 
+    def test_the_trace_records_what_was_filled_in(self):
+        _, _, _, trace = self.execute()
+        fills = [l for l in trace.lines if l["type"] == "fill"]
+        self.assertEqual([(l["step"], l["filled"]) for l in fills], [(2, {"request": "P1"}), (3, {"flight": "F1"})])
+        self.assertLess(trace.kinds().index("fill"), trace.kinds().index("tool_call", 1))  # before the call it fills
+
     def test_the_callers_plan_is_not_changed(self):
         plan = plan3()
         self.execute(plan)

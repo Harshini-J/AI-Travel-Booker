@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-25 (step 11 partly done)
+Last updated: 2026-10-25 (measures script ready)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -41,9 +41,9 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
 | 11 | Executor | `agent/executor.py`: runs steps, tests outcome then checkpoint, calls the reviser, retries a retryable error once, halts with a named reason, refuses and traces any off-plan call (`gate`). Built on injected tools, filler and reviser; tested on fakes (`tests/test_executor.py`, 19 tests). Left: B's registry as `call_tool`, a model-based `fill`, and B's loop calling `gate`. | Partial | B (registry, loop), step 8 | C |
-| 12 | Diff and repeat-call detector | Diff labels each step executed, skipped, out of order or extra. Repeat check hashes every agent-path call. | Not started | B (call record, loop hook) | A (analysis) |
-| 13 | Wire switches and critique | Router reads my switches; critique runs before the pending record is written. | Not started | B (router, `draft_*` tools), step 9 | C |
-| 14 | Remaining tests | Off-plan call refused; valid plan runs in order; failed checkpoint gives a revised plan; diff labels a skipped step; a passing draft is written once. | Not started | A (tasks with plan-yes, critique-yes, unexpected-finding seed), steps 11 to 13 | C |
+| 12 | Diff and repeat-call detector | `agent/plan_diff.py`: pure functions over the trace (`tool_call` and `plan` lines); `audit(trace)` writes one `plan_audit` line. 15 tests. Left: B's loop calls `audit` before the run ends. | Done | B (loop calls `audit`) | A (analysis) |
+| 13 | Wire switches and critique | `agent/attach.py`: `plan_enabled(use_case)` for the router and `draft_with_critique(...)` for the `draft_message` tool; tested against the real sandbox's `draft_message` (`tests/test_attach.py`, 9 tests). Left: B's router calls `plan_enabled` and B's tool calls `draft_with_critique`. | Partial | B (router, `draft_*` tools), step 9 | C |
+| 14 | Remaining tests | Done on fakes: off-plan call refused, valid plan runs in order, failed checkpoint gives a revised plan, diff labels a skipped step, a passing draft is written once. Left: the same on a real run, once A's tasks, B's registry and the Gemini model are wired. | Partial | A (tasks with plan-yes, critique-yes, unexpected-finding seed), steps 11 to 13 | C |
 
 ---
 
@@ -51,10 +51,10 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
-| 15 | `M1.md` Part 2 | Yes and no case for plan and critique, checkpoints, critique checks and bounds, the path that drafts. | Not started | C | Whoever integrates `M1.md` |
-| 16 | Step-size lines | For one real plan, a line per step on both tests. Real Gemini plans exist now (script in the session scratchpad, not in the repo); the tool names are guesses until B's. | Not started | Real-model runs | C |
-| 17 | "Does it know what it did?" inventory | A row per step of one planned and one loop use case. | Not started | B (trace, record details) | C |
-| 18 | Rows elsewhere | Plan and critique columns in the decision table; build-table rows; `CHANGES.md` entries. | Not started | Whoever integrates `M1.md` | C |
+| 15 | `M1.md` Part 2 | Drafted in `docs/milestones/M1.md` (plan yes/no, critique yes/no, the build, checkpoint, bounds, tests). Assignment 2 citations added (Mulhim's `LAB_02.md`, Part F). Placeholders left: the step-size lines (needs B's tools), the path that drafts messages (B), and the loop row of the inventory (B). | Partial | Team (Assignment 2 citation), B (path) | Whoever integrates `M1.md` |
+| 16 | Step-size lines | Written in `M1.md` for a real Gemini plan (5 steps). Two failures found and fixed in the planner: repeated lookups (prompt rule; 6 of 8 plans before, 0 of 8 after) and wrong search direction (route airport IDs added to the facts; 6 of 6 correct). Re-check once B's real tool names and descriptions land. Open: `passengers_on` does not return `trip_id`, which `draft_booking` needs. | Done | Real-model runs, B (tools) | C |
+| 17 | "Does it know what it did?" inventory | Planned use case 6 rows written in `M1.md`. The loop use case row (4) waits on B's trace and records. | Partial | B (trace, record details) | C |
+| 18 | Rows elsewhere | Plan and critique entries for the decision table are drafted at the end of Part 2 in `M1.md`. The decision table and build table do not exist in `M1.md` yet, so the rows, the build-table rows and the `CHANGES.md` entries wait for whoever integrates. | Partial | Whoever integrates `M1.md` | C |
 
 ---
 
@@ -67,7 +67,7 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 | 21 | Build the fix behind a switch | Commit all code before running either arm. | Not started | Step 20 | A |
 | 22 | Push the ledger prediction | Before any measured run; never amend. | Not started | Step 21 | A |
 | 23 | Run both pass arms | Under new names, differing in that switch alone. | Not started | A (runner), API budget | C |
-| 24 | Fill the ledger entry | Every field, owner, links to the pass's arms; table of passes. | Not started | A (analysis script) | Whole team |
+| 24 | Fill the ledger entry | Every field, owner, links to the pass's arms; table of passes. My measures script is ready (`experiments/analysis/plan_critique.py`). | Not started | A (analysis script) | Whole team |
 | 25 | Finish Part 4 tables | Set `switches.yaml` to the verdict. | Not started | Step 24 | Whole team |
 
 ---
@@ -96,3 +96,9 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-25: Tried the planner on `gemini-3.5-flash-lite` with a t06-shaped request and guessed tool names (about $0.02 per 3 runs). First prompt: 0 of 9 attempts valid. After telling it the checkpoint names and the `depends_on`, orphan and outcome rules, and reading the words "null"/"none" or a missing checkpoint as null (`clean_plan`): 3 of 6 runs valid within 3 attempts. Remaining failures: steps no one reads (a policy lookup, a search per passenger), omitted required keys, and occasional corrupted tool names. Valid plans can still be wrong (invented flight ID, search in the wrong direction), which the validator cannot see. Open: raise `REPLAN_BOUND`, simplify the schema, or accept the rate for the baseline.
 - 2026-10-25: Raised `REPLAN_BOUND` from 3 to 5. Same Gemini test, 6 runs: 5 valid (was 3 of 6), valid ones took 1, 3, 3, 3 and 5 attempts, cost about $0.045 for the 6 runs. The reason for the bound: a cheap retry that turns a 50% rejection rate into about 83%. Still to tell A (budget) and agree whether the bound belongs in `settings.yaml`.
 - 2026-10-25: Built the executor (`agent/executor.py`, `tests/test_executor.py`). `RevisionResult` now carries `ended`. Added end reasons `step_outcome_failed`, `step_error`, `fill_failed`, `off_plan_call`, `checkpoint_failed` to CONTRACTS 3.5 (proposed to B). Step 11 Partial: waits on B's registry and loop, and on a model-based `fill`.
+- 2026-10-25: Built the plan diff and repeat-call check (`agent/plan_diff.py`, `tests/test_plan_diff.py`). They read the trace, so no format from B was needed. `make test` (276) and `make check` pass. Record fields settled in CONTRACTS 3.5: a `plan_audit` trace line, plus the existing `revision`, `critique`, `off_plan`, `checkpoint` lines. Step 4 only waits on B's reply now. Renamed the executor's `_matches` to `matches_plan`.
+- 2026-10-25: Built `agent/attach.py` and `tests/test_attach.py`: the router's `plan_enabled` and the critique wrapper for `draft_message`. Step 13 Partial (needs B to call them); step 14's fake-model tests are all in place. `make test` and `make check` pass.
+- 2026-10-25: Drafted `M1.md` Part 2 (steps 15 and 18 Partial), then cut it to the deliverables only (decision-table rows with the why inside, the checkpoint, the critique check and bound, the inventory). Executor now writes a `fill` trace line recording what each `$fill` was filled with, as the spec asks (test added). Open before step 15 can finish: which member's Assignment 2 to cite for plan and for critique; the path that drafts options and itinerary messages (B); the step limit for use case 6 once B's tools exist. Steps 16 and 17 wait on a plan and a trace made with B's real tools. Noticed: `M1.md` has a `Task 6 [C]` placeholder (runner, one command, README, model price line) that is not in `person_C.md`.
+- 2026-10-25: Added the Assignment 2 citations for plan and critique to `M1.md` Part 2, from `Da7mMulhim/Agentic-AI-Assignment2` `reports/LAB_02.md`. Still open in Part 2: step-size lines, the path that drafts messages (B), the loop row of the inventory (B).
+- 2026-10-25: Steps 16 and 17. Real Gemini plans for use case 6 (cost about $0.15 in all): added a planner rule against repeating a lookup that is the same for every record, and gave the planner the route's airport IDs as facts. Wrote the step-size table in `M1.md`. Finding for A or B: `passengers_on` returns no `trip_id`, so a draft's `trip_id` has no source in the plan. Step 17: use case 6 rows done, loop row waits on B.
+- 2026-10-25: Prepared Phase 5 early: `experiments/analysis/plan_critique.py` (with `tests/test_plan_critique.py`, 9 tests) computes my Part 4 measures from the records and traces: repeats, false finishes, rejections, runs at the re-plan bound, revisions, halts, refused calls, steps per plan, orphan flags, the diff labels, critique rounds, held drafts and misses. A can print it from `travel.py` (`analyse`, `report`). It treats `plan_done` and `done` as the end reasons that mean finished; B's real name must be added to `DONE_REASONS`. Steps 19 to 25 stay blocked on the baseline, the freeze and B's agent; step 26 needs everyone's code.
