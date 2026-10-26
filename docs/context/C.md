@@ -42,7 +42,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 **Validator** (`agent/plan.py`).
 
 - `validate_plan(plan, known_tools, limit, effect_tools=(), require_pending=True) -> list[str]`: the problems, `[]` if valid. `limit` is a `StepLimit(max_steps, reason)` per use case. `effect_tools` are the write tools whose result is the deliverable, so a step calling one is not an orphan.
-- `obtain_plan(propose, validate, trace, bound=REPLAN_BOUND) -> PlanResult(ok, plan, attempts, problems)`: at most 3 plans. A valid plan is logged with `trace.plan`. If none is valid it calls `trace.end(PLAN_REJECTED)` (`plan_rejected`). B: if `not result.ok`, tell the operator `result.problems`, call no tool, write nothing stamped with the run ID.
+- `obtain_plan(propose, validate, trace, bound=REPLAN_BOUND) -> PlanResult(ok, plan, attempts, problems)`: at most 5 plans (`REPLAN_BOUND`: 5 gave 5 valid plans in 6 Gemini runs, 3 gave 3 in 6; about 2.5 calls per valid plan). A valid plan is logged with `trace.plan`. If none is valid it calls `trace.end(PLAN_REJECTED)` (`plan_rejected`). B: if `not result.ok`, tell the operator `result.problems`, call no tool, write nothing stamped with the run ID.
 
 **Checkpoints** (`agent/checkpoints.py`). `run_checkpoint(step, result, plan, trace)` runs the check a step names, from `CHECKPOINTS`, and writes a `checkpoint` line. B or the executor: call it after a step's outcome passes. A failure is the only reason to revise. The reason is counts and IDs only.
 
@@ -53,6 +53,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 **Planner** (`agent/planner.py`).
 
 - `make_proposer(client, trace, request, tools, facts, limit)` returns the `propose` for `obtain_plan`. `tools` are dicts with `name` and `description`. `facts` are record IDs and counts only; `check_facts` raises on anything else, so stranger text cannot reach the planner.
+- `make_proposer` also takes `checkpoints` (name and description, `agent.checkpoints.DESCRIPTIONS`) so the model is told which it may name. `clean_plan` reads a checkpoint written as "null" or "none", or left out, as null (Gemini does this).
 - One model call per attempt, offered only `submit_plan` (the plan schema as its input), so it cannot call a real tool. Each call writes a `model_call` line with `purpose` "plan".
 - If the model does not call `submit_plan`, the plan is `{}`, which the validator rejects.
 

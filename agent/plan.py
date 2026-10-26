@@ -26,7 +26,7 @@ def load_schema() -> dict:
 
 
 PLAN_REJECTED = "plan_rejected"  # end reason when no valid plan comes within the re-plan bound
-REPLAN_BOUND = 3  # plans the planner may write per run: the first and at most two rewrites after a rejection
+REPLAN_BOUND = 5  # plans the planner may write per run: the first and at most four rewrites after a rejection
 
 _STEP_KEYS = {"id", "action", "tool", "args_json", "depends_on", "expected_result", "outcome", "checkpoint",
               "status"}

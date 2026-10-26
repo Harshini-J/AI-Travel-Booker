@@ -463,7 +463,7 @@ returns the problems, `[]` if valid. It rejects a plan that breaks any of:
   `effect_tools` (the write tools whose result is the deliverable).
 
 `obtain_plan(propose, validate, trace)` asks for a plan at most `REPLAN_BOUND`
-(3) times and logs each attempt as a `plan_check` line. A valid plan is logged
+(5) times and logs each attempt as a `plan_check` line. A valid plan is logged
 with `trace.plan` before the first call. If none is valid the run ends with
 `plan_rejected`, and B must: tell the operator the problems, call no tool, and
 write nothing stamped with the run ID.
@@ -494,7 +494,7 @@ rebooking steps planned. Its field and tool names wait on Section 2.
 - Done steps stay first and unchanged. The new version is the old plus 1, and each
   revision is validated (`require_pending=False`), logged with a `revision` line
   and `trace.plan`.
-- At most `REVISION_BOUND` (2) revisions per run, and at most `REPLAN_BOUND` (3)
+- At most `REVISION_BOUND` (2) revisions per run, and at most `REPLAN_BOUND` (5)
   attempts for each. A third revision ends the run with `revision_bound_reached`,
   without a model call. A revision that never validates ends it with
   `plan_rejected`. Either way B tells the operator and writes nothing more
@@ -538,7 +538,7 @@ It does not check that an option fits the trip's route and dates.
 |---|---|---|
 | `plan.rebook` | `off` or `on` | the router reads it |
 | `critique.draft_message` | `off` or `external` | the router reads it |
-| `plan_rejected` | no valid plan within 3 attempts | `obtain_plan` |
+| `plan_rejected` | no valid plan within 5 attempts | `obtain_plan` |
 | `draft_held_at_bound` | the draft still fails after 3 checks | the caller of `critique` |
 | `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
 
@@ -552,6 +552,6 @@ and critique rounds).
    function. If B splits it into one tool per kind (`draft_options`,
    `draft_itinerary`), the switch becomes a group of one switch per tool.
 2. `outcome.field` names wait for B's result shapes.
-3. The re-plan bound (3), the critique round bound (3) and the revision bound are
+3. The re-plan bound (5), the critique round bound (3) and the revision bound are
    constants in `agent/`. B and A: say if the record or the analysis script should
    read them from `settings.yaml` instead.

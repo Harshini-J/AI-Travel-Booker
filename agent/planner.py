@@ -32,8 +32,14 @@ involved. Write the plan by calling submit_plan once, then stop. Rules:
 - Give every step an outcome that a program can test on the step's result.
 - A value that comes from an earlier step's result is the string "$fill" in args_json, and the step
   lists that earlier step in depends_on. Steps that read nothing earlier have depends_on [].
+- depends_on lists an earlier step only if this step has a "$fill" argument that reads that step's
+  result. A step with no "$fill" has depends_on [].
+- Every step except the last must be used: either a later step reads its result through "$fill", or it
+  is a tool that writes a record (its result is the deliverable). Leave out any step that is neither.
+- outcome.kind is exactly one of count_at_least, field_present, status_equals, record_created.
 - Order steps so each depends only on earlier ones.
-- Name a checkpoint only where a failed code check should force a revision; otherwise null.
+- Name a checkpoint only from the list you are given, spelled exactly, on the step whose result it
+  checks. If none is listed, use null. A step with no checkpoint has checkpoint null.
 - Every step's status is "pending" and the plan's version is 1.
 - Use no more steps than the limit."""
 
@@ -63,9 +69,11 @@ def check_facts(facts: dict) -> dict:
     return clean
 
 
-def _prompt(request: str, tools: list[dict], facts: dict, limit: StepLimit, problems: list[str]) -> str:
+def _prompt(request: str, tools: list[dict], facts: dict, limit: StepLimit, problems: list[str],
+            checkpoints: list[dict] | None = None) -> str:
     listing = "\n".join(f"- {t['name']}: {t.get('description', '')}" for t in tools)
-    text = (f"Operator's request:\n{request}\n\nTools:\n{listing}\n\n"
+    marks = "\n".join(f"- {c['name']}: {c.get('description', '')}" for c in checkpoints or []) or "none"
+    text = (f"Operator's request:\n{request}\n\nTools:\n{listing}\n\nCheckpoints:\n{marks}\n\n"
             f"Records (IDs and counts):\n{json.dumps(facts, sort_keys=True)}\n\n"
             f"Step limit: {limit.max_steps} ({limit.reason}).")
     if problems:
@@ -74,10 +82,29 @@ def _prompt(request: str, tools: list[dict], facts: dict, limit: StepLimit, prob
     return text
 
 
+_NO_CHECKPOINT = {"", "null", "none"}  # some models write the word where the schema says null
+
+
+def clean_plan(plan: dict) -> dict:
+    """The plan with a checkpoint written as the word "null" or "none", or left out, turned into a
+    real null. Nothing else is changed; every other mistake is for the validator to report."""
+    steps = plan.get("steps") if isinstance(plan, dict) else None
+    if not isinstance(steps, list):
+        return plan
+    fixed = []
+    for step in steps:
+        if isinstance(step, dict) and ("checkpoint" not in step or (isinstance(step["checkpoint"], str)
+                                       and step["checkpoint"].strip().lower() in _NO_CHECKPOINT)):
+            step = {**step, "checkpoint": None}
+        fixed.append(step)
+    return {**plan, "steps": fixed}
+
+
 def make_proposer(client, trace, request: str, tools: list[dict], facts: dict,
-                  limit: StepLimit) -> Callable[[list[str]], dict]:
+                  limit: StepLimit, checkpoints: list[dict] | None = None) -> Callable[[list[str]], dict]:
     """The `propose` that obtain_plan calls. `request` is the operator's own words; `tools` are
-    dicts with a name and description. Returns {} if the model does not call submit_plan, which
+    dicts with a name and description; `checkpoints` the same, for the code checks the plan may name
+    (agent.checkpoints.DESCRIPTIONS). Returns {} if the model does not call submit_plan, which
     the validator rejects like any other bad plan."""
     facts = check_facts(facts)
     attempt = 0
@@ -87,11 +114,11 @@ def make_proposer(client, trace, request: str, tools: list[dict], facts: dict,
         attempt += 1
         response = client.create(system=SYSTEM, tools=[submit_plan_tool()],
                                  messages=[{"role": "user", "content": _prompt(request, tools, facts, limit,
-                                                                               problems)}])
+                                                                               problems, checkpoints)}])
         trace.model_call(attempt, response, purpose=_PURPOSE)
         for call in response.tool_calls:
             if call.name == SUBMIT_PLAN:
-                return call.input
+                return clean_plan(call.input)
         return {}
 
     return propose

@@ -62,3 +62,10 @@ def run_checkpoint(step: dict, result: object, plan: dict, trace,
     outcome = check(step, result, plan) if check else CheckResult(False, f"checkpoint {name!r} does not exist")
     trace.event("checkpoint", step=step["id"], name=name, passed=outcome.passed, reason=outcome.reason)
     return outcome
+
+
+# What the planner is told about each checkpoint.
+DESCRIPTIONS = {
+    "passenger_count": "after the step that lists the passengers on the cancelled flight: fails if their "
+                       "number differs from the number of draft_booking steps planned",
+}

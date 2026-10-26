@@ -70,11 +70,38 @@ class PlannerTest(unittest.TestCase):
         self.assertIn("tool 'nope' does not exist", client.calls[1]["messages"][0]["content"])
 
     def test_no_tool_call_is_an_invalid_plan_and_ends_at_the_bound(self):
-        client = FakeClient([None] * 3)
+        client = FakeClient([None] * P.REPLAN_BOUND)
         result, trace = run(client)
         self.assertFalse(result.ok)
         self.assertEqual(len(client.calls), P.REPLAN_BOUND)
         self.assertEqual(trace.lines[-1]["terminal_reason"], "plan_rejected")
+
+    def test_the_word_null_for_a_checkpoint_is_read_as_null(self):
+        sloppy = good()
+        for i, word in enumerate(("null", "None", " ")):
+            sloppy["steps"][i]["checkpoint"] = word
+        result, _ = run(FakeClient([sloppy]))
+        self.assertTrue(result.ok)
+        self.assertEqual([s["checkpoint"] for s in result.plan["steps"]], [None, None, None])
+
+    def test_a_left_out_checkpoint_is_read_as_null_but_other_missing_keys_are_not(self):
+        plan = good()
+        del plan["steps"][0]["checkpoint"], plan["steps"][1]["tool"]
+        cleaned = planner.clean_plan(plan)
+        self.assertIsNone(cleaned["steps"][0]["checkpoint"])
+        self.assertNotIn("tool", cleaned["steps"][1])
+
+    def test_a_real_checkpoint_name_is_kept(self):
+        plan = good()
+        plan["steps"][0]["checkpoint"] = "passenger_count"
+        self.assertEqual(planner.clean_plan(plan)["steps"][0]["checkpoint"], "passenger_count")
+
+    def test_checkpoints_are_listed_in_the_prompt(self):
+        client = FakeClient([good()])
+        propose = planner.make_proposer(client, TraceWithModelCalls(), "Do it.", TOOLS, {"n": 1}, LIMIT,
+                                        [{"name": "passenger_count", "description": "counts passengers"}])
+        propose([])
+        self.assertIn("passenger_count: counts passengers", client.calls[0]["messages"][0]["content"])
 
     def test_facts_take_ids_and_counts_only(self):
         planner.check_facts({"n": 3, "ids": ["REQ-1", "SYN-007"]})
