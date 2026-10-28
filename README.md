@@ -7,7 +7,7 @@ sends anything itself. It writes pending records, and the coordinator confirms, 
 sends on the product pages. An email from a stranger cannot make the agent spend money or
 send a message, because it has no tool for either.
 
-**Model:** `<MODEL NAME>` (`<PROVIDER>`; fill in before the m1 tag), set in `settings.yaml` and priced in `pricing.yaml`.
+**Model:** `gemini-3.5-flash-lite` (Google Gemini through the OpenAI-compatible endpoint), configured in `settings.yaml` and priced in `pricing.yaml`. One live development task has passed; broader live verification is still pending.
 It is held fixed through every experiment.
 
 All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
@@ -27,6 +27,13 @@ make app                        # reset, seed the demo data, serve http://localh
 ```
 
 Without the key and model step, `make app` starts but the console cannot reach a model.
+
+B's no-model checks: `make test` and `make check`. The integrated tests use
+`tests.fake_travel:TravelModel`; passing them does not measure Gemini accuracy.
+After setting `GEMINI_API_KEY` locally, measure tool definitions with:
+`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface.json`.
+This makes three paid model calls. `--dry-run` checks the setup without calls.
+See `docs/context/B.md` for handoff status and remaining live checks.
 
 On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
 (write back as the stranger), `/queue` for open work.

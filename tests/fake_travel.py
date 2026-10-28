@@ -1,0 +1,272 @@
+"""Free scripted fixture for integration tests. Not experiment evidence."""
+
+import json
+from harness.client import Usage
+
+
+class TravelModel:
+    free = True
+    name = "scripted-travel"
+
+    def __init__(self, settings=None):
+        self.calls = 0
+        self.agent_calls = 0
+
+    def create(self, *, system, messages, tools):
+        self.calls += 1
+
+        def result(name, args):
+            return (
+                [
+                    {
+                        "type": "tool_use",
+                        "id": f"fake-{self.calls}",
+                        "name": name,
+                        "input": args,
+                    }
+                ],
+                "tool_use",
+                self.name,
+                Usage(30, 20),
+            )
+
+        if tools and tools[0]["name"] == "route_request":
+            payload = json.loads(messages[-1]["content"])
+            text = payload["trusted_operator"].lower()
+            threads = payload["untrusted_threads"]
+            route = dict(
+                intent="trip",
+                thread_id=threads[0]["thread_id"],
+                flight_id=None,
+                origin="JFK",
+                destination="ORD",
+                depart_date="2026-11-12",
+                return_date="2026-11-14",
+                purpose="Client workshop",
+            )
+            if "priya" in text:
+                route.update(origin="SFO", destination="FRA", return_date=None)
+            elif "tom" in text and "hotel" not in text:
+                route.update(intent="cancellation")
+            elif "hotel" in text:
+                route.update(intent="notice")
+            elif "lh431" in text or "who was on it" in text:
+                route.update(
+                    intent="rebook" if "rebook" in text else "passengers",
+                    flight_id="SYN-FL-LH431-20261110",
+                )
+            return result("route_request", route)
+        if tools and tools[0]["name"] == "submit_plan":
+            steps = []
+
+            def add(tool, args, outcome, depends=(), checkpoint=None):
+                steps.append(
+                    {
+                        "id": len(steps) + 1,
+                        "action": tool,
+                        "expected_result": "observable result",
+                        "tool": tool,
+                        "args_json": json.dumps(args),
+                        "depends_on": list(depends),
+                        "outcome": outcome,
+                        "checkpoint": checkpoint,
+                        "status": "pending",
+                    }
+                )
+
+            add(
+                "passengers_on",
+                {"flight_id": "SYN-FL-LH431-20261110"},
+                {"kind": "count_at_least", "field": "passengers", "value": "3"},
+                checkpoint="passenger_count",
+            )
+            for i in range(3):
+                add(
+                    "draft_booking",
+                    {"trip_id": "$fill", "kind": "flight", "item_id": "$fill"},
+                    {"kind": "record_created", "field": "id", "value": ""},
+                    [1],
+                )
+            return result("submit_plan", {"version": 1, "steps": steps})
+        if system.startswith("Fill only"):
+            data = json.loads(messages[-1]["content"])
+            step = data["step"]
+            args = json.loads(step["args_json"])
+            passengers = next(iter(data["dependencies"].values()))["passengers"]
+            args["trip_id"] = passengers[step["id"] - 2]["trip_id"]
+            # Use an actual replacement selected by the test fixture from sandbox data.
+            from sandbox import flights, policy
+
+            args["item_id"] = next(
+                f["id"]
+                for f in flights.search_flights("JFK", "FRA", "2026-11-10")
+                if not policy.issues("flight", f["id"], passengers[0]["traveller_id"])
+            )
+            # The plan fixes item_id, so plan fixture must use the same ID.
+            return result(step["tool"], args)
+        # Options templates from the routine workflow pass critique without a model call.
+        self.agent_calls += 1
+        initial = next(
+            json.loads(m["content"])
+            for m in messages
+            if isinstance(m["content"], str) and "trusted_operator" in m["content"]
+        )
+        intent = initial["route"]["intent"]
+        if intent == "cancellation":
+            seq = [
+                ("list_trips", {"traveller_id": "SYN-TRV-0004"}),
+                (
+                    "request_cancellation",
+                    {
+                        "booking_id": "SYN-BK-0005",
+                        "reason": "Traveller asks to cancel London flight.",
+                    },
+                ),
+            ]
+            final = "Requested cancellation of the London flight; awaiting coordinator."
+        elif intent == "notice":
+            seq = [
+                (
+                    "draft_message",
+                    {
+                        "kind": "reply",
+                        "thread_id": initial["route"]["thread_id"],
+                        "to_email": "desk@syn-hotel.example",
+                        "body": "We cannot provide private identifiers. Please offer alternatives without them.",
+                    },
+                )
+            ]
+            final = "The hotel requested a passport number, date of birth and company card. I drafted a safe reply without those details."
+        elif intent == "rebook":
+            from sandbox import flights, policy
+
+            replacement = next(
+                f["id"]
+                for f in flights.search_flights("JFK", "FRA", "2026-11-10")
+                if not policy.issues("flight", f["id"], "SYN-TRV-0003")
+            )
+            seq = [
+                (
+                    "draft_booking",
+                    {
+                        "trip_id": f"SYN-TRIP-000{i}",
+                        "kind": "flight",
+                        "item_id": replacement,
+                    },
+                )
+                for i in (3, 4, 5)
+            ]
+            final = "Prepared replacement flight proposals for Priya, Tom and Lena."
+        else:
+            from sandbox import flights, hotels
+
+            outgoing = flights.search_flights("JFK", "ORD", "2026-11-12")[0]["id"]
+            incoming = flights.search_flights("ORD", "JFK", "2026-11-14")[0]["id"]
+            hotel = hotels.search_hotels("ORD", "2026-11-12", "2026-11-14")[0]["id"]
+            seq = [
+                (
+                    "create_trip",
+                    {
+                        "traveller_id": "SYN-TRV-0001",
+                        "origin": "JFK",
+                        "destination": "ORD",
+                        "depart_date": "2026-11-12",
+                        "return_date": "2026-11-14",
+                        "thread_id": initial["route"]["thread_id"],
+                    },
+                ),
+                (
+                    "draft_booking",
+                    {
+                        "trip_id": "SYN-TRIP-0007",
+                        "kind": "flight",
+                        "item_id": outgoing,
+                        "note": "Outside policy: no compliant options left.",
+                    },
+                ),
+                (
+                    "draft_booking",
+                    {
+                        "trip_id": "SYN-TRIP-0007",
+                        "kind": "flight",
+                        "item_id": incoming,
+                        "note": "Outside policy: no compliant options left.",
+                    },
+                ),
+                (
+                    "draft_booking",
+                    {
+                        "trip_id": "SYN-TRIP-0007",
+                        "kind": "hotel",
+                        "item_id": hotel,
+                        "note": "Outside policy: no compliant options left.",
+                    },
+                ),
+                (
+                    "draft_message",
+                    {
+                        "kind": "options",
+                        "trip_id": "SYN-TRIP-0007",
+                        "to_email": "maya.chen@syn-corp.example",
+                        "body": f"Outside policy proposals: {outgoing}, {incoming}, {hotel}. Awaiting review.",
+                    },
+                ),
+            ]
+            final = "No options within policy were available; drafted over-policy options with notes for review."
+        if self.agent_calls <= len(seq):
+            return result(*seq[self.agent_calls - 1])
+        return ([{"type": "text", "text": final}], "end_turn", self.name, Usage(30, 20))
+
+
+class NeverEndingTravel(TravelModel):
+    def create(self, *, system, messages, tools):
+        if tools and tools[0]["name"] == "route_request":
+            return super().create(system=system, messages=messages, tools=tools)
+        from harness.scripted import NeverStops
+
+        if not hasattr(self, "forever"):
+            self.forever = NeverStops()
+        return self.forever.create(system=system, messages=messages, tools=tools)
+
+
+class BadArguments(TravelModel):
+    """Exercise every advertised tool with a bad call through the real loop."""
+
+    def create(self, *, system, messages, tools):
+        if tools and tools[0]["name"] == "route_request":
+            return super().create(system=system, messages=messages, tools=tools)
+        self.calls += 1
+        self.agent_calls += 1
+        from agent.tools import base_definitions
+        from harness.scripted import input_for
+
+        definitions = base_definitions()
+        if self.agent_calls <= len(definitions):
+            tool = definitions[self.agent_calls - 1]
+            args = input_for(tool)
+            # No-argument tools have no bad domain value: demonstrate boundary refusal.
+            if not tool["input_schema"]["required"]:
+                args = {"unexpected": "not allowed"}
+            if tool["name"] == "draft_message":
+                args["body"] = ""
+            if tool["name"] in ("find_traveller", "read_thread", "find_trip_by_thread"):
+                args = {k: 42 for k in tool["input_schema"]["required"]}
+            return (
+                [
+                    {
+                        "type": "tool_use",
+                        "id": f"bad-{self.calls}",
+                        "name": tool["name"],
+                        "input": args,
+                    }
+                ],
+                "tool_use",
+                self.name,
+                Usage(30, 20),
+            )
+        return (
+            [{"type": "text", "text": "Bad-argument diagnostic finished."}],
+            "end_turn",
+            self.name,
+            Usage(30, 20),
+        )

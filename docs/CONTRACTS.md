@@ -402,8 +402,85 @@ measures the checks report are listed in `docs/context/A.md`.
 
 ## 2. Tools, registry, switches, end reasons (Person B)
 
-_To be written by Person B: tool names, arguments, result shapes, which sandbox
-function each tool wraps, the key formula, switch names, end-reason names._
+Owner: Jess Xiong. Implemented 2026-10-27; live Gemini verification pending.
+
+### Calling the registry
+
+`agent.registry.dispatch(name, args, trace=..., step=0, call_id=None,
+plan_step=None, client=None, hook=None, switch=None, budget=None)` returns
+`ToolResult(content, is_error, latency_s)`. `content` is the domain result on
+success or `{code,message,fix,retryable}` on error. `client` must be the bounded
+metered client when critique can run. Unknown tools and malformed calls return
+short flagged errors, never dynamic Python dispatch. Each request is traced once
+with full original arguments, output, key, latency and zero local tool cost.
+Temporary connection/time-out/SQLite-lock failures receive at most three attempts
+with 0.1/0.2-second backoff; invalid domain values return to the model unchanged.
+The hook must return exactly True: False, None or an exception denies the call.
+The agent loop's bounds include repair turns; planning and critique share them.
+
+`agent.tools.definitions()` returns fresh definitions in fixed alphabetical order.
+`base_definitions()` provides the validation contracts without provider switches.
+All object schemas reject extra properties. Result shapes and input constraints
+are defined beside each tool in `agent/tools.py`; see the generated tool table
+below. Reads are capped at 10 where listed; a full search/list may be partial.
+
+### Write keys and effects
+
+SHA256 of compact, sorted JSON `[run_or_session_id, tool_name, effect_identity]`:
+
+| Tool | Effect identity (no model-written prose) | Saved effect |
+|---|---|---|
+| create_trip | traveller_id, normalized origin/destination, depart_date, return_date | requested trip |
+| draft_booking | trip_id, kind, item_id | pending booking |
+| request_cancellation | booking_id | cancel_requested flag |
+| draft_message | resolved thread_id, kind, normalized to_email | unsent draft |
+
+The model never supplies the key. A's sandbox checks its unique key before
+validation or writing; repeated keys return the first record, even after status
+changes. Message body, note, purpose and cancellation reason are not identity.
+Hotel nights are not identity: a retry cannot silently replace the first proposal.
+This permits one intended draft per identity per run/session, not draft editing.
+A different session has a different key, so the workflow also looks for existing
+trips/bookings. Cross-session crash-safe recovery is M2, not claimed here.
+
+### C integration
+
+`passengers_on` returns `{passengers: [...], truncated: bool}`. Each passenger
+contains A's fields plus `trip_id`, resolved through `sandbox.trips.list_trips`.
+Thus C's existing passenger_count checkpoint works without guessed fields.
+`agent.planned` wraps C's Executor with a trace adapter: the registry writes the
+one tool_call record; the executor still writes outcome/checkpoint/revision lines.
+Literal plan arguments are validated; filled calls must pass Executor.gate and
+registry validation. A held critique writes nothing; service reports the failure.
+
+### Routing and limits
+
+The model makes one traced extraction call; code preflights availability/policy
+for routine trip requests and chooses the control switch. No task IDs, expected
+answers or check functions enter production routing. Routine/unavailable/status
+use fixed workflows; exception/cancellation/rebook/notice use an agent.
+24 model calls, 48 tool calls, 80,000 total tokens and 120 seconds per operator
+turn, shared by extraction, planning, fill, revision and critique. The wall/token
+limits are checked before and after model calls and before tools; an in-flight
+provider request can exceed the deadline before returning. This is an explicit
+remaining limitation, not a hard cancellation guarantee. Progress appears in console.
+Within-session follow-up summaries read existing records and previous replies;
+other questions enter extraction and the loop. No durable memory is claimed.
+
+End reasons: workflow_complete, model_done, plan_complete, route_rejected,
+needs_information, tool_error, service_error, agent_step_limit, agent_tool_limit,
+agent_token_limit, agent_wall_limit, plus C's existing plan/critique/executor reasons.
+`plan_audit` records detectors/diff at turn end. Preparation reads before the plan
+are distinguishable by plan_step=null; planned calls carry plan_step.
+
+### Switches
+
+`control.routine/unavailable/status=workflow`; `control.exception/cancellation/rebook/notice=agent`.
+Only implemented paths appear in values. `plan.rebook=on`,
+`critique.draft_message=external`, `notes=off`, `privacy.masking=on`.
+`examples.draft_booking=on`, `examples.draft_message=on`.
+`strict.draft_booking=off` pending provider validation; switching on makes all
+properties required and optional values nullable. It never replaces local validation.
 
 ---
 
