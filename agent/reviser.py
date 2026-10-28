@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from agent.plan import PLAN_REJECTED, REPLAN_BOUND
-from agent.planner import SUBMIT_PLAN, check_facts, submit_plan_tool
+from agent.planner import SUBMIT_PLAN, check_facts, clean_plan, submit_plan_tool, to_model
 
 REVISION_BOUND = 2  # revisions per run
 REVISION_BOUND_REACHED = "revision_bound_reached"  # end reason when a third revision would be needed
@@ -69,7 +69,7 @@ def kept_steps_problems(old: dict, new: dict) -> list[str]:
 
 
 def _prompt(plan: dict, failure: Failure, facts: dict, max_steps: int, problems: list[str]) -> str:
-    text = (f"Plan (version {plan['version']}):\n{json.dumps(plan, sort_keys=True)}\n\n"
+    text = (f"Plan (version {plan['version']}):\n{json.dumps(to_model(plan), sort_keys=True)}\n\n"
             f"The checkpoint {failure.checkpoint!r} failed after step {failure.step}: {failure.reason}.\n\n"
             f"Records (IDs and counts):\n{json.dumps(facts, sort_keys=True)}\n\nStep limit: {max_steps}.")
     if problems:
@@ -94,7 +94,7 @@ def make_reviser(client, trace, facts: dict, max_steps: int) -> Callable[[dict, 
         trace.model_call(attempt, response, purpose=_PURPOSE)
         for call in response.tool_calls:
             if call.name == SUBMIT_PLAN:
-                return call.input
+                return clean_plan(call.input)
         return {}
 
     return propose

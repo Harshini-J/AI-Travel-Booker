@@ -6,7 +6,7 @@ Each test runs a task through the runner's own code and reads the trace, the way
 import json
 from pathlib import Path
 
-from agent import reviser
+from agent import planner, reviser
 from harness.client import Usage
 from harness.trace import read_trace
 from tests.fake_travel import TravelModel
@@ -42,7 +42,7 @@ class Revising(TravelModel):
     def create(self, *, system, messages, tools):
         if system == reviser.SYSTEM:
             text = messages[-1]["content"]
-            old = json.loads(text.split("\n")[1])  # line 2 of the reviser's prompt is the plan
+            old = planner.from_model(json.loads(text.split("\n")[1]))  # line 2 of the reviser's prompt is the plan
             steps = [s for s in old["steps"] if s["status"] == "done"]
             template = next(s for s in old["steps"] if s["tool"] == "draft_booking")
             for _ in range(4):

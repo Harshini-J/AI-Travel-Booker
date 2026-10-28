@@ -140,6 +140,14 @@ class RunTest(unittest.TestCase):
         self.assertEqual(result.ended, E.FILL_FAILED)
         self.assertEqual(len(tools.calls), 1)
 
+    def test_an_index_field_on_a_list_result_means_the_list(self):
+        for field in ("[0]", "[]", "$[0]", "", "''", '""'):
+            self.assertEqual(E.evaluate_outcome({"kind": "field_present", "field": field, "value": ""}, ["F1"]),
+                             (True, f"{field!r} is present"))
+            self.assertTrue(E.evaluate_outcome({"kind": "count_at_least", "field": field, "value": "1"}, ["F1"])[0])
+        self.assertFalse(E.evaluate_outcome({"kind": "field_present", "field": "[0]", "value": ""}, [])[0])
+        self.assertFalse(E.evaluate_outcome({"kind": "field_present", "field": "[0]", "value": ""}, {"a": 1})[0])
+
     def test_a_run_bound_in_a_tool_propagates_and_is_not_a_step_error(self):
         class Bound(RuntimeError):
             agent_bound = True

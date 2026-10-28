@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-28 (step 14 done)
+Last updated: 2026-10-28 (live smoke run passes)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -106,3 +106,9 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-28: Step 11. Read B's `planned.py` against the executor. Found that a budget limit raised inside a planned call was swallowed as `step_error`; fixed in `executor.py` with two tests. Not run on live Gemini yet.
 - 2026-10-28: Step 13. Both switches are wired by B; added `tests/test_critique_wiring.py` to prove the critique runs before the pending record is written, through the real registry.
 - 2026-10-28: Step 14. Added `tests/test_plan_runs.py`. First run of the revision test ended in `service_error` and the off-plan test showed no `off_plan` line; both were my fakes returning `ModelResponse` objects where the scripted model returns tuples, not product bugs.
+- 2026-10-28: Live smoke run of use case 6 on Gemini (`results/c-live-dev-t06*`, dev runs, not baseline). Four fixes were needed before it passed; it now passes 2 of 2 (`c-live-dev-t06-v5`, 5 steps, no repeats, `plan_complete`, about $0.007 a run).
+  1. Router (B's file, `router.py`): the model gave the flight as `LH431`, so `get_flight` failed. Code now builds `SYN-FL-<code>-<date>` and checks it exists.
+  2. Planner: Gemini left out a step's `tool` key in 21 of 25 plans once B's 19 tools were in the prompt (a tiny schema and prompt never dropped it). Shown to the model as `function_name` and mapped back in `clean_plan`, which the reviser now uses too. Valid within 5 attempts: 0 of 8 before, 12 of 12 after (most in 1 to 2).
+  3. Facts (B's file, `service.py`): removed `trip_ids`. With it the model wrote literal trip IDs, left step 1 unused and still declared the dependency. Rules added for replacements (from a search, never an invented or the cancelled ID), ids from 1, and result lists (`outcome.field` is `"."`).
+  4. Executor: reads `"[0]"`, `"[]"`, `''` and `""` on a list as the whole list.
+  Not exercised live: the critique (the plan path drafts bookings, not messages), a revision, an off-plan call. Weak spot seen: a step-1 outcome on `"."` counts the result's keys, so it passes trivially; the `passenger_count` checkpoint is the real test there.

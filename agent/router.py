@@ -1,8 +1,13 @@
 """One extraction call; code selects path from trusted operator intent and sandbox facts."""
 
 import json
+import re
 from jsonschema import Draft202012Validator
 from agent.tools import schema, s
+from sandbox import flights
+from sandbox.errors import SandboxError
+
+FLIGHT_ID = re.compile(r"SYN-FL-[A-Z0-9]+-\d{8}$")
 
 ROUTE_TOOL = {
     "name": "route_request",
@@ -52,6 +57,26 @@ Never infer the departure airport from the destination. SYNTHETIC is a data mark
 Return only facts supported by the operator/message or the relevant existing trip. Use null for unknown details."""
 
 
+def resolve_flight(args, trace):
+    """Notices name a flight by its code ("LH431"); the ID is SYN-FL-<code>-<date>. Build it from
+    the code and the departure date and keep it only if that flight exists, else null, so the
+    service asks the operator instead of calling a tool with a guess."""
+    code = args["flight_id"]
+    if not code or FLIGHT_ID.match(code):
+        return args
+    full = None
+    if args["depart_date"]:
+        candidate = f"SYN-FL-{code.replace(' ', '').upper()}-{args['depart_date'].replace('-', '')}"
+        try:
+            flights.get_flight(candidate)
+            full = candidate
+        except SandboxError:
+            pass
+    trace.event("route_semantics", valid=full is not None, reason="flight code resolved" if full
+                else "flight code matches no flight on the departure date")
+    return {**args, "flight_id": full}
+
+
 def extract(text, threads, now, client, trace, trip_context=None):
     response = client.create(
         system=SYSTEM,
@@ -86,4 +111,4 @@ def extract(text, threads, now, client, trace, trip_context=None):
     if args["intent"] == "trip" and args["origin"] and args["origin"] == args["destination"]:
         trace.event("route_semantics", valid=False, reason="origin equals destination")
         return None
-    return args
+    return resolve_flight(args, trace)

@@ -521,7 +521,17 @@ has exactly these keys, and the planner is offered the schema as its
 | `status` | `pending`, `done` or `failed`; the planner writes `pending`, the executor updates it |
 
 `outcome.field` names a key of the tool's result, so B's result shapes (Section
-2) fix it. OPEN 2.
+2) fix it. A tool whose result is a list (the searches) takes `"."` for the whole
+list; the executor also reads `""`, `"$"`, and `"[0]"`/`"[]"` on a list that way.
+The validator rejects an empty field.
+
+**Model-facing name.** The model is shown each step's `tool` as `function_name`
+(`agent.planner.MODEL_TOOL_KEY`). With the real tool list in the prompt, Gemini
+left out a field named `tool` or `tool_name` in 21 of 25 plans and never left out
+`function_name`. `clean_plan` maps it back, for the planner and the reviser, so
+everything else (validator, executor, trace, `plan_diff`) still says `tool`. A
+plan that already says `tool` is accepted. `clean_plan` also takes a stray comma
+off `args_json`.
 
 ### 3.3 Validator and re-plan bound
 

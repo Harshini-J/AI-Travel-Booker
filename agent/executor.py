@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -40,6 +41,7 @@ CHECKPOINT_FAILED = "checkpoint_failed"  # a checkpoint failed and there is no r
 RETRIES = 1  # extra tries for a tool that raised a retryable error
 
 WHOLE_RESULT = ("", "$", ".")  # an outcome field meaning the result itself
+LIST_INDEX = re.compile(r"^\$?\[\d*\]$")  # "[]", "[0]": a planner's way to say "the list's first item"
 
 
 @dataclass(frozen=True)
@@ -82,7 +84,9 @@ def _has_fill(value) -> bool:
 def evaluate_outcome(outcome: dict, result) -> tuple[bool, str]:
     """Test a step's result against its outcome; the reason is counts and names only."""
     name, expected = outcome["field"], outcome["value"]
-    value = result if name in WHOLE_RESULT else (result.get(name) if isinstance(result, dict) else None)
+    bare = name.strip("'\" ")  # a planner may write the empty string as '' or ""
+    whole = bare in WHOLE_RESULT or (isinstance(result, list) and bool(LIST_INDEX.match(bare)))
+    value = result if whole else (result.get(name) if isinstance(result, dict) else None)
     kind = outcome["kind"]
     if kind == "count_at_least":
         count = len(value) if isinstance(value, (list, tuple, dict)) else None
