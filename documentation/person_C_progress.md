@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-25 (measures script ready)
+Last updated: 2026-10-27 (step 4 closed)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -17,7 +17,7 @@ Last updated: 2026-10-25 (measures script ready)
 | 1 | Read contracts, pick use cases | Plan: use case 6 (`t06_rebook_lh431`). Critique: `options` and `itinerary` drafts. Picked; B to confirm. | Done | A, B (day-1 drafts) | B, A |
 | 2 | Plan step schema | `agent/plan_schema.json`; published in CONTRACTS 3.2. | Done | C | B (registry validation), C (executor) |
 | 3 | Critique interface | `agent/critique.py`; published in CONTRACTS 3.4. | Done | C | B (`draft_*` attachment) |
-| 4 | Agree names with B | Switches (`plan.rebook`, `critique.draft_message`) are in `switches.yaml`. Still open with B: revision-bound end reason, record fields, outcome field names. | In progress | B | A (analysis script) |
+| 4 | Agree names with B | Switches (`plan.rebook`, `critique.draft_message`) are in `switches.yaml`, and B kept both. B's code checked 2026-10-27: it uses my halt names, calls `audit` at turn end, and writes `plan_complete`, `workflow_complete` and `model_done` as finish reasons; `DONE_REASONS` now has them. Outcome field names follow B's result shapes. | Done | B | A (analysis script) |
 | 5 | `docs/context/C.md` | Five headings written; switch names updated. Update again once B replies. | Done | B (names) | A, B |
 
 CONTRACTS Section 3 is also written (status: draft, for review).
@@ -102,3 +102,4 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-25: Added the Assignment 2 citations for plan and critique to `M1.md` Part 2, from `Da7mMulhim/Agentic-AI-Assignment2` `reports/LAB_02.md`. Still open in Part 2: step-size lines, the path that drafts messages (B), the loop row of the inventory (B).
 - 2026-10-25: Steps 16 and 17. Real Gemini plans for use case 6 (cost about $0.15 in all): added a planner rule against repeating a lookup that is the same for every record, and gave the planner the route's airport IDs as facts. Wrote the step-size table in `M1.md`. Finding for A or B: `passengers_on` returns no `trip_id`, so a draft's `trip_id` has no source in the plan. Step 17: use case 6 rows done, loop row waits on B.
 - 2026-10-25: Prepared Phase 5 early: `experiments/analysis/plan_critique.py` (with `tests/test_plan_critique.py`, 9 tests) computes my Part 4 measures from the records and traces: repeats, false finishes, rejections, runs at the re-plan bound, revisions, halts, refused calls, steps per plan, orphan flags, the diff labels, critique rounds, held drafts and misses. A can print it from `travel.py` (`analyse`, `report`). It treats `plan_done` and `done` as the end reasons that mean finished; B's real name must be added to `DONE_REASONS`. Steps 19 to 25 stay blocked on the baseline, the freeze and B's agent; step 26 needs everyone's code.
+- 2026-10-27: Step 4 closed after B's push. B's end reasons and `plan_audit` call match my names; set `DONE_REASONS` to B's three finish reasons and updated the test and CONTRACTS 3.5.

@@ -648,6 +648,7 @@ It does not check that an option fits the trip's route and dates.
 |---|---|---|
 | `plan.rebook` | `off` or `on` | the router reads it |
 | `critique.draft_message` | `off` or `external` | the router reads it |
+| `plan_complete`, `workflow_complete`, `model_done` | the run finished (B's names; the analysis script counts them as done) | B |
 | `plan_rejected` | no valid plan within 5 attempts | `obtain_plan` |
 | `draft_held_at_bound` | the draft still fails after 3 checks | the caller of `critique` |
 | `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
@@ -674,7 +675,8 @@ A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 1. `critique.draft_message` is named for the sandbox's one `draft_message`
    function. If B splits it into one tool per kind (`draft_options`,
    `draft_itinerary`), the switch becomes a group of one switch per tool.
-2. `outcome.field` names wait for B's result shapes.
+2. `outcome.field` names follow B's result shapes (Section 2): `passengers_on`
+   returns `passengers` and `truncated`. Closed for names; confirm on a real plan.
 3. The re-plan bound (5), the critique round bound (3) and the revision bound are
    constants in `agent/`. B and A: say if the record or the analysis script should
    read them from `settings.yaml` instead.

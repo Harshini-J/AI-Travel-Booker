@@ -15,7 +15,7 @@ TOOL = lambda n, a=None: {"type": "tool_call", "name": n, "input": a or {}, "pla
 PLAN = {"version": 1, "steps": [{"id": 1}, {"id": 2}, {"id": 3}]}
 
 
-def record(task, sweep, passed, ends=("plan_done",), **extra):
+def record(task, sweep, passed, ends=("plan_complete",), **extra):
     return {"run_id": f"r-{task}-{sweep}", "arm": "a", "task": task, "sweep": sweep, "started": f"2026-10-30T10:0{sweep}",
             "outcome": "completed", "passed": passed, "end_reasons": list(ends), "end_reason": ends[-1], **extra}
 

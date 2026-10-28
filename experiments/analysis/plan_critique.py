@@ -34,7 +34,7 @@ from agent.plan_diff import call_hash  # noqa: E402
 from harness import records  # noqa: E402
 from harness.trace import read_trace  # noqa: E402
 
-DONE_REASONS = ("plan_done", "done")  # end reasons that mean "finished": B's name for it goes here
+DONE_REASONS = ("plan_complete", "workflow_complete", "model_done")  # B's end reasons that mean "finished" (CONTRACTS 2)
 HALTS = ("step_outcome_failed", "step_error", "fill_failed", "off_plan_call", "checkpoint_failed",
          "revision_bound_reached", "plan_rejected")  # why the executor or the planner stopped a run
 DIFF_LABELS = ("executed", "out_of_order", "skipped", "extra")
