@@ -11,7 +11,9 @@ agent.reviser.obtain_revision with the reviser's `propose` and `validate` bound 
 
 A step runs only if its call is on the plan: the step's tool, with the planned arguments, and a
 value only where the plan says "$fill". Any other call is refused, traced as `off_plan`, and never
-made. After a call the step's outcome is tested in code, then its checkpoint. A failed checkpoint
+made. A call identical to one an earlier step already made (same tool, same arguments) is refused
+the same way: a plan step that fills the same record twice would otherwise pass as a repeat. After
+a call the step's outcome is tested in code, then its checkpoint. A failed checkpoint
 asks the reviser for a new plan; a failed outcome, a tool that keeps failing, a "$fill" that
 cannot be filled or an off-plan call halts the run with a named end reason. The executor never
 ends a run that finished its plan: the caller does, with its own end reason.
@@ -25,6 +27,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -40,6 +43,7 @@ CHECKPOINT_FAILED = "checkpoint_failed"  # a checkpoint failed and there is no r
 RETRIES = 1  # extra tries for a tool that raised a retryable error
 
 WHOLE_RESULT = ("", "$", ".")  # an outcome field meaning the result itself
+LIST_INDEX = re.compile(r"^\$?\[\d*\]$")  # "[]", "[0]": a planner's way to say "the list's first item"
 
 
 @dataclass(frozen=True)
@@ -79,10 +83,16 @@ def _has_fill(value) -> bool:
     return value == FILL
 
 
+def _call_key(tool: str, args: dict) -> str:
+    return json.dumps([tool, args], sort_keys=True, separators=(",", ":"), default=str)
+
+
 def evaluate_outcome(outcome: dict, result) -> tuple[bool, str]:
     """Test a step's result against its outcome; the reason is counts and names only."""
     name, expected = outcome["field"], outcome["value"]
-    value = result if name in WHOLE_RESULT else (result.get(name) if isinstance(result, dict) else None)
+    bare = name.strip("'\" ")  # a planner may write the empty string as '' or ""
+    whole = bare in WHOLE_RESULT or (isinstance(result, list) and bool(LIST_INDEX.match(bare)))
+    value = result if whole else (result.get(name) if isinstance(result, dict) else None)
     kind = outcome["kind"]
     if kind == "count_at_least":
         count = len(value) if isinstance(value, (list, tuple, dict)) else None
@@ -109,6 +119,11 @@ class Executor:
         self.results: dict = {}
         self.refused: list = []
         self.calls = 0
+        self.made: dict = {}  # call key -> id of the step that made it
+
+    def made_args(self, tool: str) -> list[dict]:
+        """The arguments of the calls to `tool` already made, for a filler that must not repeat one."""
+        return [json.loads(key)[1] for key in self.made if json.loads(key)[0] == tool]
 
     # -- the gate -----------------------------------------------------------------
     def next_step(self) -> dict | None:
@@ -124,6 +139,8 @@ class Executor:
             verdict = Gate(False, f"step {step['id']} calls {step['tool']}, not {tool}")
         elif not matches_plan(json.loads(step["args_json"]), args):
             verdict = Gate(False, f"the arguments are not step {step['id']}'s: they change what the plan fixed")
+        elif (earlier := self.made.get(_call_key(tool, args))) is not None:
+            verdict = Gate(False, f"step {earlier} already made this {tool} call; a repeat is not step {step['id']}'s")
         else:
             return Gate(True)
         self.trace.event("off_plan", tool=tool, step=step["id"] if step else None, reason=verdict.reason)
@@ -157,6 +174,8 @@ class Executor:
             try:
                 args = self.fill(copy.deepcopy(step), copy.deepcopy(planned), dict(self.results))
             except Exception as exc:  # the filler is a model call or code; either can fail
+                if getattr(exc, "agent_bound", False):
+                    raise  # a run limit ends the turn under its own reason, not as a failed fill
                 return self._halt(step, FILL_FAILED, f"filling failed: {type(exc).__name__}")
             if isinstance(args, dict):
                 self.trace.event("fill", step=step["id"],
@@ -165,6 +184,7 @@ class Executor:
             args = planned
         if not self.gate(step["tool"], args).allowed:
             return self._halt(step, OFF_PLAN_CALL, self.refused[-1]["reason"])
+        self.made[_call_key(step["tool"], args)] = step["id"]
 
         result, error = None, None
         for attempt in range(RETRIES + 1):
@@ -174,6 +194,8 @@ class Executor:
             except self.retryable as exc:
                 error = exc
             except Exception as exc:
+                if getattr(exc, "agent_bound", False):
+                    raise  # a run limit ends the turn under its own reason, not as a step error
                 error = exc
                 break
         self.calls += 1

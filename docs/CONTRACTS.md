@@ -521,7 +521,17 @@ has exactly these keys, and the planner is offered the schema as its
 | `status` | `pending`, `done` or `failed`; the planner writes `pending`, the executor updates it |
 
 `outcome.field` names a key of the tool's result, so B's result shapes (Section
-2) fix it. OPEN 2.
+2) fix it. A tool whose result is a list (the searches) takes `"."` for the whole
+list; the executor also reads `""`, `"$"`, and `"[0]"`/`"[]"` on a list that way.
+The validator rejects an empty field.
+
+**Model-facing name.** The model is shown each step's `tool` as `function_name`
+(`agent.planner.MODEL_TOOL_KEY`). With the real tool list in the prompt, Gemini
+left out a field named `tool` or `tool_name` in 21 of 25 plans and never left out
+`function_name`. `clean_plan` maps it back, for the planner and the reviser, so
+everything else (validator, executor, trace, `plan_diff`) still says `tool`. A
+plan that already says `tool` is accepted. `clean_plan` also takes a stray comma
+off `args_json`.
 
 ### 3.3 Validator and re-plan bound
 
@@ -592,6 +602,10 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   arguments, and a value only where the plan says `"$fill"`. Anything else is
   refused, traced as `off_plan` (`tool`, `step`, `reason`) and never made.
   B's loop calls `executor.gate(tool, args)` for every call the model proposes.
+  A call with the same tool and arguments as one an earlier step already made is
+  refused the same way (`off_plan`, then `off_plan_call`): a plan that fills the same
+  record twice must not pass as a repeat. `executor.made_args(tool)` lists the
+  arguments already used, and B's `fill` gives them to the model as `already_made`.
 - Before a call with a `$fill`: a `fill` line (`step`, `filled`) records what each
   `$fill` argument was filled with.
 - After a call: `tool_call` line with `plan_step`, the step's outcome tested in
@@ -601,6 +615,9 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   raised, after one retry if the error is in `retryable`), `fill_failed`,
   `off_plan_call`, `checkpoint_failed` (no reviser), and the reviser's
   `revision_bound_reached` and `plan_rejected`.
+- An exception marked `agent_bound` (B's `BoundReached`) is never caught: it
+  propagates out of `run()` so B ends the turn with its own limit reason, not
+  `step_error` or `fill_failed`.
 - A finished plan is not ended by the executor. B ends the run with its own
   end reason.
 - `outcome.field` may be `""`, `"$"` or `"."` for the whole result.
@@ -648,6 +665,7 @@ It does not check that an option fits the trip's route and dates.
 |---|---|---|
 | `plan.rebook` | `off` or `on` | the router reads it |
 | `critique.draft_message` | `off` or `external` | the router reads it |
+| `plan_complete`, `workflow_complete`, `model_done` | the run finished (B's names; the analysis script counts them as done) | B |
 | `plan_rejected` | no valid plan within 5 attempts | `obtain_plan` |
 | `draft_held_at_bound` | the draft still fails after 3 checks | the caller of `critique` |
 | `revision_bound_reached` | a third revision would be needed | `obtain_revision` |
@@ -674,7 +692,8 @@ A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 1. `critique.draft_message` is named for the sandbox's one `draft_message`
    function. If B splits it into one tool per kind (`draft_options`,
    `draft_itinerary`), the switch becomes a group of one switch per tool.
-2. `outcome.field` names wait for B's result shapes.
+2. `outcome.field` names follow B's result shapes (Section 2): `passengers_on`
+   returns `passengers` and `truncated`. Closed for names; confirm on a real plan.
 3. The re-plan bound (5), the critique round bound (3) and the revision bound are
    constants in `agent/`. B and A: say if the record or the analysis script should
    read them from `settings.yaml` instead.

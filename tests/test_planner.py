@@ -51,12 +51,23 @@ class PlannerTest(unittest.TestCase):
         self.assertEqual(kinds, ["model_call", "plan_check", "plan"])
         self.assertEqual(trace.lines[0]["purpose"], "plan")
 
+    def test_the_models_function_name_comes_back_as_tool_and_a_plain_tool_is_kept(self):
+        plan = good()
+        shown = planner.to_model(plan)
+        self.assertTrue(all(planner.MODEL_TOOL_KEY in st and "tool" not in st for st in shown["steps"]))
+        self.assertEqual(planner.from_model(shown), plan)
+        self.assertEqual(planner.from_model(plan), plan)
+        self.assertEqual(planner.clean_plan(shown), planner.clean_plan(plan))
+
     def test_only_offered_submit_plan_and_prompt_has_request_tools_facts(self):
         client = FakeClient([good()])
         run(client)
         call = client.calls[0]
         self.assertEqual([t["name"] for t in call["tools"]], ["submit_plan"])
-        self.assertEqual(call["tools"][0]["input_schema"], P.load_schema())
+        shown = call["tools"][0]["input_schema"]["properties"]["steps"]["items"]
+        self.assertIn(planner.MODEL_TOOL_KEY, shown["properties"])
+        self.assertNotIn("tool", shown["properties"])
+        self.assertIn(planner.MODEL_TOOL_KEY, shown["required"])
         text = call["messages"][0]["content"]
         for part in ("Draft bookings for the open requests.", "search_flights", "REQ-2", "Step limit: 5"):
             self.assertIn(part, text)

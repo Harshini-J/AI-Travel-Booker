@@ -202,7 +202,6 @@ def _turn(session_id, text):
                 "origin": [flight["origin"]],
                 "destination": [flight["destination"]],
                 "passenger_count": len(passengers["passengers"]),
-                "trip_ids": [p["trip_id"] for p in passengers["passengers"]],
             }
             message = planned.run(text, facts, call, budget, trace)
             audit(TurnTrace(trace, start))
