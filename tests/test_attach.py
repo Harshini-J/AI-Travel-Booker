@@ -25,9 +25,11 @@ class SwitchTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             A.plan_enabled("nothing", settings())
 
-    def test_the_real_switches_default_to_off(self):
-        self.assertFalse(A.plan_enabled("rebook"))
-        self.assertFalse(A.critique_enabled("options"))
+    def test_the_real_switches_match_the_decision_table(self):
+        from harness import switches
+        configured = switches.settings(switches.load())
+        self.assertTrue(A.plan_enabled("rebook", configured.__getitem__))
+        self.assertTrue(A.critique_enabled("options", configured.__getitem__))
 
     def test_only_options_and_itinerary_are_critiqued(self):
         on = settings(**{"critique.draft_message": "external"})

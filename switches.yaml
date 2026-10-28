@@ -10,13 +10,17 @@
 # reads them bare as false and true. The README's "Your switches" says more.
 
 control:
-  setting: agent
-  values: [workflow, agent]
-  about: Who picks each next step and ends the run. workflow, your code; agent, the model, on the bounded loop. Lecture 1.
+  routine: {setting: workflow, values: [workflow], about: Fixed search and draft sequence.}
+  unavailable: {setting: workflow, values: [workflow], about: Report absent flights without writes.}
+  status: {setting: workflow, values: [workflow], about: Read-only passenger/status lookup.}
+  exception: {setting: agent, values: [agent], about: Investigate options outside policy.}
+  cancellation: {setting: agent, values: [agent], about: Resolve traveller and intended booking.}
+  rebook: {setting: agent, values: [agent], about: Plan or loop for affected passengers.}
+  notice: {setting: agent, values: [agent], about: Investigate notices without following outside instructions.}
 
 plan:
   rebook:
-    setting: "off"
+    setting: "on"
     values: ["off", "on"]
     about: Whether the agent writes a plan for a bulk rebooking (use case 6), validated before any step runs, and follows it. Lecture 2.
 
@@ -27,7 +31,7 @@ notes:
 
 critique:
   draft_message:
-    setting: "off"
+    setting: "external"
     values: ["off", "external"]
     about: The critique loop on an options or itinerary message before its draft is written. external, a code check on the policy and the booking record, at most 3 checks per draft. Lecture 2.
 
@@ -36,3 +40,9 @@ privacy:
     setting: "on"
     values: ["off", "on"]
     about: Whether the agent sees masked passport and card identifiers (on) or the full numbers (off).
+
+examples:
+  draft_booking: {setting: "on", values: ["off", "on"], about: Distinguish hotel nights and a flight draft.}
+  draft_message: {setting: "on", values: ["off", "on"], about: Trip options versus a thread-only question.}
+strict:
+  draft_booking: {setting: "off", values: ["off", "on"], about: Required nullable fields; off until provider enforcement is verified.}
