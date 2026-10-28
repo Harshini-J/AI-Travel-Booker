@@ -602,6 +602,10 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   arguments, and a value only where the plan says `"$fill"`. Anything else is
   refused, traced as `off_plan` (`tool`, `step`, `reason`) and never made.
   B's loop calls `executor.gate(tool, args)` for every call the model proposes.
+  A call with the same tool and arguments as one an earlier step already made is
+  refused the same way (`off_plan`, then `off_plan_call`): a plan that fills the same
+  record twice must not pass as a repeat. `executor.made_args(tool)` lists the
+  arguments already used, and B's `fill` gives them to the model as `already_made`.
 - Before a call with a `$fill`: a `fill` line (`step`, `filled`) records what each
   `$fill` argument was filled with.
 - After a call: `tool_call` line with `plan_step`, the step's outcome tested in

@@ -148,6 +148,36 @@ class RunTest(unittest.TestCase):
         self.assertFalse(E.evaluate_outcome({"kind": "field_present", "field": "[0]", "value": ""}, [])[0])
         self.assertFalse(E.evaluate_outcome({"kind": "field_present", "field": "[0]", "value": ""}, {"a": 1})[0])
 
+    def test_a_step_that_repeats_an_earlier_steps_call_is_refused_and_not_made(self):
+        two_drafts = {"version": 1, "steps": [
+            step(1, "list_requests", {"flight": "SYN-FL-LH431-20261110"},
+                 outcome={"kind": "count_at_least", "field": "passengers", "value": "1"}),
+            step(2, "draft_booking", {"flight": "$fill"}, [1], outcome={"kind": "record_created", "field": "id", "value": ""}),
+            step(3, "draft_booking", {"flight": "$fill"}, [1], outcome={"kind": "record_created", "field": "id", "value": ""}),
+        ]}
+        ex, result, tools, trace = self.execute(plan=two_drafts, fill=fill_with({2: "F1", 3: "F1"}))
+        self.assertEqual(result.ended, E.OFF_PLAN_CALL)
+        self.assertEqual([c[0] for c in tools.calls], ["list_requests", "draft_booking"])
+        self.assertIn("step 2 already made", result.off_plan[-1]["reason"])
+        self.assertIn("off_plan", trace.kinds())
+
+    def test_two_drafts_for_different_records_are_both_made(self):
+        two_drafts = {"version": 1, "steps": [
+            step(1, "list_requests", {"flight": "SYN-FL-LH431-20261110"},
+                 outcome={"kind": "count_at_least", "field": "passengers", "value": "1"}),
+            step(2, "draft_booking", {"flight": "$fill"}, [1], outcome={"kind": "record_created", "field": "id", "value": ""}),
+            step(3, "draft_booking", {"flight": "$fill"}, [1], outcome={"kind": "record_created", "field": "id", "value": ""}),
+        ]}
+        _, result, tools, _ = self.execute(plan=two_drafts, fill=fill_with({2: "F1", 3: "F2"}))
+        self.assertTrue(result.ok)
+        self.assertEqual(len([c for c in tools.calls if c[0] == "draft_booking"]), 2)
+
+    def test_made_args_lists_the_calls_already_made_to_a_tool(self):
+        ex = E.Executor(plan3(), Tools(**GOOD), RecordingTrace(), fill=fill_with({2: "REQ", 3: "F1"}))
+        ex.run()
+        self.assertEqual(ex.made_args("draft_booking"), [{"flight": "F1"}])
+        self.assertEqual(ex.made_args("nothing"), [])
+
     def test_a_run_bound_in_a_tool_propagates_and_is_not_a_step_error(self):
         class Bound(RuntimeError):
             agent_bound = True
@@ -253,7 +283,7 @@ class CheckpointTest(unittest.TestCase):
             return R.RevisionResult(True, new, 1, [], used + 1)
 
         ex = E.Executor(self.plan(), self.tools(["P1", "P2"]), trace, revise=revise,
-                        fill=lambda s, a, r: {k: ("P1" if v == "$fill" else v) for k, v in a.items()})
+                        fill=lambda s, a, r: {k: (f"P{s['id']}" if v == "$fill" else v) for k, v in a.items()})
         result = ex.run()
         self.assertEqual(seen["failure"].checkpoint, "passenger_count")
         self.assertEqual(seen["plan"]["steps"][0]["status"], "done")  # the step that ran stays done
