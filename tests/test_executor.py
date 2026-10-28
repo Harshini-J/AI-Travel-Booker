@@ -140,6 +140,23 @@ class RunTest(unittest.TestCase):
         self.assertEqual(result.ended, E.FILL_FAILED)
         self.assertEqual(len(tools.calls), 1)
 
+    def test_a_run_bound_in_a_tool_propagates_and_is_not_a_step_error(self):
+        class Bound(RuntimeError):
+            agent_bound = True
+
+        tools = Tools(**{**GOOD, "search_flights": Bound("agent_tool_limit")})
+        with self.assertRaises(Bound):
+            self.execute(tools=tools)
+
+    def test_a_run_bound_in_the_filler_propagates_and_is_not_a_fill_failure(self):
+        class Bound(RuntimeError):
+            agent_bound = True
+
+        def limited(*a):
+            raise Bound("agent_token_limit")
+        with self.assertRaises(Bound):
+            self.execute(fill=limited)
+
     def test_a_filler_that_raises_halts(self):
         def broken(*a):
             raise RuntimeError("model down")

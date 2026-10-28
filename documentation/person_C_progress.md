@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-27 (step 4 closed)
+Last updated: 2026-10-28 (step 11 done on fakes)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -40,7 +40,7 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
-| 11 | Executor | `agent/executor.py`: runs steps, tests outcome then checkpoint, calls the reviser, retries a retryable error once, halts with a named reason, refuses and traces any off-plan call (`gate`). Built on injected tools, filler and reviser; tested on fakes (`tests/test_executor.py`, 19 tests). Left: B's registry as `call_tool`, a model-based `fill`, and B's loop calling `gate`. | Partial | B (registry, loop), step 8 | C |
+| 11 | Executor | `agent/executor.py`: runs steps, tests outcome then checkpoint, calls the reviser, retries a retryable error once, halts with a named reason, refuses and traces any off-plan call (`gate`). Built on injected tools, filler and reviser; tested on fakes (`tests/test_executor.py`, 19 tests). Wired by B in `agent/planned.py` (registry `dispatch` as `call_tool`, a model `fill`, `gate` checked on every fill; one log line per call). Checked 2026-10-27: a run limit (`BoundReached`) used to be caught as `step_error`; the executor now re-raises `agent_bound` errors (2 tests, 22 in all). The real Gemini run of use case 6 is tracked under step 14. | Done | B (registry, loop), step 8 | C |
 | 12 | Diff and repeat-call detector | `agent/plan_diff.py`: pure functions over the trace (`tool_call` and `plan` lines); `audit(trace)` writes one `plan_audit` line. 15 tests. Left: B's loop calls `audit` before the run ends. | Done | B (loop calls `audit`) | A (analysis) |
 | 13 | Wire switches and critique | `agent/attach.py`: `plan_enabled(use_case)` for the router and `draft_with_critique(...)` for the `draft_message` tool; tested against the real sandbox's `draft_message` (`tests/test_attach.py`, 9 tests). Left: B's router calls `plan_enabled` and B's tool calls `draft_with_critique`. | Partial | B (router, `draft_*` tools), step 9 | C |
 | 14 | Remaining tests | Done on fakes: off-plan call refused, valid plan runs in order, failed checkpoint gives a revised plan, diff labels a skipped step, a passing draft is written once. Left: the same on a real run, once A's tasks, B's registry and the Gemini model are wired. | Partial | A (tasks with plan-yes, critique-yes, unexpected-finding seed), steps 11 to 13 | C |
@@ -103,3 +103,4 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 - 2026-10-25: Steps 16 and 17. Real Gemini plans for use case 6 (cost about $0.15 in all): added a planner rule against repeating a lookup that is the same for every record, and gave the planner the route's airport IDs as facts. Wrote the step-size table in `M1.md`. Finding for A or B: `passengers_on` returns no `trip_id`, so a draft's `trip_id` has no source in the plan. Step 17: use case 6 rows done, loop row waits on B.
 - 2026-10-25: Prepared Phase 5 early: `experiments/analysis/plan_critique.py` (with `tests/test_plan_critique.py`, 9 tests) computes my Part 4 measures from the records and traces: repeats, false finishes, rejections, runs at the re-plan bound, revisions, halts, refused calls, steps per plan, orphan flags, the diff labels, critique rounds, held drafts and misses. A can print it from `travel.py` (`analyse`, `report`). It treats `plan_done` and `done` as the end reasons that mean finished; B's real name must be added to `DONE_REASONS`. Steps 19 to 25 stay blocked on the baseline, the freeze and B's agent; step 26 needs everyone's code.
 - 2026-10-27: Step 4 closed after B's push. B's end reasons and `plan_audit` call match my names; set `DONE_REASONS` to B's three finish reasons and updated the test and CONTRACTS 3.5.
+- 2026-10-28: Step 11. Read B's `planned.py` against the executor. Found that a budget limit raised inside a planned call was swallowed as `step_error`; fixed in `executor.py` with two tests. Not run on live Gemini yet.

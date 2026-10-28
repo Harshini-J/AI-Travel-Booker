@@ -157,6 +157,8 @@ class Executor:
             try:
                 args = self.fill(copy.deepcopy(step), copy.deepcopy(planned), dict(self.results))
             except Exception as exc:  # the filler is a model call or code; either can fail
+                if getattr(exc, "agent_bound", False):
+                    raise  # a run limit ends the turn under its own reason, not as a failed fill
                 return self._halt(step, FILL_FAILED, f"filling failed: {type(exc).__name__}")
             if isinstance(args, dict):
                 self.trace.event("fill", step=step["id"],
@@ -174,6 +176,8 @@ class Executor:
             except self.retryable as exc:
                 error = exc
             except Exception as exc:
+                if getattr(exc, "agent_bound", False):
+                    raise  # a run limit ends the turn under its own reason, not as a step error
                 error = exc
                 break
         self.calls += 1

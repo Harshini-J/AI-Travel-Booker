@@ -601,6 +601,9 @@ rebooking steps planned. Its field and tool names wait on Section 2.
   raised, after one retry if the error is in `retryable`), `fill_failed`,
   `off_plan_call`, `checkpoint_failed` (no reviser), and the reviser's
   `revision_bound_reached` and `plan_rejected`.
+- An exception marked `agent_bound` (B's `BoundReached`) is never caught: it
+  propagates out of `run()` so B ends the turn with its own limit reason, not
+  `step_error` or `fill_failed`.
 - A finished plan is not ended by the executor. B ends the run with its own
   end reason.
 - `outcome.field` may be `""`, `"$"` or `"."` for the whole result.
