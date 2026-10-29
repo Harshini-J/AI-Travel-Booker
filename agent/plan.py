@@ -122,6 +122,9 @@ def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
                 problems.append(f"{where}: outcome kind must be one of {', '.join(OUTCOME_KINDS)}")
             if not isinstance(outcome["field"], str) or not outcome["field"].strip():
                 problems.append(f"{where}: outcome needs the result field it reads")
+            elif outcome["field"].strip("'\" ") in OUTCOME_KINDS:
+                problems.append(f"{where}: outcome field {outcome['field']!r} is an outcome kind; "
+                                f"name the result field it reads, such as 'status'")
             if not isinstance(outcome["value"], str):
                 problems.append(f"{where}: outcome value must be text")
             elif outcome["kind"] in ("count_at_least", "status_equals") and not outcome["value"].strip():

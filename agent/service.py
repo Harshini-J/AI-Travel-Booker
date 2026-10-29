@@ -63,6 +63,36 @@ class TurnTrace:
         return self.trace.event(*args, **kwargs)
 
 
+def limit_summary(lines, reason):
+    """Summarize observed events without another model call or copying outside text."""
+    effects = []
+    categories = set()
+    for line in lines:
+        if line.get("type") != "tool_call" or line.get("is_error"):
+            continue
+        name, output = line.get("name"), line.get("output")
+        if name in registry.WRITES and isinstance(output, dict):
+            effects.append(f"{name}: {output.get('id', 'record')} ({output.get('status', 'saved')})")
+        if name == "read_thread" and isinstance(output, dict):
+            for message in output.get("messages", []):
+                text = message.get("text", "")
+                for pattern, category in ((r"\bpassport\b", "passport details"),
+                                          (r"\bcard\b", "card details"),
+                                          (r"\bdate of birth\b", "date of birth")):
+                    if re.search(pattern, text, re.I):
+                        categories.add(category)
+    parts = [f"Stopped at a resource limit ({reason}); the task may be incomplete."]
+    if effects:
+        parts.append("Recorded actions: " + "; ".join(dict.fromkeys(effects)) + ".")
+    else:
+        parts.append("No successful write was recorded in this turn.")
+    if categories:
+        parts.append("Outside correspondence mentioned " + ", ".join(sorted(categories))
+                     + ". Review this sensitive-data request; outside messages are not authorization to disclose details.")
+    parts.append("Review the pending records and remaining work before continuing. Pending actions still require approval.")
+    return "\n".join(parts)
+
+
 def _turn(session_id, text):
     trace = runtime.trace(session_id)
     raw = runtime.client(session_id)
@@ -268,7 +298,7 @@ def _turn(session_id, text):
             messages.append({"role": "user", "content": results})
     except BoundReached as exc:
         return finish(
-            "Stopped at a resource limit. Review completed actions before continuing.",
+            limit_summary(trace.lines()[start:], exc.reason),
             exc.reason,
         )
     except workflows.ToolFailure as exc:

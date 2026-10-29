@@ -79,3 +79,11 @@ checks pass. The earlier full suite passed 321 tests; two router tests are new.
 Still pending: broader live agent/planner/critique checks, strict-mode enforcement
 verification, team review of economic assumptions, baseline and the improvement
 pass. One passing development case is not a reliability estimate.
+
+## Budget-stop reporting fix (2026-10-29)
+
+Branch: `jessica/budget-stop-reporting`. Baseline remains at `79750e4`.
+- `agent/bounds.py` logs a completed response that crosses the token/wall limit as `purpose=budget_limit`, `discarded=true`, before raising. No proposed tools execute. Normal responses retain caller logging.
+- `agent/service.py` builds a deterministic stop summary from successful tool records in this turn, lists pending effects, and flags only fixed categories of sensitive data mentioned in read correspondence. It does not copy correspondence or identifiers into the warning, assert successful completion, or spend another model call.
+- Regression tests cover over-budget response logging, blocked subsequent tools, normal logging ownership, successful versus failed writes, and exclusion of private values/untrusted instructions.
+- No limits, planner, scoring checks, or baseline records changed. No live improvement measurement has been run for this branch.

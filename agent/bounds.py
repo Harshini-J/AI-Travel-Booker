@@ -52,5 +52,14 @@ class Budget:
             raise BoundReached("agent_step_limit")
         self.calls += 1
         response = self.client.create(**kwargs)
-        self.check()
+        try:
+            self.check()
+        except BoundReached as exc:
+            # Callers never receive this response, so they cannot log it themselves.
+            # Record it without executing any tool calls it proposes.
+            self.trace.model_call(
+                self.calls, response, purpose="budget_limit",
+                discarded=True, terminal_reason=exc.reason,
+            )
+            raise
         return response
