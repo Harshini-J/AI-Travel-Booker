@@ -81,6 +81,10 @@ class ValidatorTest(unittest.TestCase):
         self.assertProblem(p, "missing outcome")
         p = good(); p["steps"][0]["outcome"]["field"] = " "
         self.assertProblem(p, "result field")
+        p = good(); p["steps"][0]["outcome"] = {"kind": "status_equals", "field": "status_equals", "value": "pending"}
+        self.assertProblem(p, "is an outcome kind")
+        p = good(); p["steps"][0]["outcome"] = {"kind": "status_equals", "field": "status", "value": "pending"}
+        self.assertEqual(check(p), [])
 
     def test_step_limit(self):
         p = good()
