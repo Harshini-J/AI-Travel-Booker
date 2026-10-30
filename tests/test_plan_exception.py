@@ -8,11 +8,11 @@ from tests.test_planner import FakeClient, LIMIT, TOOLS, TraceWithModelCalls
 
 
 class ExceptionPlanTest(unittest.TestCase):
-    def test_the_switch_exists_and_the_baseline_leaves_it_off(self):
+    def test_the_switch_exists_and_the_verdict_leaves_it_on(self):
         from harness import switches
         configured = switches.settings(switches.load())
-        self.assertFalse(A.plan_enabled("exception", configured.__getitem__))
-        self.assertTrue(A.plan_enabled("exception", lambda name: "on"))
+        self.assertTrue(A.plan_enabled("exception", configured.__getitem__))
+        self.assertFalse(A.plan_enabled("exception", lambda name: "off"))
 
     def test_rebook_keeps_its_checkpoint_and_exception_needs_none(self):
         self.assertTrue(planned.USE_CASES["rebook"]["checkpoints"])

@@ -25,7 +25,7 @@ plan:
     about: Whether the agent writes a plan for a bulk rebooking (use case 6), validated before any step runs, and follows it. Lecture 2.
 
   exception:
-    setting: "off"
+    setting: "on"
     values: ["off", "on"]
     added: 2026-10-30
     about: Whether the agent writes a plan for a trip request with nothing inside the policy (use case 2), validated before any step runs, and follows it. Lecture 2.

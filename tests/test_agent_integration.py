@@ -7,8 +7,10 @@ class AgentIntegrationTest(ScratchTest):
 
         for task in sorted(Path("tasks").glob("*.yaml")):
             with self.subTest(task=task):
+                # The scripted TravelModel writes no plan for use case 2, so it runs on the loop.
                 record = self.run_task(
-                    str(task), "integration", backend="tests.fake_travel:TravelModel"
+                    str(task), "integration", backend="tests.fake_travel:TravelModel",
+                    overrides=["plan.exception=off"],
                 )
                 self.assertTrue(record["passed"], str(record))
 
