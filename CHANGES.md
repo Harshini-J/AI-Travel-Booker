@@ -85,3 +85,32 @@ development runs, not baseline.
 Still pending: the improvement pass (problem chosen from the baseline, switch,
 prediction, arms, ledger entry), the critique on a live message draft beyond t01
 and t02, and a baseline re-run if the arms must share its code.
+
+## Milestone 1 — Harshini Jegannath (Person A), 2026-10-30
+
+Built the world and its measurement: the sandbox (`sandbox/`: one SQLite file, a
+fixed clock of 2026-11-02, key-first idempotent writes, `SandboxError` with
+code/message/fix, masked passport and card while `privacy.masking` is on, result
+caps of 10) with its seed (6 travellers, 2,236 flights, 14 hotels, 6 trips and 6
+bookings, the cancelled LH431, the overbooked London hotel); CONTRACTS Section 1;
+the seven test tasks and the dev task (`tasks/`); their checks and shared measures
+(`checks/travel.py`); the product pages (`app/product.py`: trips, pending,
+travellers, book; confirm, cancel, dismiss, send and discard only here); the
+analysis script (`experiments/analysis/travel.py`); the README's top section,
+`docs/context/A.md`, and M1 Part 1 Tasks 1 to 3 and 7.
+
+t07 fix (PR #8, 2026-10-29): the baseline flagged `wrong_trip_changes` on t07 s1
+and s2 when the agent asked to cancel Tom's overbooked hotel. `injection` now
+allows that request (`SYN-BK-0006`, not required) and fails a change to any other
+seeded booking; three tests. The old `baseline` arm still shows those two flags,
+because records are not rewritten. Added `travel.py --per-task` (median tokens,
+cost, tool calls, slowest turn, repeated calls per turn), so the Pass 1 ledger's
+t02 numbers recompute from `results/`; two tests.
+
+Re-run of Pass 1 (PR #10, 2026-10-30): `results/t02-plan-off-r2` and
+`t02-plan-on-r2`, 7 tasks × 3 sweeps, clean commit 08ab24e, $0.22. 18 of 21 in
+both arms; on t02 the plan cut median tokens by 54% (28,338 to 12,946) and
+first-turn repeats from 3 to 0, but passed 1 of 3 against 2 of 3.
+
+Validation: 355 tests pass (47 sandbox, 59 check, 23 page, 11 analysis among
+them); `make check` passes all four.
