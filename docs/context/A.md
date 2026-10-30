@@ -35,13 +35,10 @@ Done (product pages, tested):
 - `tests/test_product.py`: 23 tests, including the whole core task by hand with no agent.
 
 Done (analysis and README):
-- `experiments/analysis/travel.py`: run as `python experiments/analysis/travel.py results/<first arm> results/<other arm>`. From the run records alone: passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool calls and tool errors, failure reasons, outcomes, end reasons in order, and each arm's difference from the first, with the first arm's sweep-to-sweep spread beside it. `--json` for the numbers; `--free` to look at scripted runs. `tests/test_analysis.py`: 9 tests.
+- `experiments/analysis/travel.py`: run as `python experiments/analysis/travel.py results/<first arm> results/<other arm>`. From the run records alone: passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool calls and tool errors, failure reasons, outcomes, end reasons in order, and each arm's difference from the first, with the first arm's sweep-to-sweep spread beside it. `--per-task` adds a table per task and arm (median and min–max tokens, median cost, tool calls, median and slowest turn, repeated calls per turn). `--json` for the numbers; `--free` to look at scripted runs. `tests/test_analysis.py`: 11 tests.
 - `README.md`: my section on top of the starter's guide. The model line names the team's model, `gemini-3.5-flash-lite` (Google Gemini).
 
-Not done yet (in the order I will do them):
-- The model's name in `README.md`, once the team picks it.
-- The baseline sweeps, after B and C freeze.
-- My parts of `M1.md`: Part 1 tasks 1-3, the action table (with B and C), the trifecta paragraph, the team section.
+Everything on my list is done.
 
 ## 2. Functions or interfaces others may call
 
