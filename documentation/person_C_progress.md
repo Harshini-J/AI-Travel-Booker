@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C.md`. Update it with every change.
 
-Last updated: 2026-10-28 (live smoke run passes)
+Last updated: 2026-10-29 (baseline read; t06 validator bug fixed)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -51,10 +51,10 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
-| 15 | `M1.md` Part 2 | Drafted in `docs/milestones/M1.md` (plan yes/no, critique yes/no, the build, checkpoint, bounds, tests). Assignment 2 citations added (Mulhim's `LAB_02.md`, Part F). Placeholders left: the step-size lines (needs B's tools), the path that drafts messages (B), and the loop row of the inventory (B). | Partial | Team (Assignment 2 citation), B (path) | Whoever integrates `M1.md` |
+| 15 | `M1.md` Part 2 | Drafted in `docs/milestones/M1.md` (plan yes/no, critique yes/no, the build, checkpoint, bounds, tests). Assignment 2 citations added (Mulhim's `LAB_02.md`, Part F). Checked 2026-10-29: no placeholders are left in Part 2. | Done | Team (Assignment 2 citation), B (path) | Whoever integrates `M1.md` |
 | 16 | Step-size lines | Written in `M1.md` for a real Gemini plan (5 steps). Two failures found and fixed in the planner: repeated lookups (prompt rule; 6 of 8 plans before, 0 of 8 after) and wrong search direction (route airport IDs added to the facts; 6 of 6 correct). Re-check once B's real tool names and descriptions land. Open: `passengers_on` does not return `trip_id`, which `draft_booking` needs. | Done | Real-model runs, B (tools) | C |
-| 17 | "Does it know what it did?" inventory | Planned use case 6 rows written in `M1.md`. The loop use case row (4) waits on B's trace and records. | Partial | B (trace, record details) | C |
-| 18 | Rows elsewhere | Plan and critique entries for the decision table are drafted at the end of Part 2 in `M1.md`. The decision table and build table do not exist in `M1.md` yet, so the rows, the build-table rows and the `CHANGES.md` entries wait for whoever integrates. | Partial | Whoever integrates `M1.md` | C |
+| 17 | "Does it know what it did?" inventory | Planned use case 6 rows written in `M1.md`. The loop use case row (4) is now filled in. | Done | B (trace, record details) | C |
+| 18 | Rows elsewhere | Plan and critique entries for the decision table are drafted at the end of Part 2 in `M1.md`. The decision table and build table do not exist in `M1.md` yet, so the rows and the build-table rows wait for whoever integrates (both tables exist now, with plan and critique rows). `CHANGES.md` entry for C written 2026-10-29. Rows tightened 2026-10-29 (see log). | Done | Whoever integrates `M1.md` | C |
 
 ---
 
@@ -62,8 +62,8 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
-| 19 | Read the baseline | First-failures table with run IDs and `file:line`. | Blocked | A (baseline sweeps, analysis script) | C |
-| 20 | Choose the fix | By the lecture's test; write "Why this fix". | Not started | Step 19 | C |
+| 19 | Read the baseline | First-failures table with run IDs and `file:line`. Baseline is in (`results/baseline/`, Jess's three sweeps on commit 79750e4, 19 of 21 pass). My failure: `baseline-t06_rebook_lh431-s02-8e52e8`, trace line 25 (`step_result` step 3 failed: `'status_equals' is None, needed 'cancel_requested'`), line 26 `end` `step_outcome_failed`; the plan that allowed it is line 15 (`plan_check` valid: the planner wrote `field: "status_equals"` on steps 3 to 8). The other failure, t07 s1 (token limit, generic summary), is B's code; the `wrong_trip_changes` flags on t07 are A's question. Still to do: the full first-failures table in `M1.md` Part 4. | Partial | A (analysis script) | C |
+| 20 | Choose the fix | By the lecture's test; write "Why this fix". The t06 validator bug below is fixed as an ordinary bug, outside the pass (no switch, no arms). Candidates for the pass: tool-aware check that `outcome.field` is a key of the tool's result; a planner prompt line on `field`; cancel only after the replacement is drafted. Not chosen yet. | In progress | Step 19 | C |
 | 21 | Build the fix behind a switch | Commit all code before running either arm. | Not started | Step 20 | A |
 | 22 | Push the ledger prediction | Before any measured run; never amend. | Not started | Step 21 | A |
 | 23 | Run both pass arms | Under new names, differing in that switch alone. | Not started | A (runner), API budget | C |
@@ -85,7 +85,8 @@ CONTRACTS Section 3 is also written (status: draft, for review).
 | Risk | Steps | Status |
 |---|---|---|
 | Waiting on B's registry and loop | 11 to 13 | Asked B for a minimal version by Oct 26 |
-| Waiting on the baseline | 19 to 24 | Baseline can't start until code freeze; Oct 30 to 31 is tight |
+| Waiting on the baseline | 19 to 24 | Baseline is in (frozen commit 79750e4). Open: fixes merged after it (B's summary fix, my validator fix, A's check) mean the pass arms should be compared with a baseline re-run on the merged code; to confirm against the assignment |
+| A's `wrong_trip_changes` decision | 23, 24 | If the check changes, the baseline must be re-scored or re-run before the arms |
 
 ## Log
 
@@ -114,3 +115,6 @@ CONTRACTS Section 3 is also written (status: draft, for review).
   Not exercised live: the critique (the plan path drafts bookings, not messages), a revision, an off-plan call. Weak spot seen: a step-1 outcome on `"."` counts the result's keys, so it passes trivially; the `passenger_count` checkpoint is the real test there.
 - 2026-10-28: Duplicate-call guard. `Executor.gate` now also refuses a call with the same tool and arguments as an earlier step's (`off_plan`, then `off_plan_call`), and `made_args(tool)` lists them; B's `fill` in `planned.py` passes them to the model as `already_made` (one small edit in B's file). Without it, two drafts for the same trip would pass: B's write key returns the first record, so the run looks fine and one traveller gets no draft. Tests: a repeat is refused and not made, two different records are both made (26 in `test_executor.py`); one old fixture filled two steps identically and was fixed. Live, `c-live-dev-t06-guard`: 2 of 3 pass. The failure is model quality, not the guard: plan v1 had one step (`passengers_on`), the `passenger_count` checkpoint caught it (3 passengers, 0 drafts planned), the plan was revised, the revision wrote arguments that are not `draft_booking`'s, the fill model wrote the right ones and the gate refused the change (`fill_failed`). First live sight of a checkpoint, a revision and an off-plan refusal. A one-step plan that does not do the job passes the validator; candidate for the pass (Part 4).
 - 2026-10-28: All-tasks live smoke run, one sweep on Gemini (`results/c-live-dev-all`, a development run, not the baseline): 7 of 7 pass, 154k tokens, $0.04. First live critique: `draft_message` checked once and passed on t01 and t02. t06 ran the plan (`plan_complete`, 2 plan attempts, 3 fills, 0 repeats). Seen, not fixed: the unplanned agent loop repeats reads (t02: `read_thread`, `search_flights`, `policy_issues` twice each, 3 repeats; t07: 2), the planned run had 0, which is evidence for the plan's yes case and for the baseline; B's follow-up summary reads the same trip 4 times (t01, t02); one Gemini call took 89 s (t04), a provider spike; t07 used 73k of the 80k token bound.
+- 2026-10-29: Read Jess's baseline (3 sweeps, 19 of 21). My failure was t06 s02: the planner copied the outcome kind into `outcome.field` (`status_equals`) on steps 3 to 8, `validate_plan` accepted it (it only checked that `field` was non-empty), the executor read a missing key, and the run stopped after `request_cancellation` on Priya's booking with no replacement drafted. Fix in `agent/plan.py`: a `field` that is an outcome kind is rejected, with a message naming the real field; two assertions in `tests/test_plan_validator.py` (commit e372054). Merged B's branch; 346 tests pass. Checked three ways: the baseline's three t06 plans through the validator (s02 rejected on steps 3 to 8, s01 and s03 still valid); the s02 plan replayed through the real retry loop on live Gemini, 5 of 5 recovered (2, 2, 4, 3, 2 attempts, bound 5, about $0.019); three live t06 sweeps, `results/fix-t06` (3 of 3 pass, $0.017, 0 rejections for this field). The bad field did not occur in those sweeps, so the replay is the direct evidence. Not in this fix, left for the pass: the tool-aware field check and the planner prompt line. Seen: a planner that cancels before it drafts can leave a booking cancelled with no replacement (s02, and `cancel_requests: 3` in `fix-t06` s01).
+- 2026-10-29: Marked steps 15 and 17 Done (no Part 2 placeholders left; the loop row of the inventory is filled). Wrote C's entry in `CHANGES.md`, in B's format. Step 18 stays Partial: the decision-table Examples and Strict columns are B's.
+- 2026-10-29: Step 18 done. Build table: plan row now names the diff and repeat-call detector and cites the plan test files; critique row cites `test_critique_wiring.py`. Decision table: plan column entries carry a reason (t02, t04, t06, t07); added a `request_cancellation` row (critique: no), which Part 2 covered but the table did not. Workflow rows keep the plan cell blank on purpose (a plan applies only to agent-path use cases). Examples and Strict columns are B's.

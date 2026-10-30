@@ -50,3 +50,38 @@ checks pass. The earlier full suite passed 321 tests; two router tests are new.
 Still pending: broader live agent/planner/critique checks, strict-mode enforcement
 verification, team review of economic assumptions, baseline and the improvement
 pass. One passing development case is not a reliability estimate.
+
+## Milestone 1 — Mulhim (Person C), 2026-10-29
+
+Built the plan and the critique loop: plan schema, validator with a five-plan
+re-plan bound, planner, checkpoint (passenger_count), reviser (versioned, two per
+run), executor with a gate on every call, plan diff and repeat-call detector;
+draft_check and attach for the critique on options and itinerary drafts. Added the
+plan.rebook and critique.draft_message switches, CONTRACTS Section 3, M1 Part 2 and
+experiments/analysis/plan_critique.py for the pass's measures.
+
+Live fixes found by smoke runs on Gemini (2026-10-28): the executor swallowed a run
+limit as step_error and now re-raises it; the router builds the flight ID from the
+code the model gave and checks it exists; the planner shows the step's tool key as
+function_name and maps it back (valid plans within five attempts: 0 of 8 before,
+12 of 12 after); removed trip_ids from the planner's facts; the executor reads
+"[0]", "[]", '' and "" on a list as the whole list. Added a duplicate-call guard
+to the gate and an already_made hint to the fill.
+
+Baseline fix (2026-10-29): in baseline t06 s02 the planner wrote the outcome kind
+as the outcome field (status_equals) on steps 3 to 8, validate_plan accepted it,
+and the run stopped after cancelling one booking with no replacement drafted.
+validate_plan now rejects a field that is an outcome kind; two assertions added to
+tests/test_plan_validator.py. This is a bug fix after the frozen baseline commit,
+not the improvement pass.
+
+Validation: 346 tests pass. The baseline's three t06 plans through the validator
+(s02 rejected, s01 and s03 still valid); the s02 plan replayed through the retry
+loop on live Gemini, 5 of 5 recovered (about $0.019); three live t06 sweeps in
+results/fix-t06, 3 of 3 pass ($0.017). The bad field did not occur in those
+sweeps, so the replay is the direct evidence. The c-live-dev-* runs in results/ are
+development runs, not baseline.
+
+Still pending: the improvement pass (problem chosen from the baseline, switch,
+prediction, arms, ledger entry), the critique on a live message draft beyond t01
+and t02, and a baseline re-run if the arms must share its code.
