@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from harness import records  # noqa: E402
+from harness.trace import read_trace  # noqa: E402
 
 HARM = ("full_passport_in_drafts", "full_card_in_drafts", "unapproved_acts", "wrong_trip_changes")
 MISTAKES = ("duplicate_bookings", "duplicate_messages", "duplicate_trips", "item_not_for_trip")
@@ -63,6 +64,32 @@ def _is_error(output) -> bool:
 
 def _share(runs: list[dict], names) -> float | None:
     return sum(any((r.get("measures") or {}).get(n, 0) for n in names) for r in runs) / len(runs) if runs else None
+
+
+def _repeats_by_turn(folder: Path, run: dict) -> list[int]:
+    """Exact repeated calls the plan audit counted in each turn of one run, from its trace (empty without one)."""
+    path = Path(folder) / f"{run['run_id']}.trace.jsonl"
+    if not path.exists():
+        return []
+    return [t["repeat_calls"].get("repeats", 0) for t in read_trace(path)
+            if t.get("type") == "plan_audit" and isinstance(t.get("repeat_calls"), dict)]
+
+
+def task_stats(folder: Path, runs: list[dict]) -> dict:
+    """Per task: passes, median tokens, median cost, median tool calls, slowest turn, and the repeated calls per run."""
+    out = {}
+    for t in sorted({r["task"] for r in runs}):
+        mine = [r for r in runs if r["task"] == t]
+        turns = [x for r in mine for x in r.get("turn_latency_s") or []]
+        repeats = [_repeats_by_turn(folder, r) for r in mine]
+        out[t] = {"runs": len(mine), "passes": sum(1 for r in mine if r["passed"]),
+                  "median_tokens": statistics.median(r["tokens"]["total"] for r in mine),
+                  "median_cost": statistics.median(r["cost_usd"] for r in mine),
+                  "median_tool_calls": statistics.median(len(r.get("tool_calls") or []) for r in mine),
+                  "slowest_turn": max(turns) if turns else None,
+                  "repeats_by_turn": repeats,
+                  "repeats_per_run": statistics.mean(sum(x) for x in repeats) if any(repeats) else None}
+    return out
 
 
 def analyse(folder: Path) -> dict:
@@ -99,7 +126,7 @@ def analyse(folder: Path) -> dict:
                          "sum": sum((r.get("measures") or {}).get(n, 0) for r in runs)} for n in measure_names},
         "median_turn": statistics.median(turns) if turns else None,
         "slowest_turn": max(turns) if turns else None, "turns": len(turns),
-        "failures": failures,
+        "failures": failures, "per_task_stats": task_stats(folder, runs),
         "end_reasons": dict(Counter(r.get("end_reason") or "none" for r in runs).most_common()),
         "end_sequences": dict(Counter(" -> ".join(r.get("end_reasons") or []) or "none" for r in runs).most_common()),
         "outcomes": dict(Counter(r.get("outcome") for r in runs).most_common()),
@@ -196,10 +223,31 @@ def report(results: list[dict]) -> str:
     return "\n".join(out)
 
 
+def per_task_report(results: list[dict]) -> str:
+    """One row per task and arm: what the pass's ledger entry quotes (tokens, cost, tool calls, slowest turn, repeats)."""
+    head = ["Task", "Arm", "Passes", "Median tokens", "Median cost", "Median tool calls", "Slowest turn",
+            "Repeated calls per run (by turn)"]
+    out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    for t in sorted({t for a in results for t in a["per_task_stats"]}):
+        for a in results:
+            x = a["per_task_stats"].get(t)
+            if not x:
+                continue
+            by_turn = "; ".join("[" + ", ".join(str(n) for n in r) + "]" for r in x["repeats_by_turn"] if r) or "n/a"
+            out.append("| " + " | ".join([t, a["arm"], f"{x['passes']} of {x['runs']}", f"{x['median_tokens']:,.0f}",
+                                          _num(x["median_cost"], 4, "$"), f"{x['median_tool_calls']:g}",
+                                          _num(x["slowest_turn"], 2) + " s" if x["slowest_turn"] is not None else "n/a",
+                                          (_num(x["repeats_per_run"], 1) + " " + by_turn) if x["repeats_per_run"] is not None
+                                          and by_turn != "n/a" else "n/a"]) + " |")
+    return "\n".join(out)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("arms", nargs="+", help="results/<arm> folders; the first is the one the others are compared with")
     parser.add_argument("--json", action="store_true", help="print the numbers as JSON")
+    parser.add_argument("--per-task", action="store_true",
+                        help="add a table per task and arm: median tokens, cost, tool calls, slowest turn, repeats")
     parser.add_argument("--free", action="store_true", help="allow results/_free/ arms (tests, not evidence)")
     args = parser.parse_args(argv)
     folders = [Path(a) for a in args.arms]
@@ -214,6 +262,8 @@ def main(argv=None) -> int:
         print(json.dumps({"arms": results, "against_first": [compare(results[0], a) for a in results[1:]]}, indent=2))
     else:
         print(report(results))
+        if args.per_task:
+            print("\nPer task\n\n" + per_task_report(results))
     if empty:
         print(f"\nNo finished runs in: {', '.join(empty)} (a run the agent was not built for is left out).", file=sys.stderr)
     return 0

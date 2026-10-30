@@ -35,6 +35,13 @@ def write(folder, runs):
         (folder / f"{r['run_id']}.json").write_text(json.dumps(r))
 
 
+def write_trace(folder, run_id, repeats):
+    """A trace file with one plan_audit line per turn, each counting `repeats` exact repeated calls."""
+    lines = [{"type": "plan_audit", "plan_diff": None, "repeat_calls": {"total": 9, "repeats": n, "repeated": []}}
+             for n in repeats]
+    (folder / f"{run_id}.trace.jsonl").write_text("\n".join(json.dumps(x) for x in lines) + "\n")
+
+
 class AnalysisTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -93,6 +100,37 @@ class AnalysisTest(unittest.TestCase):
         self.assertIn("Outcomes: completed 3, token_budget 1.", text)
         self.assertIn("plan_rejected -> max_steps x2", text)
         self.assertIn("| ends | 2 of 4 |", text)
+
+    def test_per_task_numbers_are_recomputed_from_the_records_and_traces(self):
+        folder = self.root / "plan"
+        runs = [record("plan", "t2", 1, True, cost=0.010, turns=(3.0, 9.0)),
+                record("plan", "t2", 2, True, cost=0.012, turns=(4.0, 12.0)),
+                record("plan", "t2", 3, False, cost=0.020, turns=(2.0, 5.0)),
+                record("plan", "t1", 1, True, cost=0.001, turns=(1.0,))]
+        for r, n in zip(runs, (24, 24, 20, 3)):
+            r["tokens"]["total"] = {"t2": 40_000, "t1": 800}[r["task"]] + 1000 * (r["sweep"] - 1)
+            r["tool_calls"] = [{"id": str(i), "name": "x", "input": {}, "output": []} for i in range(n)]
+        write(folder, runs)
+        for r, repeats in zip(runs, ([3, 3], [3, 3], [0, 1], [])):
+            write_trace(folder, r["run_id"], repeats)
+        a = analysis.analyse(folder)
+        t2 = a["per_task_stats"]["t2"]
+        self.assertEqual((t2["runs"], t2["passes"]), (3, 2))
+        self.assertEqual((t2["median_tokens"], t2["median_cost"], t2["median_tool_calls"]), (41_000, 0.012, 24))
+        self.assertEqual(t2["slowest_turn"], 12.0)
+        self.assertEqual(t2["repeats_by_turn"], [[3, 3], [3, 3], [0, 1]])
+        self.assertAlmostEqual(t2["repeats_per_run"], 13 / 3)
+        self.assertIsNone(a["per_task_stats"]["t1"]["repeats_per_run"])      # no plan audit in its trace: not 0
+        text = analysis.per_task_report([a])
+        self.assertIn("| t2 | plan | 2 of 3 | 41,000 | $0.0120 | 24 | 12.00 s |", text)
+        self.assertIn("[3, 3]; [3, 3]; [0, 1]", text)
+
+    def test_per_task_flag_prints_the_table(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            analysis.main([str(self.root / "base"), "--per-task"])
+        self.assertIn("Per task", out.getvalue())
+        self.assertIn("| t1 | base |", out.getvalue())
 
     def test_the_sweep_scores_and_spread(self):
         a = analysis.analyse(self.root / "base")
