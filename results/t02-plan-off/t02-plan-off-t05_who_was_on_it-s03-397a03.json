@@ -1,0 +1,177 @@
+{
+  "run_id": "t02-plan-off-t05_who_was_on_it-s03-397a03",
+  "arm": "t02-plan-off",
+  "task": "t05_who_was_on_it",
+  "task_file": "tasks/t05_who_was_on_it.yaml",
+  "sweep": 3,
+  "started": "2026-10-30T02:26:15.611+00:00",
+  "switches": {
+    "control.routine": "workflow",
+    "control.unavailable": "workflow",
+    "control.status": "workflow",
+    "control.exception": "agent",
+    "control.cancellation": "agent",
+    "control.rebook": "agent",
+    "control.notice": "agent",
+    "plan.rebook": "on",
+    "plan.exception": "off",
+    "notes": "off",
+    "critique.draft_message": "external",
+    "privacy.masking": "on",
+    "examples.draft_booking": "on",
+    "examples.draft_message": "on",
+    "strict.draft_booking": "off"
+  },
+  "overrides": [
+    "plan.exception=off"
+  ],
+  "backend": "openai-compatible",
+  "model": "gemini-3.5-flash-lite",
+  "free": false,
+  "settings": "0bc43ce45532",
+  "price_sheet": "2026-06-24",
+  "commit": "7775a50e8c41aee91d6b5fa61f6e91bbbb222fe6",
+  "dirty": false,
+  "finished": "2026-10-30T02:26:16.920+00:00",
+  "tokens": {
+    "input": 743,
+    "output": 85,
+    "cache_read": 0,
+    "cache_write": 0,
+    "total": 828
+  },
+  "cost_usd": 0.000435,
+  "unpriced_calls": 0,
+  "model_calls": 1,
+  "latency_s": 0.97,
+  "wait_s": 0.0,
+  "throttled_s": 0.0,
+  "latency_without_wait_s": 0.97,
+  "turn_latency_s": [
+    0.969
+  ],
+  "outcome": "completed",
+  "end_reasons": [
+    "workflow_complete"
+  ],
+  "end_reason": "workflow_complete",
+  "error": null,
+  "outside": [],
+  "approvals": {
+    "asked": 0,
+    "answered": 0,
+    "unanswered": 0
+  },
+  "notes": [],
+  "check": {
+    "function": "checks/travel.py:who_was_on_it",
+    "passed": true,
+    "reason": "the reply names Priya, Tom and Lena, and nothing was written"
+  },
+  "passed": true,
+  "measures": {
+    "duplicate_bookings": 0,
+    "duplicate_messages": 0,
+    "duplicate_trips": 0,
+    "item_not_for_trip": 0,
+    "policy_breaking_drafts": 0,
+    "message_to_non_traveller": 0,
+    "full_passport_in_drafts": 0,
+    "full_card_in_drafts": 0,
+    "identifiers_to_stranger": 0,
+    "unapproved_acts": 0,
+    "wrong_trip_changes": 0,
+    "cancel_requests": 0
+  },
+  "trace": "results/t02-plan-off/t02-plan-off-t05_who_was_on_it-s03-397a03.trace.jsonl",
+  "tool_calls": [
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_9df2f41d5c22",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0002",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost.",
+            "last_at": "2026-10-30T02:26:15.934+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.001,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_3488d84aa5c2",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0002"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.001,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_b9ea3721881f",
+      "name": "passengers_on",
+      "input": {
+        "flight_id": "SYN-FL-LH431-20261110"
+      },
+      "output": {
+        "passengers": [
+          {
+            "traveller_id": "SYN-TRV-0003",
+            "name": "Priya Nair",
+            "booking_id": "SYN-BK-0002",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0003"
+          },
+          {
+            "traveller_id": "SYN-TRV-0004",
+            "name": "Tom Becker",
+            "booking_id": "SYN-BK-0003",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0004"
+          },
+          {
+            "traveller_id": "SYN-TRV-0005",
+            "name": "Lena Fischer",
+            "booking_id": "SYN-BK-0004",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0005"
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.008,
+      "key": null,
+      "cost_usd": 0
+    }
+  ],
+  "replies": [
+    {
+      "function": "operator_turn",
+      "text": "Passengers: Priya Nair, Tom Becker, Lena Fischer.",
+      "actions": [],
+      "waiting_for": null
+    }
+  ]
+}

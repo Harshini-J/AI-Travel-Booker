@@ -108,7 +108,8 @@ class PlanRunsTest(ScratchTest):
         self.assertEqual((counts["executed"], counts["skipped"]), (1, 3))
 
     def test_a_passing_draft_is_checked_once_and_written_once(self):
-        r = self.run_task("tasks/t02_over_policy.yaml", "critique", backend="tests.fake_travel:TravelModel")
+        r = self.run_task("tasks/t02_over_policy.yaml", "critique", backend="tests.fake_travel:TravelModel",
+                          overrides=["plan.exception=off"])  # the scripted model has no plan for use case 2
         lines = self.lines(r)
         written = [l for l in lines if l["type"] == "tool_call" and l["name"] == "draft_message"
                    and not l.get("is_error")]

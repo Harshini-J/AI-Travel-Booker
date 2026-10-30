@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+from datetime import date
 from harness import runtime
 from harness.turns import Reply
 from harness.client import tool_result
@@ -234,6 +235,37 @@ def _turn(session_id, text):
                 "passenger_count": len(passengers["passengers"]),
             }
             message = planned.run(text, facts, call, budget, trace)
+            audit(TurnTrace(trace, start))
+            return Reply(message, actions)
+        if (
+            case == "exception"
+            and route["intent"] == "trip"
+            and route.get("return_date")
+            and runtime.switch("plan.exception") == "on"
+        ):
+            traveller = prepared["traveller"]
+            nights = (
+                date.fromisoformat(route["return_date"])
+                - date.fromisoformat(route["depart_date"])
+            ).days
+            facts = {
+                "traveller_id": [traveller["id"]],
+                "origin": [route["origin"]],
+                "destination": [route["destination"]],
+                "depart_date": [route["depart_date"]],
+                "return_date": [route["return_date"]],
+                "thread_id": [route["thread_id"]],
+                "nights": nights,
+            }
+            message = planned.run(text, facts, call, budget, trace, use_case="exception")
+            if message == planned._DONE:
+                message = (
+                    "No option inside the policy was available for "
+                    f"{route['origin']} to {route['destination']}, "
+                    f"{route['depart_date']} to {route['return_date']}. I created the trip and "
+                    "drafted the closest options, each with a note on the policy it breaks, and "
+                    "an options message to the traveller. Everything is pending your review."
+                )
             audit(TurnTrace(trace, start))
             return Reply(message, actions)
         # Preserve previous conversation text for M1 questions, with fresh tool access.
