@@ -108,12 +108,14 @@ def check_facts(facts: dict) -> dict:
 
 
 def _prompt(request: str, tools: list[dict], facts: dict, limit: StepLimit, problems: list[str],
-            checkpoints: list[dict] | None = None) -> str:
+            checkpoints: list[dict] | None = None, guidance: str = "") -> str:
     listing = "\n".join(f"- {t['name']}: {t.get('description', '')}" for t in tools)
     marks = "\n".join(f"- {c['name']}: {c.get('description', '')}" for c in checkpoints or []) or "none"
     text = (f"Operator's request:\n{request}\n\nTools:\n{listing}\n\nCheckpoints:\n{marks}\n\n"
             f"Records (IDs and counts):\n{json.dumps(facts, sort_keys=True)}\n\n"
             f"Step limit: {limit.max_steps} ({limit.reason}).")
+    if guidance:
+        text += f"\n\n{guidance}"
     if problems:
         text += ("\n\nYour last plan was rejected for these reasons. Write a corrected plan:\n"
                  + "\n".join(f"- {p}" for p in problems))
@@ -161,7 +163,8 @@ def clean_plan(plan: dict) -> dict:
 
 
 def make_proposer(client, trace, request: str, tools: list[dict], facts: dict,
-                  limit: StepLimit, checkpoints: list[dict] | None = None) -> Callable[[list[str]], dict]:
+                  limit: StepLimit, checkpoints: list[dict] | None = None,
+                  guidance: str = "") -> Callable[[list[str]], dict]:
     """The `propose` that obtain_plan calls. `request` is the operator's own words; `tools` are
     dicts with a name and description; `checkpoints` the same, for the code checks the plan may name
     (agent.checkpoints.DESCRIPTIONS). Returns {} if the model does not call submit_plan, which
@@ -174,7 +177,7 @@ def make_proposer(client, trace, request: str, tools: list[dict], facts: dict,
         attempt += 1
         response = client.create(system=SYSTEM, tools=[submit_plan_tool()],
                                  messages=[{"role": "user", "content": _prompt(request, tools, facts, limit,
-                                                                               problems, checkpoints)}])
+                                                                               problems, checkpoints, guidance)}])
         trace.model_call(attempt, response, purpose=_PURPOSE)
         for call in response.tool_calls:
             if call.name == SUBMIT_PLAN:
