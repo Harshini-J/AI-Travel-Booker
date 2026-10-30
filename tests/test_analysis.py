@@ -118,12 +118,16 @@ class AnalysisTest(unittest.TestCase):
         self.assertEqual((t2["runs"], t2["passes"]), (3, 2))
         self.assertEqual((t2["median_tokens"], t2["median_cost"], t2["median_tool_calls"]), (41_000, 0.012, 24))
         self.assertEqual(t2["slowest_turn"], 12.0)
+        self.assertEqual(t2["median_turn"], 4.5)                             # turns 2, 3, 4, 5, 9, 12
+        self.assertEqual((t2["min_tokens"], t2["max_tokens"]), (40_000, 42_000))
         self.assertEqual(t2["repeats_by_turn"], [[3, 3], [3, 3], [0, 1]])
         self.assertAlmostEqual(t2["repeats_per_run"], 13 / 3)
         self.assertIsNone(a["per_task_stats"]["t1"]["repeats_per_run"])      # no plan audit in its trace: not 0
         text = analysis.per_task_report([a])
         self.assertIn("| t2 | plan | 2 of 3 | 41,000 | $0.0120 | 24 | 12.00 s |", text)
-        self.assertIn("[3, 3]; [3, 3]; [0, 1]", text)
+        self.assertIn("[3, 3]; [3, 3]; [0, 1] | 4.50 s | 40,000 to 42,000 |", text)
+        self.assertIn("| t1 | plan | 1 of 1 | 800 |", text)
+        self.assertIn("| 1.00 s | 800 to 800 |", text)
 
     def test_per_task_flag_prints_the_table(self):
         out = io.StringIO()

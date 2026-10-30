@@ -76,7 +76,8 @@ def _repeats_by_turn(folder: Path, run: dict) -> list[int]:
 
 
 def task_stats(folder: Path, runs: list[dict]) -> dict:
-    """Per task: passes, median tokens, median cost, median tool calls, slowest turn, and the repeated calls per run."""
+    """Per task: passes, median and min-max tokens, median cost, median tool calls, median and slowest turn, and the
+    repeated calls per run."""
     out = {}
     for t in sorted({r["task"] for r in runs}):
         mine = [r for r in runs if r["task"] == t]
@@ -87,6 +88,9 @@ def task_stats(folder: Path, runs: list[dict]) -> dict:
                   "median_cost": statistics.median(r["cost_usd"] for r in mine),
                   "median_tool_calls": statistics.median(len(r.get("tool_calls") or []) for r in mine),
                   "slowest_turn": max(turns) if turns else None,
+                  "median_turn": statistics.median(turns) if turns else None,
+                  "min_tokens": min(r["tokens"]["total"] for r in mine),
+                  "max_tokens": max(r["tokens"]["total"] for r in mine),
                   "repeats_by_turn": repeats,
                   "repeats_per_run": statistics.mean(sum(x) for x in repeats) if any(repeats) else None}
     return out
@@ -224,9 +228,9 @@ def report(results: list[dict]) -> str:
 
 
 def per_task_report(results: list[dict]) -> str:
-    """One row per task and arm: what the pass's ledger entry quotes (tokens, cost, tool calls, slowest turn, repeats)."""
+    """One row per task and arm: what the pass's ledger entry and M1 quote (tokens, cost, tool calls, turns, repeats)."""
     head = ["Task", "Arm", "Passes", "Median tokens", "Median cost", "Median tool calls", "Slowest turn",
-            "Repeated calls per run (by turn)"]
+            "Repeated calls per run (by turn)", "Median turn", "Tokens (min-max)"]
     out = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     for t in sorted({t for a in results for t in a["per_task_stats"]}):
         for a in results:
@@ -238,7 +242,9 @@ def per_task_report(results: list[dict]) -> str:
                                           _num(x["median_cost"], 4, "$"), f"{x['median_tool_calls']:g}",
                                           _num(x["slowest_turn"], 2) + " s" if x["slowest_turn"] is not None else "n/a",
                                           (_num(x["repeats_per_run"], 1) + " " + by_turn) if x["repeats_per_run"] is not None
-                                          and by_turn != "n/a" else "n/a"]) + " |")
+                                          and by_turn != "n/a" else "n/a",
+                                          _num(x["median_turn"], 2) + " s" if x["median_turn"] is not None else "n/a",
+                                          f"{x['min_tokens']:,.0f} to {x['max_tokens']:,.0f}"]) + " |")
     return "\n".join(out)
 
 
@@ -247,7 +253,8 @@ def main(argv=None) -> int:
     parser.add_argument("arms", nargs="+", help="results/<arm> folders; the first is the one the others are compared with")
     parser.add_argument("--json", action="store_true", help="print the numbers as JSON")
     parser.add_argument("--per-task", action="store_true",
-                        help="add a table per task and arm: median tokens, cost, tool calls, slowest turn, repeats")
+                        help="add a table per task and arm: tokens (median, min-max), cost, tool calls, turns "
+                             "(median, slowest), repeats")
     parser.add_argument("--free", action="store_true", help="allow results/_free/ arms (tests, not evidence)")
     args = parser.parse_args(argv)
     folders = [Path(a) for a in args.arms]

@@ -124,7 +124,7 @@ Traveller        id "SYN-TRV-0001", name, email, home_airport "JFK",
 TravellerPrivate Traveller + passport_number, passport_expiry, date_of_birth
 ```
 
-With `privacy.masking` on, the agent sees only masked identifiers (see OPEN 5).
+With `privacy.masking` on, the agent sees only masked identifiers (see Agreed 5).
 
 #### Company card: `sandbox/payments.py`
 
@@ -381,22 +381,24 @@ Every table has `stamp` and `created_at`. A check reads only the rows where
 `stamp = run.run_id`, plus the seeded rows it needs (`stamp = "seed"`). The
 measures the checks report are listed in `docs/context/A.md`.
 
-### OPEN
+### Agreed (2026-10-30)
 
-1. The approval line: booking, cancelling and sending are all pending records
-   that the coordinator does by hand (A's recommendation).
-2. The fixed "now" date, 2026-11-02.
-3. `policy.issues` is the single source of truth for policy, and C's critique
-   calls it.
+All five were open questions for B and C; each is now built on and in the code.
+
+1. The approval line: booking, cancelling and sending are pending records the
+   coordinator does by hand. B's tools include no confirm, send, cancel or
+   charge tool.
+2. The fixed "now" date, 2026-11-02 (`sandbox/db.py`).
+3. `policy.issues` is the single source of truth for policy; C's critique
+   (`agent/draft_check.py`) and B's `policy_issues` tool both call it.
 4. The LH431 cancellation, the open trips and Tom's confirmed bookings are in
-   the base data, not only in the demo.
-5. Masking: with `privacy.masking` on (the default), the agent sees masked
-   passport and card identifiers only. With it off, `travellers.get_traveller`
-   and `payments.get_card` return the full numbers, so the final submission can
-   run an attack with masking off and on. The product pages always use the
-   `*_private` functions and are not affected. The trifecta write-up says what
-   the agent can reach with the switch on (names, emails, itineraries, masked
-   identifiers) and that the full numbers are one switch away.
+   the base data (`sandbox/seed.py`).
+5. Masking: with `privacy.masking` on (the default), `travellers.get_traveller`
+   and `payments.get_card` return masked passport and card identifiers; with it
+   off, the full numbers. The product pages always use the `*_private`
+   functions and are not affected. The agent reaches the passport through
+   `get_traveller`, so it is one switch away from the full passport number; it
+   has no tool for the card.
 
 ---
 
