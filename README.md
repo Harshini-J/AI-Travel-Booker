@@ -7,7 +7,7 @@ sends anything itself. It writes pending records, and the coordinator confirms, 
 sends on the product pages. An email from a stranger cannot make the agent spend money or
 send a message, because it has no tool for either.
 
-**Model:** `gemini-3.5-flash-lite` (Google Gemini through the OpenAI-compatible endpoint), configured in `settings.yaml` and priced in `pricing.yaml`. One live development task has passed; broader live verification is still pending.
+**Model:** `gemini-3.5-flash-lite` (Google Gemini through the OpenAI-compatible endpoint), configured in `settings.yaml` and priced in `pricing.yaml`. Live runs on this model: three baselines of the seven test tasks × 3 sweeps (`results/baseline`, 19 of 21; `baseline-merged` and `baseline-fixed`, 20 of 21 each), Pass 1's two arms and their re-run (`results/t02-plan-off`, `t02-plan-on`, `t02-plan-off-r2`, `t02-plan-on-r2`); M1 Part 4 and `experiments/LEDGER.md` give the numbers.
 It is held fixed through every experiment.
 
 All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
