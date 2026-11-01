@@ -87,3 +87,17 @@ Branch: `jessica/budget-stop-reporting`. Baseline remains at `79750e4`.
 - `agent/service.py` builds a deterministic stop summary from successful tool records in this turn, lists pending effects, and flags only fixed categories of sensitive data mentioned in read correspondence. It does not copy correspondence or identifiers into the warning, assert successful completion, or spend another model call.
 - Regression tests cover over-budget response logging, blocked subsequent tools, normal logging ownership, successful versus failed writes, and exclusion of private values/untrusted instructions.
 - No limits, planner, scoring checks, or baseline records changed. No live improvement measurement has been run for this branch.
+
+
+## Write-up completion (2026-10-30)
+
+Updated M1 Task 5 and Part 3 against merged main `12a7e0c`: all 19 tool decisions,
+the most-called tool rewrite table (`get_trip`, 41 original-baseline calls), live
+failure-shape references, all 19 scripted bad-argument trace references, budget
+stop logging/summary behavior, and current evidence status. Removed the unknown
+team-name placeholder using the established project title; the existing team
+members and work-split paragraph remain. Definition overheads are measured API
+counts; no causal rewrite benefit is claimed. Strict enforcement is unverified
+and disabled; economic-gate inputs remain explicitly provisional. No code,
+checks, switches, baseline results or C's experiment verdict changed.
+Validation: all four project structure checks and git diff whitespace check pass.
