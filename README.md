@@ -19,7 +19,7 @@ All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, s
 make setup                      # once: creates .venv and installs the dependencies
 source .venv/bin/activate       # in every new terminal
 # set your model in settings.yaml (provider, model, api_key_env) and its price line in pricing.yaml
-export ANTHROPIC_API_KEY=...    # or the variable your api_key_env names; never commit it
+export GEMINI_API_KEY=...      # configured in settings.yaml; never commit it
 make ping                       # two tiny calls: key, model, tool calling, price line
 make test                       # all tests; no tokens
 make check                      # structure checks; validates the 8 task files
@@ -33,7 +33,7 @@ B's no-model checks: `make test` and `make check`. The integrated tests use
 After setting `GEMINI_API_KEY` locally, measure tool definitions with:
 `python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface.json`.
 This makes three paid model calls. `--dry-run` checks the setup without calls.
-See `docs/context/B.md` for handoff status and remaining live checks.
+See `docs/context/B.md` for handoff status and `docs/evidence/M1-final-review.md` for the final review and remaining human decisions.
 
 On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
 (write back as the stranger), `/queue` for open work.

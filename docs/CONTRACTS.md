@@ -5,9 +5,9 @@ in the same commit as the code, by pull request with the other two as reviewers.
 
 | Section | Owner | Status |
 |---|---|---|
-| 1. Sandbox | Person A | draft, for review |
-| 2. Tools, registry, switches, end reasons | Person B | not started |
-| 3. Plan and critique | Person C | draft, for review |
+| 1. Sandbox | Person A | implemented; agreement recorded below |
+| 2. Tools, registry, switches, end reasons | Person B | implemented; final registry review 2026-11-01 |
+| 3. Plan and critique | Person C | implemented; cross-review findings in docs/evidence/M1-final-review.md |
 
 ---
 
@@ -404,7 +404,7 @@ All five were open questions for B and C; each is now built on and in the code.
 
 ## 2. Tools, registry, switches, end reasons (Person B)
 
-Owner: Jess Xiong. Implemented 2026-10-27; live Gemini verification pending.
+Owner: Jess Xiong. Implemented 2026-10-27; live development, baseline and pass evidence are recorded in M1.md. Registry review updated 2026-11-01.
 
 ### Calling the registry
 
@@ -419,11 +419,16 @@ Temporary connection/time-out/SQLite-lock failures receive at most three attempt
 with 0.1/0.2-second backoff; invalid domain values return to the model unchanged.
 The hook must return exactly True: False, None or an exception denies the call.
 The agent loop's bounds include repair turns; planning and critique share them.
+Declared enum strings are matched case-insensitively and normalized before the
+hook and write key; original arguments remain in the trace. Every successful
+result is schema-checked. An invalid result yields `invalid_result` without an
+automatic retry: the coordinator must inspect records because a write may already
+exist. `tool_result_rejected` records the violated paths and rules.
 
 `agent.tools.definitions()` returns fresh definitions in fixed alphabetical order.
 `base_definitions()` provides the validation contracts without provider switches.
-All object schemas reject extra properties. Result shapes and input constraints
-are defined beside each tool in `agent/tools.py`; see the generated tool table
+All input object schemas reject extra properties. Local result schemas require consumed fields and allow sandbox metadata. Result shapes and input constraints
+are defined in `agent/tools.py` and `agent/result_schemas.py`; see the tool table
 below. Reads are capped at 10 where listed; a full search/list may be partial.
 
 ### Write keys and effects

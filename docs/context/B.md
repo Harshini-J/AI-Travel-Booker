@@ -1,6 +1,6 @@
 # Context card: B (agent core and tools)
 
-Owner: Jess Xiong. Updated 2026-10-27.
+Owner: Jess Xiong. Current status updated 2026-11-01; dated history below is retained.
 
 ## 1. What I built and where it lives
 
@@ -14,10 +14,10 @@ Owner: Jess Xiong. Updated 2026-10-27.
 - tests/test_registry*, test_agent_integration.py, test_bounds.py and fake_travel.py:
   free checks, all seven tasks via service, both rebooking paths and never-stops.
 - experiments/analysis/tool_surface.py: three-call definition-cost measurement;
-  refuses to run without an API key. No measurement claimed yet.
+  refuses to run without an API key. The saved three-call measurement is in docs/evidence/tool-surface.json.
 - docs/milestones/M1.md: B's draft sections and evidence from Jess's assignments.
 
-Verified in the actual checkout: 321 tests pass; all four project checks pass;
+Historical verification on 2026-10-27: 321 tests passed; all four project checks passed;
 make app starts and five main pages load with isolated data and a free model.
 No live Gemini quality claim is implied. See docs/evidence/B-validation.md.
 
@@ -31,24 +31,23 @@ charge tool exists. Critique runs before draft_message writes.
 
 ## 3. What is stubbed or half done
 
-Live connection, tool-definition cost and one development task are now verified;
-see the dated update below. Broader live behavior and strict-mode enforcement
-remain unverified. A runs the baseline after the team freezes code;
-C's problem-driven pass and prediction are still theirs to complete.
-The four-gate economic calculation labels domain assumptions; review them as a
-team, since Assignment 1's f=0 does not establish a travel-agent benefit.
-The wall limit stops further work after a slow model call returns, not the
-in-flight call itself. Cross-session recovery, approvals and outside waits are M2.
-A full capped list may omit matches; no pagination is built in this slice.
+The live development check, definition-token measurement, three baselines, Pass 1
+and its rerun are complete and retained. Their sample sizes and limitations are
+in M1 Part 4. Strict-mode enforcement on the configured compatibility endpoint is
+not established; the switch remains off. The economic inputs remain illustrative,
+not measured or team-approved. The 2026-11-01 registry fixes validate results and
+normalize enum inputs; free tests do not measure a change in Gemini reliability.
+The wall limit checks between calls, not during an in-flight provider request.
+Cross-session recovery, policy approvals and outside waits remain M2 work.
 
 ## 4. What I need from the others
 
-- A: review tool-to-sandbox mapping and the passenger trip lookup; confirm the
-  chosen routing assumptions and human cost assumption before baseline.
-- C: review planned.py, the one-log-per-call adapter, fill behavior and defaults.
-  plan.rebook and critique.draft_message are on to match your decision table.
-- Team: provide the Gemini key through a local environment, review B's draft,
-  agree code freeze, then run baseline. No tag, commit or push has been made.
+- A/C/team: human review of the economic assumptions and the planning tradeoff,
+  now showing both the original and rerun results without pooling commits.
+- C: review the plan/registry findings in `docs/evidence/M1-final-review.md`,
+  especially the missing checkpoint on the exception planned use case.
+- Team: final human review and submission commit/tag after the final branch is
+  merged. No new experiment is required solely by an old pending note.
 
 ## 5. Decisions I made and why
 
@@ -76,9 +75,8 @@ These are dirty-working-tree development runs, not baseline or pass evidence.
 Seven targeted routing/integration tests pass after the fix; all four project
 checks pass. The earlier full suite passed 321 tests; two router tests are new.
 
-Still pending: broader live agent/planner/critique checks, strict-mode enforcement
-verification, team review of economic assumptions, baseline and the improvement
-pass. One passing development case is not a reliability estimate.
+Historical pending list (superseded by sections 3–4 above): broader live checks,
+strict enforcement, assumptions, baseline and pass. One passing development case is not a reliability estimate.
 
 ## Budget-stop reporting fix (2026-10-29)
 

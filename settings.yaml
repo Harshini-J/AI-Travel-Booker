@@ -32,7 +32,7 @@ max_tokens: 8000
 # Anthropic only. Thinking effort: null leaves the API default; otherwise low |
 # medium | high | xhigh | max. Set it, with your reason, rather than asking the model to
 # think step by step. Held fixed across every arm you compare.
-# Our choice: null. The provider is OpenAI-compatible (Gemini), which has no effort control, and
+# Our choice: null. The starter does not send effort for this OpenAI-compatible provider, and
 # the planner, a single structured call, runs at the API default in every arm.
 effort: null
 

@@ -7,6 +7,7 @@ import json
 import sqlite3
 from jsonschema import Draft202012Validator
 from agent.tools import base_definitions
+from agent.result_schemas import RESULT_SCHEMAS
 from harness import runtime
 from sandbox import flights, hotels, travellers, policy, trips, bookings, drafts
 from sandbox.errors import SandboxError
@@ -28,9 +29,24 @@ class HeldDraft(Exception):
     pass
 
 
+def canonical_arguments(args, sc):
+    """Copy arguments and normalize only declared enum strings, never IDs/prose."""
+    if not isinstance(args, dict):
+        return args
+    result = dict(args)
+    for name, field in sc.get("properties", {}).items():
+        value = result.get(name)
+        if isinstance(value, str):
+            for candidate in field.get("enum", []):
+                if isinstance(candidate, str) and candidate.casefold() == value.casefold():
+                    result[name] = candidate
+                    break
+    return result
+
+
 def _argument_problem(args, sc):
     errors = sorted(
-        Draft202012Validator(sc).iter_errors(args), key=lambda e: str(e.path)
+        Draft202012Validator(sc).iter_errors(canonical_arguments(args, sc)), key=lambda e: str(e.path)
     )
     return errors[0].message[:600] if errors else None
 
@@ -227,7 +243,7 @@ def dispatch(
             "invalid_request", problem, "Correct arguments to match the tool schema."
         )
     else:
-        args = dict(args)
+        args = canonical_arguments(args, table[name]["input_schema"])
         try:
             allowed = (hook or allow_registered)(name, args) is True
         except Exception:
@@ -259,6 +275,19 @@ def dispatch(
                     content = _invoke(
                         name, args, key, client, trace, switch or runtime.switch
                     )
+                    problems = list(Draft202012Validator(RESULT_SCHEMAS[name]).iter_errors(content))
+                    if problems:
+                        # A write may already exist. Never retry it just because its
+                        # returned representation broke the contract.
+                        trace.event("tool_result_rejected", tool=name, key=key,
+                                    violations=[{"path": list(p.absolute_path),
+                                                 "rule": p.validator} for p in problems])
+                        error = True
+                        content = failure(
+                            "invalid_result", "Tool returned an invalid result shape.",
+                            "Stop and ask the coordinator to inspect the records and trace; "
+                            "a write may already have happened. Do not assume no effect or retry blindly.",
+                        )
                     break
                 except HeldDraft as exc:
                     error = True

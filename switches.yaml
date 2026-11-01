@@ -51,4 +51,4 @@ examples:
   draft_booking: {setting: "on", values: ["off", "on"], about: Distinguish hotel nights and a flight draft.}
   draft_message: {setting: "on", values: ["off", "on"], about: Trip options versus a thread-only question.}
 strict:
-  draft_booking: {setting: "off", values: ["off", "on"], about: Required nullable fields; off until provider enforcement is verified.}
+  draft_booking: {setting: "off", values: ["off", "on"], about: Required nullable fields; off because enforcement on the configured endpoint is not established.}

@@ -17,6 +17,44 @@ it. `make check` reads every `##` section but the template: see the README's "ma
 - **Held constant:** The model (`gemini-3.5-flash-lite`), the code and every other switch at its `switches.yaml` setting, the seven test tasks, the sandbox seed and the fixed clock.
 - **Tasks and sweeps:** All seven test tasks, 3 sweeps per arm. t02 is the task that showed the problem; the other six show whether the switch changes anything else.
 - **Results:** All seven tasks, 3 sweeps per arm, one commit (7775a50), no dirty run, no service error in the final runs. (A first `t02-plan-on` run lost 6 of its 21 runs to the model provider's daily quota; it was discarded whole to `results/discarded/t02-plan-on-20261029-213817/` and the arm was run again.) `t02-plan-off`: 18 of 21 runs passed; `t02-plan-on`: 20 of 21. On t02: `off` passed 3 of 3 sweeps at a median of 36,582 tokens and $0.0101 a run, with repeated calls per turn (first, follow-up) of [3, 3] in all 3 runs (6 a run) and 24 tool calls; `on` passed 2 of 3 at a median of 13,254 tokens and $0.0077, with [0, 3] in two runs and [0, 1] in the failed one (2.3 a run) and 20, 20 and 16 tool calls. The failed `on` run (s03) stopped at step 8: the fill model changed an argument the plan had fixed, the gate refused it (`off_plan`, then `fill_failed`), and no hotel was drafted. The slowest turn on t02 was 7.7 to 9.9 s in `off` and 10.9 and 12.5 s in `on` for the two full runs. The other six tasks: t01 3/3 and 3/3, t03 3/3 and 3/3, t04 3/3 and 3/3, t05 3/3 and 3/3, t06 2/3 and 3/3, t07 1/3 and 3/3 (`off` failed t07 twice with "no reply drafted to the hotel", and t06 once on a fill that left no drafts); their median tokens differ by under 11% (t07 is the largest, 42,278 and 46,720).
-- **Difference:** On t02, after minus before: repeated calls per run 6.0 to 2.3 (first turn 3 to 0 in all three runs; the follow-up turn's 3 `get_trip` repeats are unchanged in two runs because they come from the follow-up summary, which the plan does not touch); median tokens 36,582 to 13,254 (-64%); median cost $0.0101 to $0.0077 (-24%); passes 3 of 3 to 2 of 3 (-1 run). Over all tasks 18 of 21 to 20 of 21 (+2), but both gains are on t06 and t07, which the switch does not touch, so they are run-to-run variation. The sweep scores overlap, so success is not settled at this size; cost is. The prediction missed twice: repeats did not fall near 0 overall (first turn only), and tokens and cost went down, not up by about half.
-- **Verdict:** Keep. `plan.exception` is set to `on` in `switches.yaml`. Success is not settled at this size: the sweep scores overlap (t02 3 of 3 `off`, 2 of 3 `on`), and the `on` failure was a fill that changed an argument the plan had fixed. Cost is settled: median tokens -64% and cost -24% on t02, and no repeated call in the first turn, because the plan replaces an agent loop that re-read what the workflow's preflight had already read. What differs from the prediction: repeats fell to 2.3 a run, not near 0, because the follow-up turn's 3 `get_trip` repeats come from the follow-up summary and not from t02's path; and tokens and cost fell, where the prediction said they would rise by about half. The slowest turn on t02 got longer (10.9 and 12.5 s against up to 9.9 s), past the 10 s slow line. The plan's guidance was tuned over four rounds on t02 itself (`results/c-live-dev-t02-v1` to `v4`), not on the dev task, so the pass rate is likely optimistic and the repeats and tokens numbers are the stronger result.
+- **Difference:** On t02, after minus before: repeated calls per run 6.0 to 2.3 (first turn 3 to 0 in all three runs; the follow-up turn's 3 `get_trip` repeats are unchanged in two runs because they come from the follow-up summary, which the plan does not touch); median tokens 36,582 to 13,254 (-64%); median cost $0.0101 to $0.0077 (-24%); passes 3 of 3 to 2 of 3 (-1 run). Over all tasks 18 of 21 to 20 of 21 (+2), but both gains are on t06 and t07, which the switch does not touch, so they are run-to-run variation. The sweep scores overlap; this small original pair does not establish reliability or a general cost guarantee. The prediction missed twice: repeats did not fall near 0 overall (first turn only), and tokens and cost went down, not up by about half.
+- **Verdict:** Keep. `plan.exception` is set to `on` in `switches.yaml`. Success is not settled at this size: the sweep scores overlap (t02 3 of 3 `off`, 2 of 3 `on`), and the `on` failure was a fill that changed an argument the plan had fixed. Observed in the original pair: median tokens -64% and cost -24% on t02, and no repeated call in the first turn, because the plan replaces an agent loop that re-read what the workflow's preflight had already read. What differs from the prediction: repeats fell to 2.3 a run, not near 0, because the follow-up turn's 3 `get_trip` repeats come from the follow-up summary and not from t02's path; and tokens and cost fell, where the prediction said they would rise by about half. The slowest turn on t02 got longer (10.9 and 12.5 s against up to 9.9 s), past the 10 s slow line. The plan's guidance was tuned over four rounds on t02 itself (`results/c-live-dev-t02-v1` to `v4`), not on the dev task, so the pass rate is likely optimistic and the repeats and tokens numbers are the stronger result.
+
+### Rerun reviewed separately (2026-11-01)
+
+Harshini's rerun uses clean commit `08ab24e`, whereas the original pair uses
+`7775a50`. Each pair holds its own code fixed; the pairs are not pooled as one
+same-code experiment. Both have seven tasks and three sweeps per arm. The original
+prediction above is preserved; this is a later evidence update, not a new prediction.
+
+| Pair | All tasks, off / on | t02, off / on | t02 median tokens, off / on | t02 median cost, off / on |
+|---|---|---|---|---|
+| Original | 18/21 / 20/21 | 3/3 / 2/3 | 36,582 / 13,254 | $0.010135 / $0.007663 |
+| Rerun | 18/21 / 18/21 | 2/3 / 1/3 | 28,338 / 12,946 | $0.008020 / $0.007421 |
+
+Rerun t02 repeated calls average 5.0 off versus 1.3 on; first-turn repeats
+are 3 versus 0 in every sweep. Median tokens fall 54.3% and median cost 7.5%.
+Median turn latency is 3.04 s off versus 3.02 s on; slowest t02 turn is 7.76 s
+versus 8.00 s. Failed/shortened runs contribute to these costs and latencies:
+lower resource use does not establish equally complete work.
+
+The on rerun fails at a fixed-argument disagreement in step 8
+(`results/t02-plan-on-r2/t02-plan-on-r2-t02_over_policy-s02-f464f3.trace.jsonl:38`,
+`fill_failed` at line 40), and a missing outcome field `id` in step 1
+(`results/t02-plan-on-r2/t02-plan-on-r2-t02_over_policy-s03-1d5964.trace.jsonl:23`,
+`step_outcome_failed` at line 24). Both later end a follow-up with
+`workflow_complete`; neither passed its sandbox check.
+
+**Current verdict:** retain the team's `plan.exception=on` setting as a provisional
+resource-use tradeoff. Both pairs show fewer first-turn repeats and lower median
+tokens, but both show one fewer t02 success with planning on. Reliability improvement
+is not established, and cost is not "settled" beyond these samples. This review does
+not silently retune the planner, change scoring, or claim new model measurements.
+The team should explicitly review the tradeoff before submission.
+
+Recompute with `python experiments/analysis/travel.py results/t02-plan-off results/t02-plan-on results/t02-plan-off-r2 results/t02-plan-on-r2 --per-task`;
+`python experiments/analysis/plan_critique.py` on the same folders prints the plan
+measures. Sources: the four saved arms, read 2026-11-01, 21 runs per arm and 3 t02
+runs per arm. Rerun evidence folders: `results/t02-plan-off-r2`, `results/t02-plan-on-r2`.
+
 - **Links:** `results/t02-plan-off`, `results/t02-plan-on`

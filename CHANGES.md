@@ -70,7 +70,7 @@ to the gate and an already_made hint to the fill.
 
 Baseline fix (2026-10-29): in baseline t06 s02 the planner wrote the outcome kind
 as the outcome field (status_equals) on steps 3 to 8, validate_plan accepted it,
-and the run stopped after cancelling one booking with no replacement drafted.
+and the run stopped after requesting cancellation of one booking with no replacement drafted.
 validate_plan now rejects a field that is an outcome kind; two assertions added to
 tests/test_plan_validator.py. This is a bug fix after the frozen baseline commit,
 not the improvement pass.
@@ -114,3 +114,23 @@ first-turn repeats from 3 to 0, but passed 1 of 3 against 2 of 3.
 
 Validation: 355 tests pass (47 sandbox, 59 check, 23 page, 11 analysis among
 them); `make check` passes all four.
+
+## Final M1 review — Jess Xiong (Person B), 2026-11-01
+
+Added local output schemas for all 19 tools and validation before a successful
+result reaches the caller. A malformed result is flagged, not retried, with a
+readback warning because a write may already exist. Declared enum inputs are
+matched case-insensitively before the hook and semantic key; traces retain the
+original call. Added regression tests for malformed nested results, caps,
+nullable lookups, mixed-case keyed replay, invalid enums and post-write corruption.
+These are ordinary rubric-compliance fixes, not a measured improvement pass.
+
+Reconciled original and rerun Pass 1 evidence separately; kept the prediction,
+all result/trace files, scoring and plan.exception=on unchanged. Corrected pending
+cancellation wording and current handoff status; documented the strict-mode
+endpoint limitation. No model experiment was run. No assignment code was copied;
+result contracts are new code based on the project's sandbox API.
+
+Older dated "pending" notes above are historical. Baselines, Pass 1 and the rerun
+are complete; strict enforcement is not established. Human economic/tradeoff
+approval, teammate cross-review and submission tagging remain separate steps.
