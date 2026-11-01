@@ -135,3 +135,24 @@ The gate arguments for ambiguous cancellation/rebooking remain domain judgments;
 the economic f=0.10 remains an estimate, not a measured travel benefit. Final team
 review, merges, m1 tagging, collaborator access, signup and Canvas remain external
 steps. This document does not assert their completion.
+
+### Fresh-checkout verification of the audit fixes
+
+Code/prediction commit: `6d8237c37aa161ec6f3cd7a74e297f029b9e4804`.
+GitHub PR #17's head was verified at that commit before 2026-11-01 23:35:41 UTC;
+the new prediction is pushed and no Pass 2 measured runs exist.
+
+A fresh local clone completed `make setup` on Python 3.14, passed all 394 free
+tests (51.010s) and all four structure checks. `make app` with the free scripted
+backend served `/`, `/trips/SYN-TRIP-0006`, `/pending`, `/travellers`, `/book`,
+`/threads` and `/console` with HTTP 200; a console turn and history also worked.
+The verification server was stopped afterward.
+
+The seven task scenarios passed with their supported free models: TravelModel
+for t01/t03–t07, ExceptionModel for planned t02. An initial attempt to use
+TravelModel for planned t02 failed because that fixture does not implement exception
+plans; its existing integration test explicitly disables plan.exception. The dedicated
+ExceptionModel then passed through the current default planned path. ExtractionOnly
+separately passed t02 with control.exception=workflow. Every saved smoke record is
+free=true, dirty=false and names the code commit above. None is paid reliability
+evidence. Python 3.10 was syntax-checked, not installed/runtime-tested here.
