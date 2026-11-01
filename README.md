@@ -54,7 +54,7 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 | Page | What it does |
 |---|---|
 | `/` | The trips, what waits for the coordinator, and the company card (masked) |
-| `/trips/<id>` | One trip: bookings with Confirm and Cancel, drafted messages with Send and Discard, the email thread |
+| `/trips/<id>` | One trip: bookings with Confirm and Cancel, drafted messages with Send and Discard, the email thread; Close empty trip withdraws an empty mistaken request |
 | `/pending` | Everything the coordinator has to decide, on one page. A draft outside the policy needs a tick box to confirm; a message to anyone but the trip's traveller carries a warning |
 | `/travellers` | Profiles with the full passport, the company card and the policy |
 | `/book` | Search flights and hotels, draft a booking, start a trip: the whole task by hand |
@@ -78,9 +78,19 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 - A draft outside the policy is allowed, and is stored with the rules it breaks. Confirming it
   needs the coordinator's override.
 
-## Where the agent is, and the experiments
+## Final evidence and submission
 
-<!-- B and C: describe the loop, tools and critique here, and the experiments' results. -->
+`docs/milestones/M1.md` is the concise rubric report. Its complete pass measures
+recompute with `python experiments/analysis/plan_critique.py results/t02-plan-off
+results/t02-plan-on results/t02-plan-off-r2 results/t02-plan-on-r2` (one line).
+The saved results measure historical code; free tests cover final integration fixes.
+`experiments/analysis/strict_probe.py` defaults to dry run; `--execute` makes four
+small paid synthetic calls and does not prove server-side strict enforcement.
+
+Before submission, review/merge the final changes, run `make test`, `make check`,
+verify `make setup` and `make app` from a fresh clone of that commit, and push the
+`m1` tag. Confirm course-staff access, project signup and the Canvas repository URL.
+These external submission steps are not asserted by automated checks.
 
 ---
 

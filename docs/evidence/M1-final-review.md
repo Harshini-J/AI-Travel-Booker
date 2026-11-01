@@ -65,7 +65,7 @@ Harshini or Mulhim personally reviewed/approved code through this document.
 - Preserve plan.exception=on as requested by Jess after this review; document its
   observed resource saving and lower t02 success counts in both comparisons. This
   is not a new measured verdict or unanimous team approval.
-- Keep f=0.10 and $5/wrong-case as explicit unapproved illustrations. Assignment 1
+- Updated final report: keep f=0.10 as an explicit scenario; replace the hypothetical $5 with $4.018 (ten assumed minutes at BLS $24.11/hour). Assignment 1
   measured f=0; Travel Booker has not measured an agent/workflow cancellation
   comparison. The team must own its economic argument before submission.
 - Historical predictions, results, scoring and model settings are preserved.
@@ -81,3 +81,26 @@ project structure checks. Eight new tests in test_exception_checkpoint.py cover
 the exception path through the real service/registry/sandbox, including a passing
 t02 environment check, revision, refusal and stop behavior. This is implementation
 evidence only; no live-model experiment was run and prior measurements are intact.
+
+
+## Rubric completion update — 2026-11-01
+
+Jess authorized final cross-section fixes on behalf of the offline team. The final
+report now has per-step trace-linked inventories, the merged action/tool table,
+explicit four-gate workings, all14 failing runs of the seven reported arms and
+ordered plan-failure diagnostics. Approximate prose length is about1,600 words
+for Parts1–3 and team, excluding tables. No teammate review is invented.
+
+Analysis retains literal final-run false finishes and adds original-task counts;
+non-null plan audits now survive follow-ups. Revisions at their bound are counted.
+Critique logs show which fields changed. The operator can close empty trips without
+deleting history or exposing a new agent tool; trips with child records are refused.
+Four synthetic strict-mode calls returned valid arguments under both flags, using
+376 input/72 output tokens ($0.0002928). This neither proves enforcement nor warrants
+a claim that the vendor has no native strict facility. The compatibility strict-mode
+requirement remains a clearly disclosed limitation; existing switch stays off.
+
+Validation: 375 free tests and all four structure checks passed during completion.
+Saved experiments and predictions are unchanged. These tests do not establish new
+Gemini reliability. The new PR is the concrete handoff for a final independent review;
+merging, tagging m1 and external submission must still target the reviewed commit.

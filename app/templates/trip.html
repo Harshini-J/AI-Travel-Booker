@@ -6,6 +6,9 @@
 {% include "_flash.html" %}
 <p><a href="/travellers/{{ trip.traveller_id }}">{{ trip.traveller }}</a>, {{ trip.depart_date }}{% if trip.return_date %} to {{ trip.return_date }}{% endif %}.
    {% if trip.purpose %}{{ trip.purpose }}.{% endif %} <a href="/book?trip={{ trip.id }}">Search and draft a booking</a>.</p>
+{% if not trip.bookings and not trip.messages and trip.status != 'cancelled' %}
+<form method="post" action="/trips/{{ trip.id }}/close"><button>Close empty trip</button></form>
+{% endif %}
 <h2>Bookings</h2>
 <div class="scroll"><table>
   <tr><th>ID</th><th>Item</th><th>Price</th><th>Status</th><th></th></tr>

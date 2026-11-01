@@ -65,6 +65,30 @@ class RunMeasureTest(unittest.TestCase):
         m = self.m(record("t6", 1, True), [audit])
         self.assertEqual((m["executed"], m["skipped"], m["extra"]), (2, 1, 3))
 
+    def test_followup_does_not_erase_task_diff_or_disguise_task_halt(self):
+        lines = [{"type": "operator"},
+                 {"type": "end", "terminal_reason": "fill_failed"},
+                 {"type": "plan_audit", "plan_diff": {"counts": {"executed": 7, "skipped": 2}}},
+                 {"type": "operator"},
+                 {"type": "plan_audit", "plan_diff": None},
+                 {"type": "end", "terminal_reason": "workflow_complete"}]
+        m = self.m(record("t2", 1, False, ends=("fill_failed", "workflow_complete")), lines)
+        self.assertEqual((m["executed"], m["skipped"]), (7, 2))
+        self.assertTrue(m["false_finish"])  # literal run-end measure retained
+        self.assertFalse(m["task_false_finish"])
+
+    def test_multiple_planned_turns_all_contribute(self):
+        lines = [{"type": "plan_audit", "plan_diff": {"counts": {"executed": n}}} for n in (2, 3)]
+        self.assertEqual(self.m(record("t6", 1, True), lines)["executed"], 5)
+
+    def test_revision_bound_is_counted_and_missing_task_end_is_unknown(self):
+        m = self.m(record("t6", 1, False, ends=("revision_bound_reached", "workflow_complete")), [])
+        self.assertTrue(m["at_replan_bound"])
+        self.assertTrue(m["at_revision_bound"])
+        self.assertIsNone(m["task_false_finish"])
+        lines = [{"type": "end", "terminal_reason": e} for e in ("fill_failed", "workflow_complete")]
+        self.assertIsNone(self.m(record("t2", 1, False, ends=("fill_failed", "workflow_complete")), lines)["task_false_finish"])
+
     def test_critique_rounds_held_and_misses(self):
         passed_round = [{"type": "critique", "verdict": "pass"}]
         held = [{"type": "critique", "verdict": "revise"}, {"type": "critique", "verdict": "hold"}]

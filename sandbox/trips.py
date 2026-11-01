@@ -76,6 +76,22 @@ def create_trip(traveller_id: str, origin: str, destination: str, depart_date: s
         return _full(conn, _get(conn, trip_id))
 
 
+def close_empty_trip(trip_id: str) -> dict:
+    """Operator-only undo for an empty request; retain the row and its key.
+
+    A trip with any child record must be reviewed through the existing booking
+    and message controls, never silently closed by this shortcut.
+    """
+    with db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        trip = _full(conn, _get(conn, trip_id))
+        if trip["bookings"] or trip["messages"]:
+            raise InvalidArgument("trip is not empty", "review its bookings and messages individually")
+        conn.execute("UPDATE trips SET status = 'cancelled', stamp = ? WHERE id = ?",
+                     (db.stamp(), trip_id))
+        return _full(conn, _get(conn, trip_id))
+
+
 def validate(conn, traveller_id, origin, destination, depart_date, return_date) -> dict:
     if conn.execute("SELECT 1 FROM travellers WHERE id = ?", (traveller_id,)).fetchone() is None:
         raise NotFound(f"no traveller {traveller_id!r}", "use an ID from list_travellers() or find_traveller(email)")

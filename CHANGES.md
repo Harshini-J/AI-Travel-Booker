@@ -151,3 +151,23 @@ revisions, unchanged revisions reaching the bound, empty searches, and missing
 checkpoints, plus placement and untrusted-text checks. No historical experiments,
 scoring, prediction, switch settings or paid calls changed. This is an ordinary
 rubric-compliance fix; existing Pass 1 measurements do not measure the new code.
+
+
+## Milestone 1 rubric completion — Jess Xiong with Codex, 2026-11-01
+
+Authorized cross-section fixes: analysis now sums non-null per-turn plan audits,
+retains the literal final-run false-finish measure while separately reporting the
+original task turn (unknown when evidence is missing), and counts revision bounds.
+Critique events record changed fields compared with the preceding checked draft.
+Added an operator-only POST to close an empty trip, preserving history/key and
+refusing trips with bookings or messages; no new agent capability.
+
+Reworked M1 into a shorter report with complete per-step inventories, a combined
+per-tool/action grid, explicit gate calculations/source assumptions, all reported-arm
+failures, ordered planned-failure diagnostics and recomputed pass measures. Corrected
+stale contradictions. Historical predictions, results, checks and switches are unchanged.
+The four-call synthetic strict probe cost $0.0002928 at saved rates; both flags
+conformed, so enforcement remains unproven and strict stays off. No new travel
+success-rate measurement or completed teammate review is claimed. No additional
+assignment code was reused. Regression tests cover follow-up masking, multi-turn
+audits, revision-bound accounting, critique changes and operator undo guards.

@@ -58,3 +58,37 @@ measures. Sources: the four saved arms, read 2026-11-01, 21 runs per arm and 3 t
 runs per arm. Rerun evidence folders: `results/t02-plan-off-r2`, `results/t02-plan-on-r2`.
 
 - **Links:** `results/t02-plan-off`, `results/t02-plan-on`
+
+### Complete pass measures, recomputed 2026-11-01
+
+Owner: Abdulrahman Almulhim; analysis correction by Jess Xiong with Codex.
+Each column covers21 finished runs (7 tasks×3 sweeps), including unchanged tasks.
+`experiments/analysis/plan_critique.py` recomputes these values. The literal rubric
+false-finish count uses the final run end; the adjacent original-task count separates
+later successful status answers. Diff totals sum non-null turn audits. Validation-bound
+and revision-bound stops both count, with revision-bound stops separately identified.
+These are corrections to analysis, not new runs or changed predictions.
+
+| Measure | Original off | Original on | Rerun off | Rerun on |
+|---|---|---|---|---|
+| Runs | 21 | 21 | 21 | 21 |
+| Runs with exact repeated calls | 13 | 12 | 12 | 13 |
+| False finishes, final run end | 3 | 1 | 3 | 3 |
+| False finishes, original task turn | 2 | 0 | 2 | 0 |
+| Unknown original task end | 0 | 0 | 0 | 0 |
+| Plan rejections (attempts) | 4 | 3 | 8 | 2 |
+| Runs at validation/revision bound | 0 | 0 | 1 | 0 |
+| Runs at revision bound alone | 0 | 0 | 0 | 0 |
+| Revisions | 1 | 0 | 0 | 0 |
+| Refused calls | 1 | 1 | 0 | 1 |
+| Runs halted | 1 | 1 | 1 | 2 |
+| Mean final steps per accepted-plan run | 4.67 | 7.00 | 5.00 | 7.00 |
+| Orphan flags | 0 | 0 | 3 | 0 |
+| Critique rounds | 8 | 7 | 6 | 5 |
+| Critique rounds/run | 0.38 | 0.33 | 0.29 | 0.24 |
+| Drafts held | 0 | 0 | 0 | 0 |
+| Critique passes in failed runs | 1 | 0 | 1 | 0 |
+| Diff executed/out-of-order/skipped/extra | 11/0/3/0 | 40/0/2/0 | 10/0/0/0 | 32/0/10/0 |
+
+
+The original prediction, run records and task scores above remain unchanged. Final compliance fixes are ordinary post-pass work; the saved comparisons do not measure their model reliability.
