@@ -472,7 +472,7 @@ registry validation. A held critique writes nothing; service reports the failure
 The model makes one traced extraction call; code preflights availability/policy
 for routine trip requests and chooses the control switch. No task IDs, expected
 answers or check functions enter production routing. Routine/unavailable/status
-use fixed workflows; exception/cancellation/rebook/notice use an agent.
+and exception use fixed workflows; cancellation/rebook/notice use an agent.
 24 model calls, 48 tool calls, 80,000 total tokens and 120 seconds per operator
 turn, shared by extraction, planning, fill, revision and critique. The wall/token
 limits are checked before and after model calls and before tools; an in-flight
@@ -489,15 +489,16 @@ are distinguishable by plan_step=null; planned calls carry plan_step.
 
 ### Switches
 
-`control.routine/unavailable/status=workflow`; `control.exception/cancellation/rebook/notice=agent`.
+`control.routine/unavailable/status/exception=workflow`; `control.cancellation/rebook/notice=agent`.
 Only implemented paths appear in values. `plan.rebook=on`,
 `critique.draft_message=external`, `notes=off`, `privacy.masking=on`.
 `examples.draft_booking=on`, `examples.draft_message=on`.
 `strict.draft_booking=off` pending provider validation; switching on makes all
 properties required and optional values nullable, closes objects and removes
 unsupported strict validation keywords. The local registry retains those constraints.
-`control.exception=workflow` is implemented for the pending Pass 2 comparison;
-the default remains agent until that pass is measured.
+Pass 2 selected `control.exception=workflow` after t02 passed 3/3 versus 1/3,
+at 97.8% lower mean cost. The agent arm remains selectable for reproduction;
+`plan.exception=on` remains recorded but is unused on the default workflow path.
 
 ---
 
@@ -512,6 +513,7 @@ registry and the loop.
 | Part | Applies to | Does not apply to |
 |---|---|---|
 | Plan (`plan.rebook`) | use case 6, the operator's bulk rebooking (`t06_rebook_lh431`), on the agent path: one step per passenger, each depending on the passenger list | use cases 1 to 5 and 7 |
+| Plan (`plan.exception`) | use case 2 only when control.exception=agent, retained for reproducing the measured arms | default use case 2 workflow; its fixed steps need no model plan |
 | Critique (`critique.draft_message`) | the `options` and `itinerary` kinds of `drafts.draft_message`, before the pending record is written | `question` and `reply` drafts, and `draft_booking` (it already stores `policy_issues`) |
 
 The critique check reads outside signals only: `policy.issues` for each flight or

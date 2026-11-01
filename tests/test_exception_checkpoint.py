@@ -78,7 +78,7 @@ class MissingCheckpoint(ExceptionModel): mode = "missing"
 class ExceptionCheckpointTest(ScratchTest):
     def run_model(self, name="ExceptionModel"):
         record = self.run_task("tasks/t02_over_policy.yaml", "checkpoint",
-            backend=f"{__name__}:{name}", overrides=["plan.exception=on"])
+            backend=f"{__name__}:{name}", overrides=["control.exception=agent", "plan.exception=on"])
         return record, read_trace(record["trace"])
 
     def writes(self, lines):

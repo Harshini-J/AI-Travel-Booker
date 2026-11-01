@@ -156,3 +156,27 @@ ExceptionModel then passed through the current default planned path. ExtractionO
 separately passed t02 with control.exception=workflow. Every saved smoke record is
 free=true, dirty=false and names the code commit above. None is paid reliability
 evidence. Python 3.10 was syntax-checked, not installed/runtime-tested here.
+
+## Completed authorized measurements — 2026-11-01
+
+This update supersedes the pending-run notes above. Jess authorized all 42 travel
+runs, three definition calls and private credential loading. The credential was
+not displayed, logged or copied into the repository. Both arms ran clean commit
+6759093 after the prediction was on GitHub. Model/settings/prices/tasks/checks
+match; only control.exception differs. See pass2-validation.json and the saved
+42 records/traces. No extra runs were made to replace failures.
+
+Agent/workflow: t02 passes 1/3 versus 3/3; mean cost $0.02021367 versus $0.00045433;
+m=44.49, f=0; two versus one tool sequences. The workflow's mean cost is 97.75%
+lower, with one extraction call/run. The selected default is now workflow, and
+the 394 free tests pass after that change (50.724s). Alternative planned-agent
+checkpoint tests remain explicit and passing.
+
+Overall 17/21 versus 18/21 is a small difference within sweep variability. T07
+still passes only 1/3 in each arm; the workflow arm's unchanged t06 route passes
+2/3. M1 includes all seven failures and separates follow-up success from failed
+original tasks. The new three-call tool-surface record reports 2,229 versus 3,532
+definition tokens. Total approved measurement cost is $0.2250911 at saved rates.
+
+Strict enforcement remains unresolved. These measurements do not imply teammate
+approval, a merge, a submission tag, staff access, signup or Canvas completion.

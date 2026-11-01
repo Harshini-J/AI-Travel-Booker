@@ -204,3 +204,25 @@ Validation: 394 free tests pass (48.601s), all four structure checks pass, 99 Py
 files parse with Python 3.10 grammar, and historical pass analysis recomputes.
 These tests do not establish current Gemini reliability. No paid calls, merge,
 submission tag, teammate message or external submission was performed.
+
+## Pass 2 execution and verdict — Jess Xiong with Codex, 2026-11-01
+
+Jess authorized the 42 paid comparison runs, three definition-cost calls, and private
+loading of the existing credential without display/logging. Both arms ran clean
+commit 6759093, after prediction 6d8237c was verified on GitHub. Only control.exception
+differed. No code or scoring changed between arms, and no outcome was discarded.
+All 42 records/traces are saved; earlier predictions/results remain intact.
+
+Target t02: agent 1/3 versus workflow 3/3, mean cost $0.02021367 versus $0.00045433,
+m=44.49, f=0, two versus one tool-name sequences. Every targeted prediction held
+in this small sample. Selected control.exception=workflow after the comparison;
+plan.exception remains on but is unused there. Regression tests now exercise the
+default workflow and explicitly select the alternative agent for its checkpoint tests.
+All 394 free tests pass (50.724s) after the default change.
+
+Whole arms pass 17/21 versus 18/21, with remaining t06/t07 failures disclosed by
+run and trace line. The report now uses a current six-step rebooking trace with
+final batch readback. New tool-cost evidence reports 2,229 versus 3,532 definition
+tokens (+1,303). Total cost of the approved work is $0.2250911 at saved rates.
+No new assignment code was reused. Strict enforcement, human review and submission
+steps remain open; no merge, tag, teammate message or submission was performed.

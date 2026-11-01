@@ -31,10 +31,12 @@ Without the key and model step, `make app` starts but the console cannot reach a
 B's no-model checks: `make test` and `make check`. The integrated tests use
 `tests.fake_travel:TravelModel`; passing them does not measure Gemini accuracy.
 After setting `GEMINI_API_KEY` locally, measure tool definitions with:
-`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface-audit-fixes.json`.
+`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface-new.json`.
 This makes three paid model calls. `--dry-run` checks the setup without calls.
 Existing evidence files cannot be overwritten. The saved `tool-surface.json` measures
-the historical definitions; the new batch-readback argument needs a fresh measurement.
+the historical definitions. The current definitions were measured in
+`docs/evidence/tool-surface-audit-fixes.json`: 2,229 versus 3,532 input tokens above
+the no-tools request. Use a new output filename for any future measurement.
 See `docs/context/B.md` for handoff status and `docs/evidence/M1-final-review.md` for the final review and remaining human decisions.
 
 On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
@@ -85,7 +87,7 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 `docs/milestones/M1.md` is the concise rubric report. Its complete pass measures
 recompute with `python experiments/analysis/plan_critique.py results/t02-plan-off
 results/t02-plan-on results/t02-plan-off-r2 results/t02-plan-on-r2` (one line).
-The saved results measure historical code; free tests cover final integration fixes.
+Saved results retain their measured commits; compare only arms holding code fixed.
 `experiments/analysis/strict_probe.py` defaults to dry run; `--execute` makes four
 small paid synthetic calls and does not prove server-side strict enforcement.
 
@@ -99,18 +101,19 @@ The audit fixes have a free regression suite in `tests/test_audit_regressions.py
 course's numeric fallback limits without calling a model; it does not establish
 strict enforcement on the configured compatibility endpoint.
 
-Pass 2's fixed exception workflow is ready behind `control.exception=workflow`.
-Its prediction is in the ledger. After paid-run authorization and committing and
-pushing the prediction, use a clean checkout for both arms:
+Pass 2 selected `control.exception=workflow`: over-policy requests passed 3/3 versus
+the planned agent's 1/3, at 97.8% lower mean model cost. Both 21-run arms used clean
+commit `6759093`, after the prediction was pushed, with only that switch different.
+The complete arms passed 17/21 and 18/21; bulk-rebooking and supplier-notice failures
+remain documented. Recompute the comparison without model calls:
 
 ```bash
-python run.py --tasks tasks/ --sweeps 3 --arm t02-route-agent --set control.exception=agent
-python run.py --tasks tasks/ --sweeps 3 --arm t02-route-workflow --set control.exception=workflow
 python experiments/analysis/workflow_compare.py results/t02-route-agent results/t02-route-workflow
 ```
 
-These 42 model runs are pending; free workflow tests do not establish model success
-or an economic advantage. The default route remains unchanged until the comparison.
+All 42 records/traces and the unchanged prediction are saved. The default changed
+only after both arms completed. A reproduction should use the measured commit and
+new arm names; three sweeps of one target task do not establish general reliability.
 
 ---
 

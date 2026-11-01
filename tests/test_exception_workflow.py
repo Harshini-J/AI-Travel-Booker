@@ -16,8 +16,7 @@ class ExtractionOnly(TravelModel):
 
 class ExceptionWorkflowTest(ScratchTest):
     def run_workflow(self, task="tasks/t02_over_policy.yaml"):
-        record = self.run_task(task, "workflow", backend=f"{__name__}:ExtractionOnly",
-                               overrides=["control.exception=workflow"])
+        record = self.run_task(task, "workflow", backend=f"{__name__}:ExtractionOnly")
         return record, read_trace(record["trace"])
 
     def test_over_policy_request_completes_with_one_extraction_and_no_plan(self):

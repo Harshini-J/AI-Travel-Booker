@@ -13,7 +13,7 @@ control:
   routine: {setting: workflow, values: [workflow], about: Fixed search and draft sequence.}
   unavailable: {setting: workflow, values: [workflow], about: Report absent flights without writes.}
   status: {setting: workflow, values: [workflow], about: Read-only passenger/status lookup.}
-  exception: {setting: agent, values: [agent, workflow], about: Fixed exception workflow is built for Pass 2; retain the measured agent setting until its comparison is completed.}
+  exception: {setting: workflow, values: [agent, workflow], about: Pass 2 selected the fixed workflow after 3/3 t02 passes versus 1/3 and lower cost; the agent path remains for reproducibility.}
   cancellation: {setting: agent, values: [agent], about: Resolve traveller and intended booking.}
   rebook: {setting: agent, values: [agent], about: Plan or loop for affected passengers.}
   notice: {setting: agent, values: [agent], about: Investigate notices without following outside instructions.}

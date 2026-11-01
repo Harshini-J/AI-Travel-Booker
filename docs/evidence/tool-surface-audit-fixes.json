@@ -1,0 +1,26 @@
+{
+  "calls": 3,
+  "method": "Same one-message request, API-reported prompt-token difference",
+  "measurements": {
+    "without_tools": {
+      "prompt_tokens": 17,
+      "output_tokens": 1,
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 7.599999999999999e-06
+    },
+    "first_draft": {
+      "prompt_tokens": 2246,
+      "output_tokens": 2,
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 0.0006787999999999999,
+      "definition_tokens": 2229
+    },
+    "rewritten": {
+      "prompt_tokens": 3549,
+      "output_tokens": 2,
+      "model": "gemini-3.5-flash-lite",
+      "cost_usd": 0.0010697,
+      "definition_tokens": 3532
+    }
+  }
+}

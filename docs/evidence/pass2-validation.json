@@ -1,0 +1,27 @@
+{
+  "run_commit": "6759093d57e3b585e096cdb6f9e84c7e8f336d68",
+  "prediction_commit": "6d8237c37aa161ec6f3cd7a74e297f029b9e4804",
+  "remote_head_verified_before_first_run": "6759093d57e3b585e096cdb6f9e84c7e8f336d68",
+  "remote_verification_before_utc": "2026-11-01T23:39:31Z",
+  "first_run_started": "2026-11-01T23:40:01.197+00:00",
+  "runs_per_arm": 21,
+  "tasks_per_arm": 7,
+  "sweeps": [
+    1,
+    2,
+    3
+  ],
+  "all_clean": true,
+  "all_real_model": true,
+  "all_finished": true,
+  "unpriced_calls": 0,
+  "switch_differences": {
+    "control.exception": [
+      "agent",
+      "workflow"
+    ]
+  },
+  "shared_model": "gemini-3.5-flash-lite",
+  "shared_settings": "0bc43ce45532",
+  "shared_price_sheet": "2026-06-24"
+}
