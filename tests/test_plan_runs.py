@@ -47,6 +47,9 @@ class Revising(TravelModel):
             template = next(s for s in old["steps"] if s["tool"] == "draft_booking")
             for _ in range(4):
                 steps.append({**template, "id": len(steps) + 1, "status": "pending"})
+            readback = next(s for s in old["steps"] if s["tool"] == "list_bookings")
+            steps.append({**readback, "id": len(steps) + 1, "status": "pending", "depends_on": [2, 3, 4, 5],
+                          "outcome": {"kind": "count_at_least", "field": ".", "value": "4"}})
             return tool_response("submit_plan", {"version": old["version"] + 1, "steps": steps})
         return super().create(system=system, messages=messages, tools=tools)
 
@@ -78,7 +81,7 @@ class PlanRunsTest(ScratchTest):
     def test_a_valid_plan_runs_every_step_in_order(self):
         r = self.run_task("tasks/t06_rebook_lh431.yaml", "plan", backend="tests.fake_travel:TravelModel")
         self.assertEqual(self.audit(r)["plan_diff"]["counts"],
-                         {"executed": 4, "out_of_order": 0, "skipped": 0, "extra": 0})
+                         {"executed": 5, "out_of_order": 0, "skipped": 0, "extra": 0})
         self.assertEqual(self.audit(r)["repeat_calls"]["repeats"], 0)
         self.assertIn("plan_complete", r["end_reasons"])
 
@@ -86,7 +89,7 @@ class PlanRunsTest(ScratchTest):
         r = self.run_task(self.four_passengers(), "plan", backend=f"{__name__}:Revising")
         lines = self.lines(r)
         checks = [l for l in lines if l["type"] == "checkpoint"]
-        self.assertEqual([c["passed"] for c in checks], [False])
+        self.assertEqual([c["passed"] for c in checks], [False, True])
         revision = next(l for l in lines if l["type"] == "revision")
         self.assertEqual((revision["from_version"], revision["to_version"]), (1, 2))
         drafts = [l for l in lines if l["type"] == "tool_call" and l["name"] == "draft_booking"]
@@ -105,7 +108,7 @@ class PlanRunsTest(ScratchTest):
     def test_the_diff_labels_the_steps_a_halted_run_never_reached_as_skipped(self):
         r = self.run_task("tasks/t06_rebook_lh431.yaml", "plan", backend=f"{__name__}:OffPlanFill")
         counts = self.audit(r)["plan_diff"]["counts"]
-        self.assertEqual((counts["executed"], counts["skipped"]), (1, 3))
+        self.assertEqual((counts["executed"], counts["skipped"]), (1, 4))
 
     def test_a_passing_draft_is_checked_once_and_written_once(self):
         r = self.run_task("tasks/t02_over_policy.yaml", "critique", backend="tests.fake_travel:TravelModel",

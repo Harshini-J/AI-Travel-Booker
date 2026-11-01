@@ -74,5 +74,5 @@ class AgentIntegrationTest(ScratchTest):
                 calls = [
                     l for l in lines if l["type"] == "tool_call" and l.get("plan_step")
                 ]
-                self.assertEqual(len(calls), 4)
-                self.assertEqual(len({l["id"] for l in calls}), 4)
+                self.assertEqual(len(calls), 5)
+                self.assertEqual(len({l["id"] for l in calls}), 5)

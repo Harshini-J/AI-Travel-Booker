@@ -31,7 +31,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from agent.checkpoints import run_checkpoint, RECHECK_AFTER_REVISION
+from agent.checkpoints import run_checkpoint, filled_booking_problem
 from agent.plan import FILL
 from agent.reviser import Failure
 
@@ -139,6 +139,8 @@ class Executor:
             verdict = Gate(False, f"step {step['id']} calls {step['tool']}, not {tool}")
         elif not matches_plan(json.loads(step["args_json"]), args):
             verdict = Gate(False, f"the arguments are not step {step['id']}'s: they change what the plan fixed")
+        elif problem := filled_booking_problem(step, args, self.plan, self.results):
+            verdict = Gate(False, problem)
         elif (earlier := self.made.get(_call_key(tool, args))) is not None:
             verdict = Gate(False, f"step {earlier} already made this {tool} call; a repeat is not step {step['id']}'s")
         else:
@@ -227,11 +229,11 @@ class Executor:
             if not outcome.ok:
                 return outcome.ended  # obtain_revision wrote the end line
             self.plan = outcome.plan
-            # A syntactically valid revision must not bypass a failed search or
-            # invalidate a previous search's supported booking. No tool runs here.
+            # Revalidation must also repair the failed semantic check. Recheck
+            # every completed checkpoint before any remaining tool can run.
             failure = None
             for step in self.plan["steps"]:
-                if step["status"] == "done" and step["checkpoint"] in RECHECK_AFTER_REVISION:
+                if step["status"] == "done" and step["checkpoint"] is not None:
                     check = run_checkpoint(step, self.results[step["id"]], self.plan, self.trace)
                     if not check.passed:
                         failure = Failure(step["id"], step["checkpoint"], check.reason)

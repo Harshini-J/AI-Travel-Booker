@@ -110,9 +110,9 @@ class ValidatorTest(unittest.TestCase):
         self.assertProblem(p, "step 1: orphan")
         self.assertProblem(p, "step 2: orphan")
 
-    def test_effect_step_is_not_an_orphan(self):
+    def test_nonfinal_effect_result_must_be_used(self):
         p = {"version": 1, "steps": [step(1, "draft_booking", {"r": "A"}), step(2, "draft_booking", {"r": "B"})]}
-        self.assertEqual(check(p), [])
+        self.assertProblem(p, "step 1: orphan")
 
     def test_ids_in_order_and_status_pending(self):
         p = good(); p["steps"][1]["id"] = 5

@@ -83,6 +83,10 @@ CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY, trip_id TEXT, thread_id TEXT NOT NULL, kind TEXT NOT NULL,
     to_email TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, key TEXT UNIQUE,
     stamp TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS booking_events (
+    id INTEGER PRIMARY KEY, booking_id TEXT NOT NULL, action TEXT NOT NULL,
+    stamp TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS booking_events_scope ON booking_events (stamp, action, booking_id);
 CREATE INDEX IF NOT EXISTS bookings_item ON bookings (item_id);
 CREATE INDEX IF NOT EXISTS bookings_trip ON bookings (trip_id);
 CREATE INDEX IF NOT EXISTS messages_trip ON messages (trip_id);
@@ -90,7 +94,7 @@ CREATE INDEX IF NOT EXISTS messages_trip ON messages (trip_id);
 
 # Every table the sandbox owns.
 TABLES = ("airports", "travellers", "company_card", "charges", "policy", "flights", "hotels",
-          "trips", "bookings", "messages")
+          "trips", "bookings", "messages", "booking_events")
 
 _BOOLS = {"refundable"}
 _JSON = {"policy_issues", "hotel_cap_per_night"}

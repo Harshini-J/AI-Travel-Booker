@@ -31,8 +31,10 @@ Without the key and model step, `make app` starts but the console cannot reach a
 B's no-model checks: `make test` and `make check`. The integrated tests use
 `tests.fake_travel:TravelModel`; passing them does not measure Gemini accuracy.
 After setting `GEMINI_API_KEY` locally, measure tool definitions with:
-`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface.json`.
+`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface-audit-fixes.json`.
 This makes three paid model calls. `--dry-run` checks the setup without calls.
+Existing evidence files cannot be overwritten. The saved `tool-surface.json` measures
+the historical definitions; the new batch-readback argument needs a fresh measurement.
 See `docs/context/B.md` for handoff status and `docs/evidence/M1-final-review.md` for the final review and remaining human decisions.
 
 On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
@@ -91,6 +93,24 @@ Before submission, review/merge the final changes, run `make test`, `make check`
 verify `make setup` and `make app` from a fresh clone of that commit, and push the
 `m1` tag. Confirm course-staff access, project signup and the Canvas repository URL.
 These external submission steps are not asserted by automated checks.
+
+The audit fixes have a free regression suite in `tests/test_audit_regressions.py`.
+`python experiments/analysis/strict_schema.py` checks the candidate against the
+course's numeric fallback limits without calling a model; it does not establish
+strict enforcement on the configured compatibility endpoint.
+
+Pass 2's fixed exception workflow is ready behind `control.exception=workflow`.
+Its prediction is in the ledger. After paid-run authorization and committing and
+pushing the prediction, use a clean checkout for both arms:
+
+```bash
+python run.py --tasks tasks/ --sweeps 3 --arm t02-route-agent --set control.exception=agent
+python run.py --tasks tasks/ --sweeps 3 --arm t02-route-workflow --set control.exception=workflow
+python experiments/analysis/workflow_compare.py results/t02-route-agent results/t02-route-workflow
+```
+
+These 42 model runs are pending; free workflow tests do not establish model success
+or an economic advantage. The default route remains unchanged until the comparison.
 
 ---
 

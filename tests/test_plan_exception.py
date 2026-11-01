@@ -17,7 +17,7 @@ class ExceptionPlanTest(unittest.TestCase):
     def test_both_planned_use_cases_require_checkpoints(self):
         self.assertTrue(planned.USE_CASES["rebook"]["checkpoints"])
         self.assertTrue(planned.USE_CASES["exception"]["checkpoints"])
-        self.assertEqual(planned.USE_CASES["rebook"]["guidance"], "")
+        self.assertIn("list_bookings", planned.USE_CASES["rebook"]["guidance"])
         with self.assertRaises(KeyError):
             planned.USE_CASES["nothing"]
 

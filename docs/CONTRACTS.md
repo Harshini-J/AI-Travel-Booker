@@ -243,7 +243,7 @@ keeps `requested` or `options_sent`. `request_cancellation` and
 ```python
 draft_booking(trip_id, kind: "flight" | "hotel", item_id, key, nights=None, note="") -> Booking   # agent and pages
 request_cancellation(booking_id, reason, key) -> Booking      # agent and pages
-list_bookings(trip_id: str | None = None, status: str | None = None, limit: int = 10) -> list[Booking]
+list_bookings(trip_id: str | None = None, status: str | None = None, limit: int = 10, booking_ids: list[str] | None = None) -> list[Booking]
 confirm_booking(booking_id, override: bool = False) -> Booking   # pages only; raises PolicyViolation or Unavailable
 cancel_booking(booking_id, reason) -> Booking                    # pages only
 dismiss_cancellation(booking_id) -> Booking                      # pages only
@@ -256,6 +256,13 @@ Booking  id "SYN-BK-0001", trip_id, traveller_id, kind, item_id, nights,
          cancel_reason, cancel_key, cancel_requested_at
          status: "pending" | "confirmed" | "cancel_requested" | "cancelled"
 ```
+
+`booking_ids`, when supplied, contains 1–10 distinct nonblank IDs. Readback may
+span trips; missing IDs are omitted, so callers compare the returned IDs/count.
+Every booking status mutation appends `booking_events(booking_id, action, stamp,
+created_at)`, using the current run/session/manual scope. The original booking
+creation stamp and idempotency key remain unchanged. Replayed cancellation
+requests add no event. Cancellation checks read events belonging to the run.
 
 - For a flight, `price` is the fare. For a hotel, `nights` is counted from the
   trip's `depart_date` and `return_date`, and `price = rate_per_night * nights`.
@@ -487,7 +494,10 @@ Only implemented paths appear in values. `plan.rebook=on`,
 `critique.draft_message=external`, `notes=off`, `privacy.masking=on`.
 `examples.draft_booking=on`, `examples.draft_message=on`.
 `strict.draft_booking=off` pending provider validation; switching on makes all
-properties required and optional values nullable. It never replaces local validation.
+properties required and optional values nullable, closes objects and removes
+unsupported strict validation keywords. The local registry retains those constraints.
+`control.exception=workflow` is implemented for the pending Pass 2 comparison;
+the default remains agent until that pass is measured.
 
 ---
 
@@ -553,8 +563,8 @@ returns the problems, `[]` if valid. It rejects a plan that breaks any of:
   written reason (a bulk request has one step per record, so its limit is above
   the loop's);
 - an orphan: a `$fill` with no dependency listed, a dependency nothing reads, or
-  a step before the last whose result no later step reads and whose tool is not in
-  `effect_tools` (the write tools whose result is the deliverable).
+  any step before the last whose result no later step reads, including write steps.
+  `effect_tools` is retained as a compatibility argument, with no exemption.
 
 `obtain_plan(propose, validate, trace)` asks for a plan at most `REPLAN_BOUND`
 (5) times and logs each attempt as a `plan_check` line. A valid plan is logged
@@ -587,13 +597,14 @@ kind and an item from the search (or `$fill` to choose one later). Its failure
 reason contains counts and step numbers, not message text or arbitrary record values.
 Initial plans and revisions use the same placement/outcome checks.
 
-After an exception revision, the executor rechecks every completed booking_options
+After any revision, the executor rechecks every completed checkpoint, including passenger_count,
 checkpoint against the revised suffix before executing anything else. A syntactically
 valid but unchanged revision cannot bypass failure. The same two-revision/five-attempt
 bounds apply. Empty results cannot be repaired by inventing options: this version
 stops without pending writes when the bound is reached. It does not re-search new
-routes/dates or prove semantic correctness of later model fills. The existing
-passenger_count behavior is unchanged. Only the relevant checkpoint names are
+routes/dates. Before dispatch, a filled booking must use the kind and an ID returned
+by its dependency search; this does not prove the search itself chose the right trip.
+Only the relevant checkpoint names are
 offered for each use case.
 
 `validate_plan` takes `checkpoints=` (names a step may use) and
@@ -677,8 +688,8 @@ so B's tool needs no extra argument. The check requires:
 - the trip exists and the draft goes to its traveller;
 - no full passport or card number (the synthetic formats) in the body;
 - at least one named flight or hotel, each one real;
-- options: an item outside the policy (`policy.issues`) may be named only if the
-  body says it is outside the policy;
+- options: if any item violates policy, the entire body must match the verified
+  per-item policy disclosures and approval requirement; extra contradictory claims fail;
 - itinerary: it names exactly the trip's bookings that are not cancelled.
 
 It does not check that an option fits the trip's route and dates.

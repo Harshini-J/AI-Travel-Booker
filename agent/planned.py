@@ -41,11 +41,12 @@ _EXCEPTION_GUIDANCE = (
 USE_CASES = {
     "rebook": {
         "limit": plan.StepLimit(
-            16, "Passenger lookup, search and per-traveller drafts, plus repair lookups."
+            16, "Passenger lookup, search, up to ten per-traveller drafts, final batch readback and repair lookups."
         ),
         "checkpoints": True,
         "checkpoint_names": ("passenger_count",),
-        "guidance": "",
+        "guidance": "Finish rebooking with list_bookings: booking_ids is $fill from every draft_booking result; "
+                    "depends_on names all those drafts. Check count_at_least on . against the passenger count.",
     },
     "exception": {
         "limit": plan.StepLimit(

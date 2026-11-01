@@ -92,3 +92,19 @@ These are corrections to analysis, not new runs or changed predictions.
 
 
 The original prediction, run records and task scores above remain unchanged. Final compliance fixes are ordinary post-pass work; the saved comparisons do not measure their model reliability.
+
+## Pass 2 · Fixed exception steps belong in a workflow
+
+- **Pass:** 2. Compare the current planned agent with the fixed exception workflow using only `control.exception`.
+- **Owner:** Jess Xiong, audit correction with Codex; team review pending.
+- **Problem:** t02's observed and prompted step order is fixed, so it fails Lecture 1 Gate 1 even though planning reduced repeats. Both Pass 1 pairs lost one t02 success with planning enabled.
+- **Evidence:** Pass 1's original ledger rationale above states the order does not vary. `agent/planned.py` prescribes traveller, three searches, trip, three bookings and message. Saved failures: `results/t02-plan-on/t02-plan-on-t02_over_policy-s03-6820c1.trace.jsonl:38` and `results/t02-plan-on-r2/t02-plan-on-r2-t02_over_policy-s02-f464f3.trace.jsonl:38` refuse the hotel fill.
+- **Why this fix:** Lecture 1 slides 33–36: a fixed order with enumerable branches is a workflow; variable dates, policy results and selected IDs do not make the control flow variable. The fixed path searches and checks every required leg before writes, chooses compliant options first or the cheapest available exception, drafts pending records and a fact-generated options message. No generated plan or execution-loop call is needed after extraction. Lecture 2 slide 54 also says no plan for fully known steps.
+- **Prediction:** On t02, workflow passes 3/3, planned agent at most 2/3; workflow mean cost is at least 50% lower, with one extraction model call per original task and one distinct tool-name sequence across three sweeps. Predict m (agent/workflow mean cost) >=2 and f (task share agent passes >=2/3 while workflow passes <=1/3) =0. Other tasks retain their routes and may vary with the model. These are predictions, not measurements.
+- **Arms:** `results/t02-route-agent`: `control.exception=agent`; `results/t02-route-workflow`: `control.exception=workflow`. `plan.exception=on` is held in both; it is unused on the workflow path.
+- **Held constant:** Same clean code commit, `gemini-3.5-flash-lite`, endpoint, prices, all other switches, task files, strengthened checks, seed and fixed clock. No tuning between arms. New records only; historical results and scores stay unchanged.
+- **Tasks and sweeps:** All seven main tasks, three sweeps per arm (42 runs). Tune only on `tasks/dev/` before committing this prediction. Commit and push the prediction before either measured arm; retain the push confirmation separately from the commit timestamp.
+- **Results:** Pending authorization for paid calls and a clean pushed prediction; no measured runs exist.
+- **Difference:** Pending. Recompute overall/per-task success, cost, tokens and per-turn latency with `travel.py`; `workflow_compare.py` reports t02 m, f and exact tool-name sequences.
+- **Verdict:** Pending. Gate 1 favors workflow. Keep `control.exception=agent` until this routing pass is completed; change to workflow after comparing its measured behavior. A free test proves implementation, not live reliability or economic advantage.
+- **Links:** `results/t02-route-agent`, `results/t02-route-workflow` (not yet run).

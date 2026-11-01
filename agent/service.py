@@ -190,14 +190,15 @@ def _turn(session_id, text):
         }[route["intent"]]
         prepared = {}
         if route["intent"] == "trip":
-            prepared = workflows.trip_preflight(route, call)
+            prepared = workflows.trip_preflight(route, call,
+                allow_exception=runtime.switch("control.exception") == "workflow")
             case = prepared["case"]
         path = runtime.switch("control." + case)
         trace.event("route", use_case=case, path=path, thread_id=route.get("thread_id"))
         if path == "workflow":
             if case == "unavailable":
                 message = prepared["message"]
-            elif case == "routine":
+            elif case in ("routine", "exception"):
                 message = workflows.routine(route, prepared, call)
             elif case == "status":
                 if not route.get("flight_id"):

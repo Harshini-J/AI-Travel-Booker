@@ -171,3 +171,36 @@ conformed, so enforcement remains unproven and strict stays off. No new travel
 success-rate measurement or completed teammate review is claimed. No additional
 assignment code was reused. Regression tests cover follow-up masking, multi-turn
 audits, revision-bound accounting, critique changes and operator undo guards.
+
+## Independent audit fixes — Jess Xiong with Codex, 2026-11-01
+
+Closed the reproduced false passes: t07 now requires a real London replacement
+or a pending reply to the supplier, and rejects wrong-city/duplicate records and
+date-of-birth disclosures. Over-policy options messages must use a complete body
+generated from sandbox policy facts; a policy keyword or a contradictory compliance
+claim cannot pass critique. All completed checkpoints are rechecked after revision,
+and filled booking IDs must belong to the search their checkpoint approved.
+
+Removed the write-step orphan exemption and added batch booking-ID readback for
+plans. Booking status mutations now append run/session/manual-attributed events;
+cancellation checks use them without changing creation stamps or replay keys.
+Repaired analysis syntax for Python 3.10/3.11. These are ordinary compliance fixes,
+with negative regression tests, not retroactive changes to measured outcomes.
+
+Built a fixed exception workflow behind control.exception for Pass 2, with one
+extraction call and code-controlled policy selection/drafts. Its prediction and
+analysis are prepared; both measured arms remain pending. Default settings stay
+unchanged. Historical results and the entire prior ledger text are preserved.
+
+Corrected the report's baseline turn count to 39; replaced an unverifiable A2
+citation with Jess's pinned, verified report and actual figures. Counted the strict
+candidate against A3's numeric fallback limits and removed unsupported keywords
+from its provider schema while retaining local validation. This establishes schema
+fit, not compatibility-endpoint enforcement. No assignment implementation was copied;
+the A2/A3 material supplies evidence/limits only. The changed list_bookings definition
+requires a fresh paid cost measurement; the script now refuses evidence overwrite.
+
+Validation: 394 free tests pass (48.601s), all four structure checks pass, 99 Python
+files parse with Python 3.10 grammar, and historical pass analysis recomputes.
+These tests do not establish current Gemini reliability. No paid calls, merge,
+submission tag, teammate message or external submission was performed.

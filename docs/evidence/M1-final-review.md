@@ -104,3 +104,34 @@ Validation: 375 free tests and all four structure checks passed during completio
 Saved experiments and predictions are unchanged. These tests do not establish new
 Gemini reliability. The new PR is the concrete handoff for a final independent review;
 merging, tagging m1 and external submission must still target the reviewed commit.
+
+## Independent audit correction — 2026-11-01
+
+The earlier notes above describe earlier commits. The subsequent independent audit
+reproduced false passes in t07 and policy critique, revision/checkpoint bypasses,
+the write-step orphan exemption, missing cancellation attribution, an incompatible
+analysis f-string and unsupported report claims. These now have fixes and focused
+regressions (`tests/test_audit_regressions.py` plus plan/critique tests).
+
+Current validation: 394 free tests pass in 48.601s; all four structure checks pass;
+99 Python files parse with Python 3.10 grammar. Main report prose is approximately
+1,970 words for Parts 1–3 and team, excluding tables. Historical ledger text, results,
+task files, model and price settings remain intact. The strengthened checks apply
+to future runs, without rewriting historical scores.
+
+The exception workflow passes free tests and is available for Pass 2. Its pending
+prediction requires a clean pushed commit before both 21-run arms. The default
+route stays agent pending measurement. No paid runs were authorized by this fix.
+The changed tool surface also needs a new three-call definition-cost measurement.
+
+The strict candidate now passes the course's numeric fallback limits in
+`strict-schema-audit.json`; the registry retains validation keywords removed from
+the provider schema. No official compatibility-endpoint enforcement guarantee was
+established, so strict stays off. Full compliance on that point requires a supported
+enforcement integration and verification, or explicit instructor acceptance of the
+documented limitation. Valid arguments in a small probe do not settle it.
+
+The gate arguments for ambiguous cancellation/rebooking remain domain judgments;
+the economic f=0.10 remains an estimate, not a measured travel benefit. Final team
+review, merges, m1 tagging, collaborator access, signup and Canvas remain external
+steps. This document does not assert their completion.

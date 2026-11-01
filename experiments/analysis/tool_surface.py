@@ -33,6 +33,8 @@ def main():
             )
         )
         return
+    if Path(args.output).exists():
+        raise SystemExit("Output already exists; choose a new evidence filename. No calls made.")
     import os
 
     if not os.environ.get(settings.api_key_env or "OPENAI_API_KEY"):

@@ -87,6 +87,27 @@ def check_draft(draft: dict, context: dict) -> Verdict:
                    f"the booking record for {trip['id']}")
 
 
+def policy_options_body(items, trip: dict) -> str:
+    """Render policy facts from the sandbox, with one disclosure for each item.
+
+    Over-policy drafts use this entire body, so a correct disclosure cannot be
+    appended to a contradictory claim of compliance or approval.
+    """
+    return render_policy_options([(item_id, policy.issues(item_kind, item_id, trip["traveller_id"],
+                                _nights(trip) if item_kind == "hotel" else 1)) for item_kind, item_id in items])
+
+
+def render_policy_options(item_issues) -> str:
+    """Pure rendering for a workflow that already has registry-returned facts."""
+    lines = ["Proposed travel options awaiting coordinator review:"]
+    for item_id, issues in item_issues:
+        status = ("outside the policy: " + "; ".join(issues) + ". Coordinator approval required."
+                  if issues else "within the checked company policy.")
+        lines.append(f"{item_id}: {status}")
+    lines.append("Nothing is confirmed, charged or sent.")
+    return "\n".join(lines)
+
+
 def _options_problems(items, trip: dict, body: str) -> list[str]:
     found, broke = [], False
     for item_kind, item_id in items:
@@ -99,9 +120,13 @@ def _options_problems(items, trip: dict, body: str) -> list[str]:
         if issues:
             broke = True
             found.append(f"{item_id} is outside the policy ({'; '.join(issues)})")
-    if broke and "polic" not in body.lower():
-        return found + ["the body must say which options are outside the policy, and does not mention it"]
-    return [p for p in found if "is outside the policy" not in p]  # said in the body, so allowed
+    if any("is outside the policy" not in p for p in found):
+        return found
+    if broke:
+        required = policy_options_body(items, trip)
+        if body.strip() != required:
+            return found + ["Replace the whole body with these verified policy facts (no extra claims):\n" + required]
+    return []
 
 
 def _itinerary_problems(items, trip: dict) -> list[str]:
