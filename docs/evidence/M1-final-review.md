@@ -48,12 +48,12 @@ strict enforcement guarantee is claimed.
 - Outcome fields are distinct from outcome kinds. The existing validator rejects
   status_equals used as a field, but does not comprehensively validate every field
   against each tool's result schema. A valid shape is not semantic task success.
-- **Open C/B requirement:** exception planning explicitly sets checkpoints=False
-  in `agent/planned.py`, and test_plan_exception.py asserts this. M1 Part 2 Task 1
-  says each planned use case has at least one checkpoint. Rebooking meets this with
-  passenger_count; exception planning does not. This was found during the requested
-  cross-review and needs an owner-reviewed design/fix. C's planner/checkpoint
-  components and the historical arms were not changed to conceal the gap.
+- **C/B requirement implemented in a separate follow-up:** the reviewed base had
+  checkpoints=False for exception planning. It now requires booking_options after
+  each search, before writes, and rechecks completed search checkpoints after
+  revision. Tests cover success, repair, invalid revisions, bypass attempts and
+  empty results. Mulhim's review remains pending; saved experiments predate this
+  code and are not rewritten. See tests/test_exception_checkpoint.py.
 - Original/rerun failures are now reported separately; later workflow_complete
   follow-ups do not erase fill_failed or step_outcome_failed.
 
@@ -73,3 +73,11 @@ Harshini or Mulhim personally reviewed/approved code through this document.
 - Final human review, teammates' review comments, merge choice, collaborator/Canvas
   requirements and pushing the m1 submission tag remain human/team actions. No
   submission tag is created by this review.
+
+## Exception checkpoint follow-up verification
+
+On 2026-11-01, the follow-up passed 370 free tests (44.081 s) and all four
+project structure checks. Eight new tests in test_exception_checkpoint.py cover
+the exception path through the real service/registry/sandbox, including a passing
+t02 environment check, revision, refusal and stop behavior. This is implementation
+evidence only; no live-model experiment was run and prior measurements are intact.
