@@ -82,6 +82,11 @@ results/fix-t06, 3 of 3 pass ($0.017). The bad field did not occur in those
 sweeps, so the replay is the direct evidence. The c-live-dev-* runs in results/ are
 development runs, not baseline.
 
+Reuse: no assignment code; the sandbox, tasks, checks, product pages and
+analysis were written for this project on the course starter, whose harness,
+channel, runtime and ScratchTest remain unmodified. No RepoMind domain,
+fixtures or tool code.
+
 Still pending: the improvement pass (problem chosen from the baseline, switch,
 prediction, arms, ledger entry), the critique on a live message draft beyond t01
 and t02, and a baseline re-run if the arms must share its code.
