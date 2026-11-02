@@ -115,6 +115,9 @@ first-turn repeats from 3 to 0, but passed 1 of 3 against 2 of 3.
 Validation: 355 tests pass (47 sandbox, 59 check, 23 page, 11 analysis among
 them); `make check` passes all four.
 
+Removed: the starter's example task and its check (tasks/example.yaml,
+checks/example.py).
+
 Reuse: no assignment code; the sandbox, tasks, checks, product pages and
 analysis were written for this project on the course starter, whose harness,
 channel, runtime and ScratchTest remain unmodified. No RepoMind domain,
