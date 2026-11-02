@@ -7,9 +7,10 @@ import json
 import sqlite3
 from jsonschema import Draft202012Validator
 from agent.tools import base_definitions
+from agent.result_schemas import RESULT_SCHEMAS
 from harness import runtime
-from sandbox import flights, hotels, travellers, policy, trips, bookings, drafts
-from sandbox.errors import SandboxError
+from sandbox import airports, flights, hotels, travellers, policy, trips, bookings, drafts
+from sandbox.errors import SandboxError, InvalidArgument
 
 WRITES = frozenset(
     {"create_trip", "draft_booking", "request_cancellation", "draft_message"}
@@ -28,9 +29,24 @@ class HeldDraft(Exception):
     pass
 
 
+def canonical_arguments(args, sc):
+    """Copy arguments and normalize only declared enum strings, never IDs/prose."""
+    if not isinstance(args, dict):
+        return args
+    result = dict(args)
+    for name, field in sc.get("properties", {}).items():
+        value = result.get(name)
+        if isinstance(value, str):
+            for candidate in field.get("enum", []):
+                if isinstance(candidate, str) and candidate.casefold() == value.casefold():
+                    result[name] = candidate
+                    break
+    return result
+
+
 def _argument_problem(args, sc):
     errors = sorted(
-        Draft202012Validator(sc).iter_errors(args), key=lambda e: str(e.path)
+        Draft202012Validator(sc).iter_errors(canonical_arguments(args, sc)), key=lambda e: str(e.path)
     )
     return errors[0].message[:600] if errors else None
 
@@ -154,6 +170,13 @@ def _invoke(name, args, key, client, trace, switch):
             trips.create_trip(**{**{"purpose": "", "thread_id": None}, **args}, key=key)
         )
     if name == "draft_booking":
+        if args["kind"] == "hotel":
+            trip = trips.get_trip(args["trip_id"])
+            hotel = hotels.get_hotel(args["item_id"])
+            expected = airports.city_of(trip["destination"])
+            if hotel["city"] != expected:
+                raise InvalidArgument(f"hotel is in {hotel['city']}, trip destination is {expected}",
+                                      f"search_hotels for {expected} and the trip's dates; select an available result")
         return bookings.draft_booking(
             **{**args, "note": args.get("note") or ""}, key=key
         )
@@ -169,8 +192,11 @@ def _invoke(name, args, key, client, trace, switch):
             return existing
 
         def write(kind, to_email, body, trip_id):
+            run = runtime.current_run()
+            scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+            final_key = effect_key("draft_message", {**args, "kind": kind, "to_email": to_email}, scope)
             return drafts.draft_message(
-                kind, to_email, body, key, trip_id, args.get("thread_id")
+                kind, to_email, body, final_key, trip_id, args.get("thread_id")
             )
 
         outcome = draft_with_critique(
@@ -182,6 +208,7 @@ def _invoke(name, args, key, client, trace, switch):
             client=client,
             trace=trace,
             switch=switch,
+            thread_id=args.get("thread_id"),
         )
         if not outcome.written:
             raise HeldDraft(outcome.reason)
@@ -227,7 +254,7 @@ def dispatch(
             "invalid_request", problem, "Correct arguments to match the tool schema."
         )
     else:
-        args = dict(args)
+        args = canonical_arguments(args, table[name]["input_schema"])
         try:
             allowed = (hook or allow_registered)(name, args) is True
         except Exception:
@@ -259,6 +286,21 @@ def dispatch(
                     content = _invoke(
                         name, args, key, client, trace, switch or runtime.switch
                     )
+                    if name in WRITES and isinstance(content, dict) and content.get("key"):
+                        key = content["key"]
+                    problems = list(Draft202012Validator(RESULT_SCHEMAS[name]).iter_errors(content))
+                    if problems:
+                        # A write may already exist. Never retry it just because its
+                        # returned representation broke the contract.
+                        trace.event("tool_result_rejected", tool=name, key=key,
+                                    violations=[{"path": list(p.absolute_path),
+                                                 "rule": p.validator} for p in problems])
+                        error = True
+                        content = failure(
+                            "invalid_result", "Tool returned an invalid result shape.",
+                            "Stop and ask the coordinator to inspect the records and trace; "
+                            "a write may already have happened. Do not assume no effect or retry blindly.",
+                        )
                     break
                 except HeldDraft as exc:
                     error = True

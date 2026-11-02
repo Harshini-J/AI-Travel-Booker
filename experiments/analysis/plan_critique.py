@@ -62,16 +62,33 @@ def run_measures(record: dict, lines: list[dict], done_reasons=DONE_REASONS) -> 
     hashes = Counter(call_hash(n, a) for n, a in calls)
     plans = [l for l in lines if l.get("type") == "plan" and isinstance(l.get("plan"), dict)]
     checks = [l for l in lines if l.get("type") == "plan_check"]
-    audit = next((l for l in reversed(lines) if l.get("type") == "plan_audit"), None)
-    diff = ((audit or {}).get("plan_diff") or {}).get("counts") or {}
+    # service emits one audit per turn. A status follow-up has no plan; it must
+    # not erase the preceding task's diff. Sum non-null turn audits.
+    diff = Counter()
+    for line in lines:
+        if line.get("type") == "plan_audit" and isinstance(line.get("plan_diff"), dict):
+            diff.update(line["plan_diff"].get("counts") or {})
+    operators = [i for i, line in enumerate(lines) if line.get("type") == "operator"]
+    task_lines = lines[:operators[1]] if len(operators) > 1 else lines
+    task_ends = [line.get("terminal_reason") for line in task_lines if line.get("type") == "end"]
+    # Without turn boundaries only a single end is unambiguous. Report unknown
+    # rather than attributing the follow-up's result to the original task.
+    if operators and task_ends:
+        task_end = task_ends[-1]
+    elif len(task_ends) == 1 and len(ends) <= 1:
+        task_end = task_ends[0]
+    else:
+        task_end = ends[0] if len(ends) == 1 else None
     critiques = [l for l in lines if l.get("type") == "critique"]
     passed = bool(record.get("passed"))
     return {
         "repeats": sum(n - 1 for n in hashes.values() if n > 1),
         "false_finish": (not passed) and bool(ends) and ends[-1] in done_reasons,
+        "task_false_finish": None if task_end is None else (not passed) and task_end in done_reasons,
         "planned": bool(plans),
         "rejections": sum(1 for c in checks if not c.get("valid")),
-        "at_replan_bound": "plan_rejected" in ends,
+        "at_replan_bound": any(e in ("plan_rejected", "revision_bound_reached") for e in ends),
+        "at_revision_bound": "revision_bound_reached" in ends,
         "revisions": sum(1 for l in lines if l.get("type") == "revision"),
         "halted": any(e in HALTS for e in ends),
         "refused_calls": sum(1 for l in lines if l.get("type") == "off_plan"),
@@ -95,8 +112,11 @@ def analyse(folder: Path, done_reasons=DONE_REASONS) -> dict:
         "arm": folder.name, "runs": n, "planned_runs": len(planned),
         "runs_with_repeat": sum(1 for m in each if m["repeats"]), "repeats": sum(m["repeats"] for m in each),
         "false_finishes": sum(1 for m in each if m["false_finish"]),
+        "task_false_finishes": sum(m["task_false_finish"] is True for m in each),
+        "task_finish_unknown": sum(m["task_false_finish"] is None for m in each),
         "rejections": sum(m["rejections"] for m in each),
         "ended_at_replan_bound": sum(1 for m in each if m["at_replan_bound"]),
+        "ended_at_revision_bound": sum(m["at_revision_bound"] for m in each),
         "revisions": sum(m["revisions"] for m in each),
         "runs_halted": sum(1 for m in each if m["halted"]),
         "refused_calls": sum(m["refused_calls"] for m in each),
@@ -116,8 +136,10 @@ def _num(x, digits=2):
 
 def report(results: list[dict]) -> str:
     rows = (("runs", "runs"), ("planned runs", "planned_runs"), ("runs with an exact repeat", "runs_with_repeat"),
-            ("false finishes", "false_finishes"), ("plan rejections", "rejections"),
-            ("ended at the re-plan bound", "ended_at_replan_bound"), ("revisions", "revisions"),
+            ("false finishes (last run end)", "false_finishes"),
+            ("false finishes (original task)", "task_false_finishes"),
+            ("original task end unknown", "task_finish_unknown"), ("plan rejections", "rejections"),
+            ("ended at the re-plan bound", "ended_at_replan_bound"), ("revision bound reached", "ended_at_revision_bound"), ("revisions", "revisions"),
             ("runs halted", "runs_halted"), ("refused calls", "refused_calls"),
             ("steps per plan", "steps_per_plan"), ("orphan flags", "orphan_flags"),
             ("critique rounds per run", "critique_rounds_per_run"), ("drafts held at the bound", "drafts_held"),

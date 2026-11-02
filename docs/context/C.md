@@ -1,19 +1,19 @@
 # Context card: C (plan, critique and the pass)
 
-The published contract is `docs/CONTRACTS.md` Section 3; this card says where things stand.
+Current status reviewed 2026-11-01. The published contract is `docs/CONTRACTS.md` Section 3; this card says where things stand.
 
-**Where plan and critique apply:** plan on use case 6 (`t06_rebook_lh431`, agent path), switch `plan.rebook` (`off | on`); critique on `options` and `itinerary` drafts, switch `critique.draft_message`. Both are declared in `switches.yaml`.
+**Where plan and critique apply:** plan on use case 6 (`t06_rebook_lh431`, agent path), switch `plan.rebook` (`off | on`); critique on `options` and `itinerary` drafts, switch `critique.draft_message`. Both are declared in `switches.yaml`; `plan.exception` also plans use case 2 after Pass 1. Both measured pairs are now reported separately in M1 Part 4.
 
 ## 1. What I built and where it lives
 
 - `agent/plan_schema.json`: the plan step schema.
-- `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The loop only; the concrete checks are not written yet.
+- `agent/critique.py`: the critique interface (`critique`, `Verdict`, `CritiqueResult`, `ROUND_BOUND`, `HELD_AT_BOUND`). The concrete external checks are in draft_check.py.
 - `agent/checkpoints.py` and `agent/reviser.py`: checkpoints and the reviser.
 - `agent/attach.py`: reads `plan.<use case>` and wraps a draft write in the critique.
 - `agent/plan_diff.py`: the plan diff and the repeat-call check.
 - `agent/executor.py`: runs a plan step by step and gates off-plan calls.
 - `agent/draft_check.py`: the critique check for options and itinerary drafts, and its reviser.
-- `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. `agent/planner.py` has the planner. The reviser and executor are not written yet.
+- `agent/plan.py`: loads the schema, holds the shared constants, and has the validator and the re-plan bound. `agent/planner.py` has the planner. The reviser and executor are built and wired through B's planned.py.
 
 ## 2. Functions or interfaces others may call
 
@@ -40,7 +40,7 @@ One step per record: a bulk request over N records gets a plan with one step per
 - `revise(draft, reason) -> draft` writes the next draft from the failure reason.
 - At most `ROUND_BOUND` (3) checks per draft. Each round writes one trace line `critique` with `action`, `round`, `verdict` (`pass`, `revise` or `hold`) and `reason`.
 - B: call it inside each `draft_*` tool before the pending record is written. Write the record only if `result.passed`, once. If not, write nothing stamped with the run ID, tell the operator `result.reason`, and end the run with `trace.end(HELD_AT_BOUND)` (`draft_held_at_bound`).
-- `action` is the switch's name, `draft_message`. The switch `critique.draft_message` is `off | external`, and applies to the `options` and `itinerary` kinds only. Not yet confirmed by B.
+- `action` is the switch's name, `draft_message`. The switch `critique.draft_message` is `off | external`, and applies to the `options` and `itinerary` kinds only. Integrated through registry.py and tested in test_critique_wiring.py.
 
 **Validator** (`agent/plan.py`).
 
@@ -68,12 +68,24 @@ One step per record: a bulk request over N records gets a plan with one step per
 
 ## 3. What is stubbed or half done
 
-The model-based `fill`, and wiring the executor and `plan_enabled` into B's registry, loop and router. The executor itself is built and tested on fake tools. The checkpoint `passenger_count` uses guessed field and tool names (`passengers`, `draft_booking`) until B's result shapes arrive.
+The fill adapter, executor, registry, checkpoint and critique are integrated and
+tested; the old "waiting for B" notes are obsolete. Pass 1 and Harshini's rerun
+are saved. The current setting remains plan.exception=on, with lower token use
+but lower t02 pass counts in both pairs; no reliability gain is claimed.
+
+The exception planned use case now requires booking_options after its three
+searches, before writes. Completed search checks run again after revision; a failed
+check cannot be bypassed by an unchanged suffix. The existing revision bounds and
+completed-step protection remain in force. Jess implemented this follow-up for
+Mulhim's review; it has scripted tests, not a new measured comparison.
+See `docs/evidence/M1-final-review.md` for the exact scope and remaining decisions.
 
 ## 4. What I need from the others
 
-- B: tool names and result shapes, so I can fix the `outcome` field names. Confirm my switch names (`plan.rebook`, `critique.draft_message`) and end reasons (`plan_rejected`, `draft_held_at_bound`), and agree the revision-bound end reason and the record fields I write.
-- A: the sandbox stubs for the policy and bookings.
+- C: review the exception-checkpoint implementation and regression tests.
+  Historical experiments remain unchanged and predate this compliance fix.
+- Team: review the current planning tradeoff and final submission; initial tools,
+  sandbox stubs and wiring are no longer blockers.
 
 ## 5. Decisions I made and why
 

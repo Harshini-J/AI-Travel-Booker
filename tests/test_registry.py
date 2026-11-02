@@ -114,3 +114,35 @@ class SearchFlightsRegistryTest(ScratchTest):
             ),
             3,
         )
+
+    def test_malformed_results_are_flagged_without_retry(self):
+        for value in ({"unexpected": "not a list"}, [{}], [{"id": "SYN-FL-1"}]):
+            with self.subTest(value=value), mock.patch.object(
+                registry, "_invoke", return_value=value
+            ) as invoke:
+                result = self.call()
+                self.assertTrue(result.is_error)
+                self.assertEqual(result.content["code"], "invalid_result")
+                self.assertFalse(result.content["retryable"])
+                invoke.assert_called_once()
+                self.assertTrue(self.trace.lines()[-1]["is_error"])
+
+    def test_result_types_and_caps_are_checked(self):
+        valid = self.call().content[0]
+        for value in ([{**valid, "fare": "cheap"}], [valid] * 11):
+            with self.subTest(value=value), mock.patch.object(
+                registry, "_invoke", return_value=value
+            ):
+                self.assertEqual(self.call().content["code"], "invalid_result")
+
+    def test_every_registered_tool_has_a_valid_result_contract(self):
+        from jsonschema import Draft202012Validator
+        from agent.result_schemas import RESULT_SCHEMAS
+        self.assertEqual(set(RESULT_SCHEMAS), {t["name"] for t in tools.base_definitions()})
+        for value in RESULT_SCHEMAS.values():
+            Draft202012Validator.check_schema(value)
+
+    def test_missing_lookup_is_allowed_only_for_nullable_tools(self):
+        with mock.patch.object(registry, "_invoke", return_value=None):
+            self.assertFalse(self.call({"email": "nobody@syn.example"}, "find_traveller").is_error)
+            self.assertTrue(self.call({"traveller_id": "SYN-TRV-0001"}, "get_traveller").is_error)

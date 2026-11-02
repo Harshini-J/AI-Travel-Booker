@@ -1,4 +1,7 @@
-# Person B validation — 2026-10-27
+# Person B validation — historical 2026-10-27 snapshot
+
+Current verification: see `M1-final-review.md` (2026-11-01). The dated
+pending lists below are historical and do not supersede that review.
 
 - Final full suite in the actual checkout: 321 tests passed (41.627s).
 - Targeted tests before final full verification: 35 passed (8.692s).

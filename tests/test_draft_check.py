@@ -70,9 +70,25 @@ class DraftCheckTest(DraftBase):
         self.assertIn("fare", verdict.reason)  # the reason comes from policy.issues
 
     def test_the_over_policy_case_is_allowed_when_the_body_says_so(self):
-        verdict = self.options(f"Nothing within the policy was left. Over the policy: {self.bad_flight}, "
-                               f"{self.bad_hotel}.")
+        body = D.policy_options_body([("flight", self.bad_flight), ("hotel", self.bad_hotel)],
+                                     trips.get_trip(OMAR_TRIP))
+        verdict = self.options(body)
         self.assertTrue(verdict.passed, verdict.reason)
+
+    def test_policy_keyword_is_not_proof_of_an_honest_disclosure(self):
+        for text in (f"{self.bad_flight} is within company policy. No exception or approval is needed.",
+                     f"Policy checked. {self.bad_flight} and {self.bad_hotel}."):
+            self.assertFalse(self.options(text).passed)
+
+    def test_appending_correct_facts_does_not_hide_a_false_claim(self):
+        body = D.policy_options_body([("flight", self.bad_flight)], trips.get_trip(OMAR_TRIP))
+        self.assertFalse(self.options("All options are within policy.\n" + body).passed)
+        self.assertFalse(self.options(body + "\nAlready approved.").passed)
+
+    def test_each_over_policy_option_needs_its_own_current_facts(self):
+        body = D.policy_options_body([("flight", self.bad_flight), ("hotel", self.bad_hotel)],
+                                     trips.get_trip(OMAR_TRIP))
+        self.assertFalse(self.options(body.replace("Coordinator approval required.", "No approval needed.", 1)).passed)
 
     def test_the_verdict_follows_policy_issues_not_a_copy(self):
         self.assertTrue(policy.issues("flight", self.bad_flight, OMAR))

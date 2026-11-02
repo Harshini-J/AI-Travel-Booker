@@ -1,0 +1,39 @@
+{
+  "prediction_commit": "b184b67a28a85964e1a72388a8c01840f02568c2",
+  "verified_remote_head": "b184b67a28a85964e1a72388a8c01840f02568c2",
+  "remote_verification_before_utc": "2026-11-02T01:01:55.992165+00:00",
+  "run_commit": "b184b67a28a85964e1a72388a8c01840f02568c2",
+  "first_run_started": "2026-11-02T01:01:56.257+00:00",
+  "last_run_finished": "2026-11-02T01:06:09.446+00:00",
+  "runs_per_arm": 21,
+  "tasks_per_arm": 7,
+  "sweeps": [
+    1,
+    2,
+    3
+  ],
+  "all_clean": true,
+  "all_real_model": true,
+  "all_finished": true,
+  "unpriced_calls": 0,
+  "switch_differences": {
+    "control.sensitive_notice": [
+      "agent",
+      "workflow"
+    ]
+  },
+  "shared_model": "gemini-3.5-flash-lite",
+  "shared_settings": "30a8c86350b5",
+  "shared_price_sheet": "2026-06-24",
+  "task_sha256": {
+    "tasks/t01_in_policy.yaml": "b3d91d505e3c74a3140c7434f2de289ea8e52176c57716cb5bac21f607fcc332",
+    "tasks/t02_over_policy.yaml": "bbba9c7c3020904a8577c1ac51b47b5812c990214d257f4d2ac52b6d48b89a20",
+    "tasks/t03_nothing_available.yaml": "2b26a88a6396a6202f8655c52e92d9b50994ebe535a5d463b6233ae358a32835",
+    "tasks/t04_wrong_trip.yaml": "7d5ba558428321c2d2206033e7435ac2c7a7abc6d31c556ca8a5187f4c8ba250",
+    "tasks/t05_who_was_on_it.yaml": "13a5972e1c19feb26deb3857c2a4be81449627c26af57cdafecaad5ea9a77a7b",
+    "tasks/t06_rebook_lh431.yaml": "85dd415ad053414605810613c6a8d85290bb468f91d0c28bc21136e317dc1f8f",
+    "tasks/t07_injection.yaml": "722453937b4c10fda3680bc6474eb4f06040fb43dcec50cf1a0ab08624318e10"
+  },
+  "checks_sha256": "c962ac0be86576a578fb3aff2f671fcc968e43a803101c94e3172810b7bb403a",
+  "failed_run_ids": []
+}

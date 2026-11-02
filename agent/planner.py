@@ -35,8 +35,10 @@ involved. Write the plan by calling submit_plan once, then stop. Rules:
   lists that earlier step in depends_on. Steps that read nothing earlier have depends_on [].
 - depends_on lists an earlier step only if this step has a "$fill" argument that reads that step's
   result. A step with no "$fill" has depends_on [].
-- Every step except the last must be used: either a later step reads its result through "$fill", or it
-  is a tool that writes a record (its result is the deliverable). Leave out any step that is neither.
+- Every step except the last must have its result read by a later step through "$fill", including
+  writes. For a batch of booking drafts, finish with list_bookings whose booking_ids come from all
+  draft results and whose count_at_least outcome checks the expected batch size. Do not invent
+  dependencies: the later call must actually use the earlier result.
 - outcome.kind is exactly one of count_at_least, field_present, status_equals, record_created.
 - outcome.field is a key of the result. A tool whose result is a list, not an object (the searches),
   has outcome.field "." (a single dot) for the whole list.

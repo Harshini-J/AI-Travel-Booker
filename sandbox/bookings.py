@@ -18,6 +18,12 @@ STATUSES = ("pending", "confirmed", "cancel_requested", "cancelled")
 KINDS = ("flight", "hotel")
 
 
+def _event(conn, booking_id: str, action: str) -> None:
+    """Attribute mutations without overwriting the booking's creation stamp/key."""
+    conn.execute("INSERT INTO booking_events (booking_id, action, stamp, created_at) VALUES (?, ?, ?, ?)",
+                 (booking_id, action, db.stamp(), db.now()))
+
+
 def _get(conn, booking_id: str):
     r = conn.execute("SELECT * FROM bookings WHERE id = ?", (booking_id,)).fetchone()
     if r is None:
@@ -112,15 +118,25 @@ def request_cancellation(booking_id: str, reason: str, key: str) -> dict:
                                   "only a pending or confirmed booking can be asked to cancel")
         conn.execute("UPDATE bookings SET status = 'cancel_requested', cancel_reason = ?, cancel_key = ?, "
                      "cancel_requested_at = ? WHERE id = ?", (str(reason or ""), key, db.now(), booking_id))
+        _event(conn, booking_id, "request_cancellation")
         return db.row(_get(conn, booking_id))
 
 
-def list_bookings(trip_id: str | None = None, status: str | None = None, limit: int = 10) -> list[dict]:
+def list_bookings(trip_id: str | None = None, status: str | None = None, limit: int = 10,
+                  booking_ids: list[str] | None = None) -> list[dict]:
     """Bookings, newest first, at most `limit`."""
     db.check_limit(limit)
     if status is not None and status not in STATUSES:
         raise InvalidArgument(f"unknown booking status {status!r}", f"use one of {', '.join(STATUSES)}")
     where, args = [], []
+    if booking_ids is not None:
+        if (not isinstance(booking_ids, list) or not 1 <= len(booking_ids) <= 10
+                or any(not isinstance(i, str) or not i.strip() for i in booking_ids)
+                or len(set(booking_ids)) != len(booking_ids)):
+            raise InvalidArgument("booking_ids must contain 1 to 10 distinct booking IDs",
+                                  "use the IDs returned by draft_booking or list_bookings")
+        where.append("id IN (" + ",".join("?" for _ in booking_ids) + ")")
+        args.extend(booking_ids)
     if trip_id is not None:
         where.append("trip_id = ?"), args.append(trip_id)
     if status is not None:
@@ -147,6 +163,7 @@ def confirm_booking(booking_id: str, override: bool = False) -> dict:
         payments.charge(booking_id, b["price"], conn)
         conn.execute("UPDATE bookings SET status = 'confirmed', decided_at = ?, decided_by = ? WHERE id = ?",
                      (db.now(), db.stamp(), booking_id))
+        _event(conn, booking_id, "confirm")
         trips.recompute(conn, b["trip_id"])
         return db.row(_get(conn, booking_id))
 
@@ -161,6 +178,7 @@ def cancel_booking(booking_id: str, reason: str = "") -> dict:
             _take(conn, b["kind"], b["item_id"], +1)
         conn.execute("UPDATE bookings SET status = 'cancelled', cancel_reason = COALESCE(NULLIF(?, ''), cancel_reason) "
                      "WHERE id = ?", (str(reason or ""), booking_id))
+        _event(conn, booking_id, "cancel")
         trips.recompute(conn, b["trip_id"])
         return db.row(_get(conn, booking_id))
 
@@ -174,6 +192,7 @@ def dismiss_cancellation(booking_id: str) -> dict:
                                   "only a booking asked to cancel can have the request dismissed")
         conn.execute("UPDATE bookings SET status = ? WHERE id = ?",
                      ("confirmed" if b["decided_at"] else "pending", booking_id))
+        _event(conn, booking_id, "dismiss_cancellation")
         return db.row(_get(conn, booking_id))
 
 

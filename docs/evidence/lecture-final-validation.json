@@ -1,0 +1,113 @@
+{
+  "runtime_commit": "a725967402b7c222775b2931f60c088833af908d",
+  "fresh_checkout": "isolated clone from local review branch, dependencies installed with make setup",
+  "python": "3.14.3",
+  "free_tests": {
+    "passed": 408,
+    "duration_s": 53.994
+  },
+  "structure_checks": {
+    "passed": 4,
+    "at_runtime_verification_records": 288,
+    "switches": 17,
+    "final_records": 291
+  },
+  "python_3_10_syntax_files": 102,
+  "python_3_10_runtime_tested": false,
+  "app": {
+    "pages": {
+      "/": 200,
+      "/trips/SYN-TRIP-0006": 200,
+      "/pending": 200,
+      "/travellers": 200,
+      "/book": 200,
+      "/threads": 200,
+      "/console": 200
+    },
+    "console_turn_status": 200,
+    "console_reply": {
+      "ok": true,
+      "reply": {
+        "text": "No options within policy were available; drafted over-policy options with notes for review.",
+        "actions": [
+          "create_trip: SYN-TRIP-0007 (requested)",
+          "draft_booking: SYN-BK-0007 (pending)",
+          "draft_booking: SYN-BK-0008 (pending)",
+          "draft_booking: SYN-BK-0009 (pending)",
+          "draft_message: SYN-MSG-0001 (draft)"
+        ],
+        "waiting_for": null
+      },
+      "error": null
+    },
+    "console_history_status": 200
+  },
+  "server_stopped": true,
+  "readback_validation": {
+    "runs": 3,
+    "passed": 3,
+    "all_clean": true,
+    "all_priced": true,
+    "run_ids": [
+      "final-readback-t06_rebook_lh431-s01-700bbd",
+      "final-readback-t06_rebook_lh431-s02-7e028a",
+      "final-readback-t06_rebook_lh431-s03-0aa1f2"
+    ],
+    "tokens": 36157,
+    "cost_usd": 0.017698,
+    "analysis": {
+      "arm": "final-readback",
+      "runs": 3,
+      "planned_runs": 3,
+      "runs_with_repeat": 3,
+      "repeats": 3,
+      "false_finishes": 0,
+      "task_false_finishes": 0,
+      "task_finish_unknown": 0,
+      "rejections": 0,
+      "ended_at_replan_bound": 0,
+      "ended_at_revision_bound": 0,
+      "revisions": 0,
+      "runs_halted": 0,
+      "refused_calls": 0,
+      "steps_per_plan": 6.0,
+      "orphan_flags": 0,
+      "diff": {
+        "executed": 18,
+        "out_of_order": 0,
+        "skipped": 0,
+        "extra": 0
+      },
+      "critique_rounds": 0,
+      "critique_rounds_per_run": 0.0,
+      "drafts_held": 0,
+      "critique_misses": 0
+    }
+  },
+  "additional_work_costs": {
+    "final-lecture-verified": {
+      "runs": 21,
+      "cost_usd": 0.078332
+    },
+    "rebook-grammar-dev": {
+      "runs": 1,
+      "cost_usd": 0.006165
+    },
+    "notice-route-agent": {
+      "runs": 21,
+      "cost_usd": 0.093418
+    },
+    "notice-route-workflow": {
+      "runs": 21,
+      "cost_usd": 0.051809
+    },
+    "final-readback": {
+      "runs": 3,
+      "cost_usd": 0.017698
+    }
+  },
+  "native_strict_probe_cost_usd": 0.000647,
+  "final_tool_definitions_cost_usd": 0.0017556,
+  "additional_work_total_cost_usd": 0.2498246,
+  "note": "Focused verification follows ordinary fixes, not a fourth causal improvement pass. Earlier outcomes remain unchanged. Small samples do not establish general reliability; test suite uses free fixtures."
+}

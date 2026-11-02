@@ -30,6 +30,9 @@ class TravelModel:
                 Usage(30, 20),
             )
 
+        if system.startswith("Generate arguments for the selected booking proposal"):
+            proposal = json.loads(messages[-1]["content"])["proposal"]
+            return result("draft_booking", {"nights": None, "note": None, **proposal})
         if tools and tools[0]["name"] == "route_request":
             payload = json.loads(messages[-1]["content"])
             text = payload["trusted_operator"].lower()
@@ -87,11 +90,15 @@ class TravelModel:
                     {"kind": "record_created", "field": "id", "value": ""},
                     [1],
                 )
+            add("list_bookings", {"booking_ids": "$fill"},
+                {"kind": "count_at_least", "field": ".", "value": "3"}, [2, 3, 4])
             return result("submit_plan", {"version": 1, "steps": steps})
         if system.startswith("Fill only"):
             data = json.loads(messages[-1]["content"])
             step = data["step"]
             args = json.loads(step["args_json"])
+            if step["tool"] == "list_bookings":
+                return result("list_bookings", {"booking_ids": [r["id"] for r in data["dependencies"].values()]})
             passengers = next(iter(data["dependencies"].values()))["passengers"]
             args["trip_id"] = passengers[step["id"] - 2]["trip_id"]
             # Use an actual replacement selected by the test fixture from sandbox data.
@@ -214,7 +221,12 @@ class TravelModel:
             ]
             final = "No options within policy were available; drafted over-policy options with notes for review."
         if self.agent_calls <= len(seq):
-            return result(*seq[self.agent_calls - 1])
+            name, args = seq[self.agent_calls - 1]
+            if name == "draft_message" and args["kind"] == "options":
+                from agent.draft_check import _items, policy_options_body
+                from sandbox import trips
+                args["body"] = policy_options_body(_items(args["body"]), trips.get_trip(args["trip_id"]))
+            return result(name, args)
         return ([{"type": "text", "text": final}], "end_turn", self.name, Usage(30, 20))
 
 

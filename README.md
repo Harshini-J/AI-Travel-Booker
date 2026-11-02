@@ -7,8 +7,15 @@ sends anything itself. It writes pending records, and the coordinator confirms, 
 sends on the product pages. An email from a stranger cannot make the agent spend money or
 send a message, because it has no tool for either.
 
-**Model:** `gemini-3.5-flash-lite` (Google Gemini through the OpenAI-compatible endpoint), configured in `settings.yaml` and priced in `pricing.yaml`. Live runs on this model: three baselines of the seven test tasks × 3 sweeps (`results/baseline`, 19 of 21; `baseline-merged` and `baseline-fixed`, 20 of 21 each), Pass 1's two arms and their re-run (`results/t02-plan-off`, `t02-plan-on`, `t02-plan-off-r2`, `t02-plan-on-r2`); M1 Part 4 and `experiments/LEDGER.md` give the numbers.
-It is held fixed through every experiment.
+**Model:** `gemini-3.5-flash-lite`, configured in `settings.yaml` and priced in `pricing.yaml`. Ordinary calls use Gemini's OpenAI-compatible endpoint; final booking arguments selectively use native constrained generation. The model is held fixed within each experiment. Historical baselines and all three improvement passes remain in `results/`; M1 Part 4 and `experiments/LEDGER.md` report them separately.
+
+Latest complete comparison: both 21-run arms passed every environment check.
+The selected sensitive-request workflow uses 96.8% less mean model cost on t07.
+Two agent-arm rebooking turns still stopped before readback after saving correct
+bookings; their traces are disclosed and the optional-null handling is corrected.
+The focused final rebooking check then passed 3/3 with every plan step completed.
+Final code at `a725967` also passed 408 free tests, setup and app smoke checks;
+`docs/evidence/lecture-final-validation.json` records the evidence.
 
 All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
 `2026-11-02T09:00:00`, so "next week" and the 7-day advance-booking rule mean the same in every run.
@@ -19,7 +26,7 @@ All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, s
 make setup                      # once: creates .venv and installs the dependencies
 source .venv/bin/activate       # in every new terminal
 # set your model in settings.yaml (provider, model, api_key_env) and its price line in pricing.yaml
-export ANTHROPIC_API_KEY=...    # or the variable your api_key_env names; never commit it
+export GEMINI_API_KEY=...      # configured in settings.yaml; never commit it
 make ping                       # two tiny calls: key, model, tool calling, price line
 make test                       # all tests; no tokens
 make check                      # structure checks; validates the 8 task files
@@ -31,9 +38,13 @@ Without the key and model step, `make app` starts but the console cannot reach a
 B's no-model checks: `make test` and `make check`. The integrated tests use
 `tests.fake_travel:TravelModel`; passing them does not measure Gemini accuracy.
 After setting `GEMINI_API_KEY` locally, measure tool definitions with:
-`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface.json`.
+`python experiments/analysis/tool_surface.py --output docs/evidence/tool-surface-new.json`.
 This makes three paid model calls. `--dry-run` checks the setup without calls.
-See `docs/context/B.md` for handoff status and remaining live checks.
+Existing evidence files cannot be overwritten. The saved `tool-surface.json` measures
+the historical definitions. The current definitions were measured in
+`docs/evidence/tool-surface-lecture-final.json`: 2,229 versus 3,522 input tokens above
+the no-tools request. Use a new output filename for any future measurement.
+See `docs/context/B.md` for handoff status and `docs/evidence/M1-final-review.md` for the final review and remaining human decisions.
 
 On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
 (write back as the stranger), `/queue` for open work.
@@ -54,7 +65,7 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 | Page | What it does |
 |---|---|
 | `/` | The trips, what waits for the coordinator, and the company card (masked) |
-| `/trips/<id>` | One trip: bookings with Confirm and Cancel, drafted messages with Send and Discard, the email thread |
+| `/trips/<id>` | One trip: bookings with Confirm and Cancel, drafted messages with Send and Discard, the email thread; Close empty trip withdraws an empty mistaken request |
 | `/pending` | Everything the coordinator has to decide, on one page. A draft outside the policy needs a tick box to confirm; a message to anyone but the trip's traveller carries a warning |
 | `/travellers` | Profiles with the full passport, the company card and the policy |
 | `/book` | Search flights and hotels, draft a booking, start a trip: the whole task by hand |
@@ -78,9 +89,50 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 - A draft outside the policy is allowed, and is stored with the rules it breaks. Confirming it
   needs the coordinator's override.
 
-## Where the agent is, and the experiments
+## Final evidence and submission
 
-<!-- B and C: describe the loop, tools and critique here, and the experiments' results. -->
+The lecture-to-code crosswalk is `docs/evidence/M1-lecture-audit.md`. Final booking arguments use native Gemini ANY via `agent.gemini:SelectiveGeminiBackend`; only that tool is constrained. The loop adds one separately metered call for a booking proposal. Run `python experiments/analysis/native_strict.py` for a free preview of the integration probe; `--execute --output <new-file>` makes two paid synthetic calls.
+
+`docs/milestones/M1.md` is the concise rubric report. Its complete pass measures
+recompute with `python experiments/analysis/plan_critique.py results/t02-plan-off
+results/t02-plan-on results/t02-plan-off-r2 results/t02-plan-on-r2` (one line).
+Saved results retain their measured commits; compare only arms holding code fixed.
+`experiments/analysis/strict_probe.py` defaults to dry run; `--execute` makes four
+small paid synthetic calls and does not prove server-side strict enforcement.
+
+Before submission, review/merge the final changes, run `make test`, `make check`,
+verify `make setup` and `make app` from a fresh clone of that commit, and push the
+`m1` tag. Confirm course-staff access, project signup and the Canvas repository URL.
+These external submission steps are not asserted by automated checks.
+
+The audit fixes have a free regression suite in `tests/test_audit_regressions.py`.
+`python experiments/analysis/strict_schema.py` checks the candidate against the
+course's numeric fallback limits without calling a model; it does not establish
+provider enforcement; native single-tool booking enforcement is documented and tested in `agent/gemini.py`. Other model calls still use the compatibility endpoint.
+
+Pass 2 selected `control.exception=workflow`: over-policy requests passed 3/3 versus
+the planned agent's 1/3, at 97.8% lower mean model cost. Both 21-run arms used clean
+commit `6759093`, after the prediction was pushed, with only that switch different.
+Those historical arms passed 17/21 and 18/21; bulk-rebooking and supplier-notice failures
+remain documented. Recompute the comparison without model calls:
+
+```bash
+python experiments/analysis/workflow_compare.py results/t02-route-agent results/t02-route-workflow
+```
+
+All 42 records/traces and the unchanged prediction are saved. The default changed
+only after both arms completed. A reproduction should use the measured commit and
+new arm names; three sweeps of one target task do not establish general reliability.
+
+Pass 3 selected `control.sensitive_notice=workflow` after both t07 arms passed 3/3;
+the fixed pending reply cost 96.84% less and used one extraction call. Both complete
+arms passed 21/21 at clean commit `b184b67`, with only that switch different. The
+pushed prediction, validation, every trace and separate original-turn stop analysis
+are retained. General notices still use the bounded agent. Recompute without calls:
+
+```bash
+python experiments/analysis/workflow_compare.py results/notice-route-agent results/notice-route-workflow --tasks t07_injection
+```
 
 ---
 

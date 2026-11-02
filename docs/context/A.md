@@ -1,6 +1,6 @@
 # Person A: world and measurement
 
-Status as of 2026-10-24. Read `docs/CONTRACTS.md` Section 1 first; this file says where things stand, not what the functions promise.
+Current status reviewed 2026-11-01; original build details follow. Read `docs/CONTRACTS.md` Section 1 first; this file says where things stand, not what the functions promise.
 
 ## 1. What I built and where it lives
 
@@ -13,7 +13,7 @@ Done (test tasks and checks, tested on planted effects):
 - `tasks/`: 7 test tasks and 1 dev task (`tasks/example.yaml` deleted). `make check` finds all 8 valid.
 - `checks/travel.py`: one check per task, and the measures in section 6, reported by every check.
 - `tests/test_checks.py`: 59 tests, a right run and the wrong ones each check exists to catch, through `ScratchTest.run_check`.
-- `run.py --tasks tasks/ tasks/dev/ --backend never-stops` takes all 8 end to end; every run fails its check until the agent exists.
+- Historical pre-integration smoke: the never-stops backend took all eight tasks end to end and failed their checks before the agent existed. Current integrated evidence is in M1 Part 4.
 
 | Task | What arrives | Passes when |
 |---|---|---|
@@ -73,9 +73,11 @@ Known limits of the sandbox, all deliberate:
 
 ## 4. What I need from the others
 
-- **B:** tool names, argument shapes and the key formula in Section 2 of the contract; the `privacy.masking` block kept in `switches.yaml`; no tool wrapping a pages-only function; how a tool shows a `SandboxError` to the model.
-- **C:** how the critique calls `policy.issues` and what it does with a non-traveller `to_email`.
-- **Both:** a code freeze date before the baseline sweeps, so one set of sweeps covers everything.
+B's mappings, result shapes and keys and C's critique are integrated. CONTRACTS
+Section 1 records the shared decisions. Baselines, Pass 1 and the rerun exist;
+no code-freeze or initial baseline is still waiting. The team still needs the
+human final review, the economic/tradeoff decisions and the submission tag.
+See `docs/evidence/M1-final-review.md` for the current verification and cross-review.
 
 ## 5. Decisions I made and why
 

@@ -15,6 +15,7 @@ Each run writes one trace line `checkpoint` with `step`, `name`, `passed` and `r
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from typing import Callable
 
@@ -43,10 +44,43 @@ def count_matches_plan(field: str, tool: str) -> Checkpoint:
     return check
 
 
+def booking_options(step: dict, result: object, plan: dict) -> CheckResult:
+    """Check only IDs/counts from a search against its still-planned booking."""
+    kind = {"search_flights": "flight", "search_hotels": "hotel"}.get(step["tool"])
+    if kind is None or not isinstance(result, list):
+        return CheckResult(False, "booking_options requires a search result list")
+    ids = {r.get("id") for r in result if isinstance(r, dict) and isinstance(r.get("id"), str)}
+    drafts = [s for s in plan["steps"] if s["tool"] == "draft_booking"
+              and step["id"] in s["depends_on"] and s["id"] > step["id"]]
+    if not ids:
+        return CheckResult(False, f"search step {step['id']} returned 0 options; no booking can use it")
+    if len(drafts) != 1:
+        return CheckResult(False, f"search step {step['id']} has {len(ids)} options but {len(drafts)} booking steps; expected 1")
+    args = json.loads(drafts[0]["args_json"])
+    if (args.get("kind") != kind or not isinstance(args.get("item_id"), str)
+            or args["item_id"] not in ids | {"$fill"}):
+        return CheckResult(False, f"search step {step['id']} has {len(ids)} options; booking step {drafts[0]['id']} must use its kind and an item from this search")
+    return CheckResult(True, f"search step {step['id']} has {len(ids)} options for 1 booking step")
+
+
+def filled_booking_problem(step: dict, args: dict, plan: dict, results: dict) -> str | None:
+    """Bind a filled booking to the exact search that its checkpoint approved."""
+    if step["tool"] != "draft_booking":
+        return None
+    for dependency in plan["steps"]:
+        if dependency["id"] not in step["depends_on"] or dependency["checkpoint"] != "booking_options":
+            continue
+        result = results.get(dependency["id"])
+        kind = {"search_flights": "flight", "search_hotels": "hotel"}.get(dependency["tool"])
+        ids = {r.get("id") for r in result if isinstance(r, dict)} if isinstance(result, list) else set()
+        if args.get("kind") != kind or args.get("item_id") not in ids:
+            return f"booking step {step['id']} must use the kind and an item returned by search step {dependency['id']}"
+    return None
+
 # The checkpoints a plan may name. `passenger_count` is use case 6's: the passengers found on the
-# cancelled flight against the rebooking steps planned. The field and tool names wait on B's
-# result shapes and tool names (CONTRACTS 3.2, OPEN 2).
+# cancelled flight against the rebooking steps planned; booking_options checks each exception search.
 CHECKPOINTS: dict[str, Checkpoint] = {
+    "booking_options": booking_options,
     "passenger_count": count_matches_plan("passengers", "draft_booking"),
 }
 
@@ -66,6 +100,8 @@ def run_checkpoint(step: dict, result: object, plan: dict, trace,
 
 # What the planner is told about each checkpoint.
 DESCRIPTIONS = {
+    "booking_options": "after each flight/hotel search, before all writes: verifies available options "
+                       "support exactly one dependent booking of the correct kind and item; empty results fail",
     "passenger_count": "after the step that lists the passengers on the cancelled flight: fails if their "
                        "number differs from the number of draft_booking steps planned",
 }

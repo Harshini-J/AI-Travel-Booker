@@ -206,3 +206,42 @@ class RegistryWritesTest(ScratchTest):
             set(booking["input_schema"]["required"]),
             set(booking["input_schema"]["properties"]),
         )
+        encoded = __import__("json").dumps(booking["input_schema"])
+        self.assertFalse(any(f'"{key}"' in encoded for key in tools.STRICT_LOCAL_KEYWORDS))
+        # Provider-schema simplification must not relax the execution boundary.
+        result = self.call(args={**self.args, "nights": 0})
+        self.assertTrue(result.is_error)
+        self.assertEqual(result.content["code"], "invalid_request")
+
+    def test_enum_case_normalizes_before_hook_and_key_but_trace_keeps_original(self):
+        args = {**self.args, "kind": "FLIGHT"}
+        hook = mock.Mock(return_value=True)
+        first = self.call(args=args, hook=hook)
+        self.assertFalse(first.is_error)
+        hook.assert_called_once_with("draft_booking", self.args)
+        self.assertEqual(args["kind"], "FLIGHT")
+        self.assertEqual(self.trace.lines()[-1]["input"]["kind"], "FLIGHT")
+        again = self.call()
+        self.assertEqual(first.content["id"], again.content["id"])
+        self.assertEqual(self.trace.lines()[-2]["key"], self.trace.lines()[-1]["key"])
+
+    def test_invalid_enum_still_cannot_write(self):
+        with mock.patch.object(registry, "_invoke") as invoke:
+            result = self.call(args={**self.args, "kind": "airplane"})
+            self.assertEqual(result.content["code"], "invalid_request")
+            invoke.assert_not_called()
+
+    def test_bad_write_result_does_not_repeat_or_hide_possible_effect(self):
+        real_write = registry.bookings.draft_booking
+        def damaged_reply(**kwargs):
+            real_write(**kwargs)
+            return {"broken": True}
+        with mock.patch.object(registry.bookings, "draft_booking", side_effect=damaged_reply) as write:
+            result = self.call()
+            self.assertEqual(result.content["code"], "invalid_result")
+            self.assertIn("may already have happened", result.content["fix"])
+            write.assert_called_once()
+        matching = [b for b in bookings.list_bookings(trip_id=self.args["trip_id"])
+                    if b["item_id"] == self.args["item_id"]]
+        self.assertEqual(len(matching), 1)
+        self.assertEqual(self.call().content["id"], matching[0]["id"])

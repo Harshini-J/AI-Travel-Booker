@@ -34,6 +34,10 @@ class CritiqueWiringTest(DraftBase):
         r = self.send(self.bad_flight, FakeClient([self.good_flight]))
         self.assertFalse(r.is_error, str(r))
         self.assertEqual([m["body"] for m in self.messages()], [self.good_flight])
+        rounds = [line for line in read_trace(self.path) if line["type"] == "critique"]
+        self.assertEqual([r["changed_fields"] for r in rounds], [[], ["body"]])
+        self.assertEqual([r["change_basis"] for r in rounds], ["initial", "previous_round"])
+        self.assertNotIn(self.good_flight, str(rounds))
 
     def test_a_draft_still_failing_at_the_bound_writes_nothing_and_ends_the_run(self):
         r = self.send(self.bad_flight, FakeClient([self.bad_flight] * (K.ROUND_BOUND - 1)))

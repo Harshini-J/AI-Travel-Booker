@@ -14,10 +14,10 @@ class ExceptionPlanTest(unittest.TestCase):
         self.assertTrue(A.plan_enabled("exception", configured.__getitem__))
         self.assertFalse(A.plan_enabled("exception", lambda name: "off"))
 
-    def test_rebook_keeps_its_checkpoint_and_exception_needs_none(self):
+    def test_both_planned_use_cases_require_checkpoints(self):
         self.assertTrue(planned.USE_CASES["rebook"]["checkpoints"])
-        self.assertFalse(planned.USE_CASES["exception"]["checkpoints"])
-        self.assertEqual(planned.USE_CASES["rebook"]["guidance"], "")
+        self.assertTrue(planned.USE_CASES["exception"]["checkpoints"])
+        self.assertIn("list_bookings", planned.USE_CASES["rebook"]["guidance"])
         with self.assertRaises(KeyError):
             planned.USE_CASES["nothing"]
 
