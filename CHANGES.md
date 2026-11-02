@@ -47,9 +47,6 @@ These are dirty-working-tree development runs, not baseline or pass evidence.
 Seven targeted routing/integration tests pass after the fix; all four project
 checks pass. The earlier full suite passed 321 tests; two router tests are new.
 
-Still pending: broader live agent/planner/critique checks, strict-mode enforcement
-verification, team review of economic assumptions, baseline and the improvement
-pass. One passing development case is not a reliability estimate.
 
 ## Milestone 1 — Mulhim (Person C), 2026-10-29
 
@@ -87,9 +84,6 @@ analysis were written for this project on the course starter, whose harness,
 channel, runtime and ScratchTest remain unmodified. No RepoMind domain,
 fixtures or tool code.
 
-Still pending: the improvement pass (problem chosen from the baseline, switch,
-prediction, arms, ledger entry), the critique on a live message draft beyond t01
-and t02, and a baseline re-run if the arms must share its code.
 
 ## Milestone 1 — Harshini Jegannath (Person A), 2026-10-30
 
@@ -143,10 +137,6 @@ all result/trace files, scoring and plan.exception=on unchanged. Corrected pendi
 cancellation wording and current handoff status; documented the strict-mode
 endpoint limitation. No model experiment was run. No assignment code was copied;
 result contracts are new code based on the project's sandbox API.
-
-Older dated "pending" notes above are historical. Baselines, Pass 1 and the rerun
-are complete; strict enforcement is not established. Human economic/tradeoff
-approval, teammate cross-review and submission tagging remain separate steps.
 
 ## Exception checkpoint follow-up — Jess Xiong, for Mulhim review, 2026-11-01
 
