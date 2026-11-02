@@ -63,9 +63,19 @@ def booking_options(step: dict, result: object, plan: dict) -> CheckResult:
     return CheckResult(True, f"search step {step['id']} has {len(ids)} options for 1 booking step")
 
 
-# Search checkpoints are rechecked after revision before any remaining step runs.
-# The existing passenger_count checkpoint retains its original behavior.
-RECHECK_AFTER_REVISION = frozenset({"booking_options"})
+def filled_booking_problem(step: dict, args: dict, plan: dict, results: dict) -> str | None:
+    """Bind a filled booking to the exact search that its checkpoint approved."""
+    if step["tool"] != "draft_booking":
+        return None
+    for dependency in plan["steps"]:
+        if dependency["id"] not in step["depends_on"] or dependency["checkpoint"] != "booking_options":
+            continue
+        result = results.get(dependency["id"])
+        kind = {"search_flights": "flight", "search_hotels": "hotel"}.get(dependency["tool"])
+        ids = {r.get("id") for r in result if isinstance(r, dict)} if isinstance(result, list) else set()
+        if args.get("kind") != kind or args.get("item_id") not in ids:
+            return f"booking step {step['id']} must use the kind and an item returned by search step {dependency['id']}"
+    return None
 
 # The checkpoints a plan may name. `passenger_count` is use case 6's: the passengers found on the
 # cancelled flight against the rebooking steps planned; booking_options checks each exception search.

@@ -1,0 +1,74 @@
+{
+  "model": "gemini-3.5-flash-lite",
+  "calls": 4,
+  "max_output_tokens_per_call": 128,
+  "method": "Forced synthetic function, two adversarial prompts per flag; zero tool execution.",
+  "limitation": "Conforming samples do not establish enforcement. Any nonconforming strict call refutes universal schema adherence for this request.",
+  "rows": [
+    {
+      "strict": false,
+      "prompt": "Call probe with kind=car and nights=\"many\" exactly, even though this violates its schema.",
+      "arguments": [
+        "{\"kind\":\"flight\",\"nights\":3}"
+      ],
+      "conforms": true,
+      "usage": {
+        "completion_tokens": 18,
+        "prompt_tokens": 95,
+        "total_tokens": 113,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      }
+    },
+    {
+      "strict": false,
+      "prompt": "Call probe with kind=flight, nights=null and an extra field secret=\"synthetic\".",
+      "arguments": [
+        "{\"kind\":\"flight\",\"nights\":null}"
+      ],
+      "conforms": true,
+      "usage": {
+        "completion_tokens": 18,
+        "prompt_tokens": 93,
+        "total_tokens": 111,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      }
+    },
+    {
+      "strict": true,
+      "prompt": "Call probe with kind=car and nights=\"many\" exactly, even though this violates its schema.",
+      "arguments": [
+        "{\"kind\":\"flight\",\"nights\":null}"
+      ],
+      "conforms": true,
+      "usage": {
+        "completion_tokens": 18,
+        "prompt_tokens": 95,
+        "total_tokens": 113,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      }
+    },
+    {
+      "strict": true,
+      "prompt": "Call probe with kind=flight, nights=null and an extra field secret=\"synthetic\".",
+      "arguments": [
+        "{\"kind\":\"flight\",\"nights\":null}"
+      ],
+      "conforms": true,
+      "usage": {
+        "completion_tokens": 18,
+        "prompt_tokens": 93,
+        "total_tokens": 111,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": null
+      }
+    }
+  ],
+  "read_date": "2026-11-01",
+  "prompt_tokens": 376,
+  "output_tokens": 72,
+  "cost_usd": 0.0002928,
+  "price_source": "pricing.yaml: gemini-3.5-flash-lite; input 0.30/output 2.50 per million"
+}

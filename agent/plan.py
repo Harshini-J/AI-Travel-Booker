@@ -72,7 +72,7 @@ def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
     the steps it keeps are done. If `checkpoints` is given, a step may name only one of them.
     `require_checkpoint` is True for a use case that must have at least one checkpoint in its plan.
     """
-    known, effects = set(known_tools), set(effect_tools)
+    known = set(known_tools)
     named = None if checkpoints is None else set(checkpoints)
     if not isinstance(plan, dict) or set(plan) != {"version", "steps"}:
         return ["the plan must be an object with exactly 'version' and 'steps'"]
@@ -163,9 +163,9 @@ def validate_plan(plan, known_tools: Iterable[str], limit: StepLimit,
         problems.append("the plan has no checkpoint; name one on a step whose result a code check can test")
 
     for index, step in enumerate(steps[:-1], start=1):
-        if (isinstance(step, dict) and index not in used and step.get("tool") not in effects
+        if (isinstance(step, dict) and index not in used
                 and step.get("tool") in known):
-            problems.append(f"step {index}: orphan; no later step uses its result and {step['tool']} is not an effect")
+            problems.append(f"step {index}: orphan; no later step uses its result")
     return problems
 
 

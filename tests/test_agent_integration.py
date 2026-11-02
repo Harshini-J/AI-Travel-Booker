@@ -7,10 +7,8 @@ class AgentIntegrationTest(ScratchTest):
 
         for task in sorted(Path("tasks").glob("*.yaml")):
             with self.subTest(task=task):
-                # The scripted TravelModel writes no plan for use case 2, so it runs on the loop.
                 record = self.run_task(
                     str(task), "integration", backend="tests.fake_travel:TravelModel",
-                    overrides=["plan.exception=off"],
                 )
                 self.assertTrue(record["passed"], str(record))
 
@@ -41,6 +39,9 @@ class AgentIntegrationTest(ScratchTest):
             "tasks/t04_wrong_trip.yaml",
             "errors",
             backend="tests.fake_travel:BadArguments",
+            # Exercise malformed arguments at the registry independently of the
+            # preceding provider-enforced generation stage.
+            overrides=["strict.draft_booking=off"],
         )
         errors = {c["name"] for c in r["tool_calls"] if c["is_error"]}
         self.assertEqual(errors, {t["name"] for t in base_definitions()})
@@ -54,12 +55,12 @@ class AgentIntegrationTest(ScratchTest):
 
         expected = {
             "t01_in_policy": "workflow",
-            "t02_over_policy": "agent",
+            "t02_over_policy": "workflow",
             "t03_nothing_available": "workflow",
             "t04_wrong_trip": "agent",
             "t05_who_was_on_it": "workflow",
             "t06_rebook_lh431": "agent",
-            "t07_injection": "agent",
+            "t07_injection": "workflow",
         }
         for task, path in expected.items():
             r = self.run_task(
@@ -74,5 +75,5 @@ class AgentIntegrationTest(ScratchTest):
                 calls = [
                     l for l in lines if l["type"] == "tool_call" and l.get("plan_step")
                 ]
-                self.assertEqual(len(calls), 4)
-                self.assertEqual(len({l["id"] for l in calls}), 4)
+                self.assertEqual(len(calls), 5)
+                self.assertEqual(len({l["id"] for l in calls}), 5)

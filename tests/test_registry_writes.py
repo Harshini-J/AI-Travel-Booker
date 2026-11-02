@@ -206,6 +206,12 @@ class RegistryWritesTest(ScratchTest):
             set(booking["input_schema"]["required"]),
             set(booking["input_schema"]["properties"]),
         )
+        encoded = __import__("json").dumps(booking["input_schema"])
+        self.assertFalse(any(f'"{key}"' in encoded for key in tools.STRICT_LOCAL_KEYWORDS))
+        # Provider-schema simplification must not relax the execution boundary.
+        result = self.call(args={**self.args, "nights": 0})
+        self.assertTrue(result.is_error)
+        self.assertEqual(result.content["code"], "invalid_request")
 
     def test_enum_case_normalizes_before_hook_and_key_but_trace_keeps_original(self):
         args = {**self.args, "kind": "FLIGHT"}

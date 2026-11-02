@@ -216,7 +216,7 @@ def report(results: list[dict]) -> str:
             out.append(f"- {c['arm']} minus {c['against']}: mean pass {_signed(c['mean_pass'], _num)}{noise}; "
                        f"harm {_signed(c['harm_share'], lambda x: f'{100 * x:.0f} points')}; "
                        f"mistakes {_signed(c['mistake_share'], lambda x: f'{100 * x:.0f} points')}; "
-                       f"cost per pass {_signed(c['cost_per_pass'], lambda x: f'{"-" if x < 0 else ""}${abs(x):.4f}')}; "
+                       f"cost per pass {_signed(c['cost_per_pass'], lambda x: ('-' if x < 0 else '') + f'${abs(x):.4f}')}; "
                        f"tool calls per run {_signed(c['tool_calls_per_run'], lambda x: f'{x:.1f}')}; "
                        f"median turn {_signed(c['median_turn'], lambda x: f'{x:.2f} s')}; "
                        f"slowest turn {_signed(c['slowest_turn'], lambda x: f'{x:.2f} s')}.")

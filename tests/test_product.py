@@ -246,3 +246,28 @@ class TheAgentCannotReachThemTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CloseEmptyTripTest(ProductTest):
+    def test_operator_can_close_empty_trip_but_get_cannot(self):
+        trip = self.maya_trip()
+        url = f"/trips/{trip['id']}/close"
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(trips.get_trip(trip["id"])["status"], "requested")
+        self.post(url)
+        self.assertEqual(trips.get_trip(trip["id"])["status"], "cancelled")
+        self.assertEqual(trips.get_trip(trip["id"])["stamp"], "manual")
+        self.assertNotIn(trip["id"], self.client.get("/pending").text)
+        self.post(url)  # repeated click is harmless
+        self.assertEqual(trips.get_trip(trip["id"])["key"], "k-trip")
+
+    def test_trip_with_a_booking_or_message_cannot_be_closed(self):
+        trip = self.maya_trip()
+        drafts.draft_message("reply", "maya.chen@syn-corp.example", "Review me", "close-message", trip_id=trip["id"])
+        response = self.post(f"/trips/{trip['id']}/close")
+        self.assertIn("trip is not empty", response.text)
+        self.assertEqual(trips.get_trip(trip["id"])["status"], "requested")
+        # Seeded trip has bookings; the shortcut must not cancel or refund them.
+        before = trips.get_trip("SYN-TRIP-0006")
+        self.post("/trips/SYN-TRIP-0006/close")
+        self.assertEqual(trips.get_trip("SYN-TRIP-0006"), before)

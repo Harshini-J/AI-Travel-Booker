@@ -62,7 +62,9 @@ class ExceptionModel(TravelModel):
                 args["item_id"] = next(v for v in deps.values() if isinstance(v, list))[0]["id"]
             else:
                 args["to_email"] = deps["1"]["email"]
-                args["body"] = "Outside policy proposals: " + ", ".join(deps[str(i)]["item_id"] for i in (6,7,8))
+                from agent.draft_check import policy_options_body
+                args["body"] = policy_options_body([(deps[str(i)]["kind"], deps[str(i)]["item_id"])
+                                                   for i in (6,7,8)], deps["5"])
             return tool_response(step["tool"], args)
         return super().create(system=system, messages=messages, tools=tools)
 
@@ -76,7 +78,7 @@ class MissingCheckpoint(ExceptionModel): mode = "missing"
 class ExceptionCheckpointTest(ScratchTest):
     def run_model(self, name="ExceptionModel"):
         record = self.run_task("tasks/t02_over_policy.yaml", "checkpoint",
-            backend=f"{__name__}:{name}", overrides=["plan.exception=on"])
+            backend=f"{__name__}:{name}", overrides=["control.exception=agent", "plan.exception=on"])
         return record, read_trace(record["trace"])
 
     def writes(self, lines):

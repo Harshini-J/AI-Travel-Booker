@@ -32,6 +32,23 @@ def t(name, description, props, required=None):
 
 ID = lambda label: s(label + " exact SYN- ID from a lookup.", maxLength=100)
 DATE = lambda: s("YYYY-MM-DD", maxLength=10)
+# Assignment 3 Part A fallback limits keep these at the local boundary, not
+# in the strict provider schema. The registry always uses base_definitions().
+STRICT_LOCAL_KEYWORDS = frozenset({
+    "minLength", "maxLength", "pattern", "format", "minimum", "maximum", "exclusiveMinimum",
+    "exclusiveMaximum", "multipleOf", "minItems", "maxItems", "uniqueItems", "minProperties",
+    "maxProperties", "patternProperties", "propertyNames", "contains", "minContains", "maxContains",
+})
+
+
+def _strict_schema(value):
+    if isinstance(value, dict):
+        return {k: _strict_schema(v) for k, v in value.items() if k not in STRICT_LOCAL_KEYWORDS}
+    if isinstance(value, list):
+        return [_strict_schema(v) for v in value]
+    return value
+
+
 TOOLS = [
     t(
         "search_flights",
@@ -105,10 +122,12 @@ TOOLS = [
     ),
     t(
         "list_bookings",
-        "Read up to 10 bookings newest first, optionally filtered.",
+        "Read up to 10 bookings newest first, optionally filtered. For batch write readback, pass booking_ids from the draft results; missing IDs are omitted, so compare the returned IDs/count with the requested set.",
         {
             "trip_id": s("Trip ID or null", True, maxLength=100),
             "status": s("Booking status or null", True, maxLength=30),
+            "booking_ids": {"type": "array", "items": ID("Booking"), "minItems": 1,
+                            "maxItems": 10, "uniqueItems": True},
         },
         [],
     ),
@@ -163,7 +182,7 @@ TOOLS = [
     ),
     t(
         "draft_message",
-        "Save draft for human sending; never sends. Include flight/hotel IDs and flag policy exceptions. Options/itinerary critique runs when enabled; held drafts stop the turn without writing. One draft per thread/kind/recipient per run, even after rewording.",
+        "Save draft for human sending; never sends. Reply/question recipients must match the incoming thread correspondent; operator updates belong in the console. Include flight/hotel IDs and flag policy exceptions. Options/itinerary critique runs when enabled; held drafts stop the turn without writing. One draft per thread/kind/recipient per run, even after rewording.",
         {
             "kind": s(enum=["options", "itinerary", "question", "reply"]),
             "to_email": s("Recipient email", maxLength=254),
@@ -250,6 +269,7 @@ def definitions(*, switch=None, first_draft=False):
                         dict.fromkeys((ty if isinstance(ty, list) else [ty]) + ["null"])
                     )
             sc["required"] = list(sc["properties"])
+            tool["input_schema"] = _strict_schema(sc)
     return result
 
 

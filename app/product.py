@@ -149,6 +149,11 @@ def confirm(booking_id: str, override: str = Form(""), next: str = Form("/pendin
                 bookings.confirm_booking, booking_id, override=bool(override))
 
 
+@router.post("/trips/{trip_id}/close")
+def close_empty_trip(trip_id: str):
+    return _act("/pending", f"Closed empty trip {trip_id}.", trips.close_empty_trip, trip_id)
+
+
 @router.post("/bookings/{booking_id}/cancel")
 def cancel(booking_id: str, reason: str = Form(""), next: str = Form("/pending")):
     return _act(_back(next), f"Cancelled {booking_id}.", bookings.cancel_booking, booking_id, reason)

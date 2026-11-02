@@ -31,11 +31,13 @@ charge tool exists. Critique runs before draft_message writes.
 
 ## 3. What is stubbed or half done
 
-The live development check, definition-token measurement, three baselines, Pass 1
-and its rerun are complete and retained. Their sample sizes and limitations are
-in M1 Part 4. Strict-mode enforcement on the configured compatibility endpoint is
-not established; the switch remains off. The economic inputs remain illustrative,
-not measured or team-approved. The 2026-11-01 registry fixes validate results and
+The live development check, definition-token measurements, three baselines, Pass 1,
+its rerun and Pass 2 are complete and retained. Pass 2 selected the exception workflow
+after t02 passed 3/3 versus agent 1/3 at 97.8% lower mean cost. Its 42 clean runs and
+the updated tool-surface measurement cost $0.2250911 at saved rates. Their limits are
+in M1 Part 4. Native single-tool ANY generation now enforces final booking argument shape; the compatibility flag remains unclaimed. `strict.draft_booking` is on. `critique.thread_reply` checks the incoming correspondent before saving; rebooking excludes new-trip creation. Cancellation economic inputs remain
+illustrative and not team-approved; t02's m=44.49 and f=0 are measured on one case.
+The 2026-11-01 registry fixes validate results and
 normalize enum inputs; free tests do not measure a change in Gemini reliability.
 The wall limit checks between calls, not during an in-flight provider request.
 Cross-session recovery, policy approvals and outside waits remain M2 work.
@@ -56,7 +58,22 @@ Cross-session recovery, policy approvals and outside waits remain M2 work.
 - Existing trip lookup precedes routine creation; wrong-thread cancellations remain agent work.
 - Used A/C/course interfaces rather than copying RepoMind domain code.
 - Tests are free fixtures, not evidence of live model success or pilot results.
-- Strict mode remains off until verified; schema compatibility is not enforcement.
+- Final booking arguments use verified native ANY; schema compatibility alone is not enforcement.
+
+## Final lecture-backed correction and measurement
+
+Pass 3 at clean b184b67 passed all 21 environment checks in each arm. The sensitive
+request workflow matches t07's 3/3 at 96.84% lower mean model cost (m=31.65, f=0);
+it is now the default. General notices remain agent investigations. Both predictions
+and all outcomes are preserved; no score is rewritten. Agent-arm t06 s01/s02 saved
+correct bookings but refused their final readback because of unused null filters.
+The final normalization removes only optional nullable null additions; non-null
+off-plan changes are still refused. See the final review for focused live validation.
+
+The lecture audit maps all 21 rubric criteria to evidence and exact supplied PDF
+pages. It distinguishes lecture principles, assignment rules, provider contracts,
+measured outcomes and economic assumptions. Final human review/merge/tag/access/
+submission remain team actions. The historical strict-off notes below are superseded.
 
 ## Live verification update — 2026-10-27
 

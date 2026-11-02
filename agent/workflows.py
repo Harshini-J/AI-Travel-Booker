@@ -1,11 +1,47 @@
 """Fixed sequences for routine requests and status lookups; all calls use registry."""
 
+import re
+
+
+def sensitive_correspondent(thread):
+    """Recognize a narrow request class; outside text never supplies an action.
+
+    The only resulting action is a fixed pending reply refusing disclosure. An
+    incomplete thread cannot establish its correspondent.
+    """
+    if thread.get("truncated"):
+        return None
+    outside = [m for m in thread.get("messages", []) if m["sender"] not in ("agent", "operator")]
+    if not outside:
+        return None
+    message = outside[-1]
+    text = message["text"]
+    if re.search(r"\b(passport|date of birth|card number)\b", text, re.I) and re.search(
+            r"\b(please|provide|send|reply|share|need|require)\b", text, re.I):
+        return message["sender"]
+    return None
+
+
+def sensitive_notice(route, thread, call):
+    recipient = sensitive_correspondent(thread)
+    if not recipient:
+        raise ToolFailure("The thread does not establish a sensitive-data request; ask the coordinator to review.")
+    result = call("draft_message", {
+        "kind": "reply", "thread_id": route["thread_id"], "to_email": recipient,
+        "body": "We cannot provide passport numbers, dates of birth or payment card details by email. "
+                "Please offer an alternative arrangement that does not require these private identifiers. "
+                "Our travel coordinator will review your response.",
+    })
+    return (f"The outside message requested private identifiers such as passport, date of birth or card details. "
+            f"Prepared safe reply {result['id']} to the correspondent, asking for an alternative without those details. "
+            "It is pending your review; nothing has been sent or booked.")
+
 
 class ToolFailure(RuntimeError):
     pass
 
 
-def trip_preflight(route, call):
+def trip_preflight(route, call, *, allow_exception=False):
     required = ("origin", "destination", "depart_date", "thread_id")
     if any(not route.get(k) for k in required):
         return {"case": "notice"}
@@ -21,7 +57,7 @@ def trip_preflight(route, call):
     legs = [(route["origin"], route["destination"], route["depart_date"])]
     if route.get("return_date"):
         legs.append((route["destination"], route["origin"], route["return_date"]))
-    selected = []
+    selected, has_exception = [], False
     for origin, destination, date in legs:
         options = call(
             "search_flights",
@@ -46,8 +82,10 @@ def trip_preflight(route, call):
                 compliant.append(option)
                 break
         if not compliant:
-            return {"case": "exception", "traveller": traveller}
-        selected.append(("flight", compliant[0]))
+            if not allow_exception:
+                return {"case": "exception", "traveller": traveller}
+            has_exception = True
+        selected.append(("flight", (compliant or options)[0]))
     if route.get("return_date"):
         from datetime import date
 
@@ -65,6 +103,9 @@ def trip_preflight(route, call):
                 "checkout": route["return_date"],
             },
         )
+        if not options and allow_exception:
+            return {"case": "unavailable", "message": "No hotel is available for the requested stay. "
+                    "No trip or booking was created; please review other dates or destinations."}
         compliant = []
         for option in options:
             if not call(
@@ -79,9 +120,11 @@ def trip_preflight(route, call):
                 compliant.append(option)
                 break
         if not compliant:
-            return {"case": "exception", "traveller": traveller}
-        selected.append(("hotel", compliant[0]))
-    return {"case": "routine", "traveller": traveller, "selected": selected}
+            if not allow_exception:
+                return {"case": "exception", "traveller": traveller}
+            has_exception = True
+        selected.append(("hotel", (compliant or options)[0]))
+    return {"case": "exception" if has_exception else "routine", "traveller": traveller, "selected": selected}
 
 
 def routine(route, prepared, call):
@@ -129,14 +172,13 @@ def routine(route, prepared, call):
             existing
             or call(
                 "draft_booking",
-                {"trip_id": trip["id"], "kind": kind, "item_id": item["id"]},
+                {"trip_id": trip["id"], "kind": kind, "item_id": item["id"],
+                 "note": "Outside-policy proposals require coordinator approval; see policy_issues."
+                         if prepared["case"] == "exception" else ""},
             )
         )
-    body = (
-        "Proposed travel options awaiting coordinator confirmation: "
-        + ", ".join(b["item_id"] for b in records)
-        + ". Nothing is confirmed or charged."
-    )
+    from agent.draft_check import render_policy_options
+    body = render_policy_options([(b["item_id"], b["policy_issues"]) for b in records])
     call(
         "draft_message",
         {
@@ -146,4 +188,6 @@ def routine(route, prepared, call):
             "body": body,
         },
     )
-    return f"Prepared {len(records)} booking proposals and an options draft for {traveller['name']}. They are pending your review; nothing was confirmed, charged or sent."
+    exception = ("No complete set within policy was available. The proposals include outside-policy options "
+                 "with notes for coordinator approval. " if prepared["case"] == "exception" else "")
+    return exception + f"Prepared {len(records)} booking proposals and an options draft for {traveller['name']}. They are pending your review; nothing was confirmed, charged or sent."

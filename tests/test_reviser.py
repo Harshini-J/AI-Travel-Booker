@@ -9,8 +9,8 @@ from agent import reviser as R
 from tests.test_plan_validator import FakeTrace, good, step
 from tests.test_planner import FakeClient, TOOLS as TOOL_LIST, TraceWithModelCalls
 
-TOOLS = {t["name"] for t in TOOL_LIST}
-LIMIT = P.StepLimit(6, "one search and one draft per record, plus the listing")
+TOOLS = {t["name"] for t in TOOL_LIST} | {"list_bookings"}
+LIMIT = P.StepLimit(6, "one search and one draft per record, plus the listing and final readback")
 
 
 def plan_with_checkpoint():
@@ -42,6 +42,11 @@ def revised_plan(old, extra_records=2):
         new["steps"] += [step(n, "search_flights", {"request": "$fill"}, [1]),
                          step(n + 1, "draft_booking", {"flight": "$fill"}, [n], outcome={
                              "kind": "record_created", "field": "id", "value": ""})]
+    drafts = [s["id"] for s in new["steps"] if s["tool"] == "draft_booking"]
+    new["steps"].append(step(len(new["steps"]) + 1, "list_bookings",
+                             {"booking_ids": "$fill"}, drafts,
+                             outcome={"kind": "count_at_least", "field": "bookings",
+                                      "value": str(extra_records)}))
     return new
 
 
@@ -172,7 +177,7 @@ class ReviserTest(unittest.TestCase):
         self.assertEqual(trace.lines[-1]["terminal_reason"], "plan_rejected")
 
     def test_a_revision_over_the_step_limit_is_rejected(self):
-        client = FakeClient([revised_plan(old_plan(), extra_records=3)] * P.REPLAN_BOUND)  # 7 steps, limit 6
+        client = FakeClient([revised_plan(old_plan(), extra_records=3)] * P.REPLAN_BOUND)  # 8 steps, limit 6
         result, _ = revise(client)
         self.assertFalse(result.ok)
         self.assertTrue(any("over the limit" in p for p in result.problems))

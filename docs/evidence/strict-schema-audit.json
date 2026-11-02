@@ -1,0 +1,26 @@
+{
+  "source": "https://github.com/jxiong321/agentic-ai-homework-3/blob/06d64142ff3dd8dd875bbb9cf75113b5fd40582a/tools/audit_limits.yaml",
+  "source_limits_read": "2026-08",
+  "read_date": "2026-11-01",
+  "limits": {
+    "strict_tools": 20,
+    "optional_params": 0,
+    "union_params": 16,
+    "properties_per_tool": 100,
+    "object_depth": 5
+  },
+  "candidate_tools": 1,
+  "counts": {
+    "draft_booking": {
+      "properties": 5,
+      "optional_params": 0,
+      "union_params": 2,
+      "object_depth": 1,
+      "open_objects": 0,
+      "unsupported_keywords": []
+    }
+  },
+  "fits_fallback": true,
+  "active_strict_tools": 0,
+  "limitation": "This is a local course-budget audit, not a provider enforcement test."
+}

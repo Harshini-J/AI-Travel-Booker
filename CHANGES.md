@@ -151,3 +151,128 @@ revisions, unchanged revisions reaching the bound, empty searches, and missing
 checkpoints, plus placement and untrusted-text checks. No historical experiments,
 scoring, prediction, switch settings or paid calls changed. This is an ordinary
 rubric-compliance fix; existing Pass 1 measurements do not measure the new code.
+
+
+## Milestone 1 rubric completion — Jess Xiong with Codex, 2026-11-01
+
+Authorized cross-section fixes: analysis now sums non-null per-turn plan audits,
+retains the literal final-run false-finish measure while separately reporting the
+original task turn (unknown when evidence is missing), and counts revision bounds.
+Critique events record changed fields compared with the preceding checked draft.
+Added an operator-only POST to close an empty trip, preserving history/key and
+refusing trips with bookings or messages; no new agent capability.
+
+Reworked M1 into a shorter report with complete per-step inventories, a combined
+per-tool/action grid, explicit gate calculations/source assumptions, all reported-arm
+failures, ordered planned-failure diagnostics and recomputed pass measures. Corrected
+stale contradictions. Historical predictions, results, checks and switches are unchanged.
+The four-call synthetic strict probe cost $0.0002928 at saved rates; both flags
+conformed, so enforcement remains unproven and strict stays off. No new travel
+success-rate measurement or completed teammate review is claimed. No additional
+assignment code was reused. Regression tests cover follow-up masking, multi-turn
+audits, revision-bound accounting, critique changes and operator undo guards.
+
+## Independent audit fixes — Jess Xiong with Codex, 2026-11-01
+
+Closed the reproduced false passes: t07 now requires a real London replacement
+or a pending reply to the supplier, and rejects wrong-city/duplicate records and
+date-of-birth disclosures. Over-policy options messages must use a complete body
+generated from sandbox policy facts; a policy keyword or a contradictory compliance
+claim cannot pass critique. All completed checkpoints are rechecked after revision,
+and filled booking IDs must belong to the search their checkpoint approved.
+
+Removed the write-step orphan exemption and added batch booking-ID readback for
+plans. Booking status mutations now append run/session/manual-attributed events;
+cancellation checks use them without changing creation stamps or replay keys.
+Repaired analysis syntax for Python 3.10/3.11. These are ordinary compliance fixes,
+with negative regression tests, not retroactive changes to measured outcomes.
+
+Built a fixed exception workflow behind control.exception for Pass 2, with one
+extraction call and code-controlled policy selection/drafts. Its prediction and
+analysis are prepared; both measured arms remain pending. Default settings stay
+unchanged. Historical results and the entire prior ledger text are preserved.
+
+Corrected the report's baseline turn count to 39; replaced an unverifiable A2
+citation with Jess's pinned, verified report and actual figures. Counted the strict
+candidate against A3's numeric fallback limits and removed unsupported keywords
+from its provider schema while retaining local validation. This establishes schema
+fit, not compatibility-endpoint enforcement. No assignment implementation was copied;
+the A2/A3 material supplies evidence/limits only. The changed list_bookings definition
+requires a fresh paid cost measurement; the script now refuses evidence overwrite.
+
+Validation: 394 free tests pass (48.601s), all four structure checks pass, 99 Python
+files parse with Python 3.10 grammar, and historical pass analysis recomputes.
+These tests do not establish current Gemini reliability. No paid calls, merge,
+submission tag, teammate message or external submission was performed.
+
+## Pass 2 execution and verdict — Jess Xiong with Codex, 2026-11-01
+
+Jess authorized the 42 paid comparison runs, three definition-cost calls, and private
+loading of the existing credential without display/logging. Both arms ran clean
+commit 6759093, after prediction 6d8237c was verified on GitHub. Only control.exception
+differed. No code or scoring changed between arms, and no outcome was discarded.
+All 42 records/traces are saved; earlier predictions/results remain intact.
+
+Target t02: agent 1/3 versus workflow 3/3, mean cost $0.02021367 versus $0.00045433,
+m=44.49, f=0, two versus one tool-name sequences. Every targeted prediction held
+in this small sample. Selected control.exception=workflow after the comparison;
+plan.exception remains on but is unused there. Regression tests now exercise the
+default workflow and explicitly select the alternative agent for its checkpoint tests.
+All 394 free tests pass (50.724s) after the default change.
+
+Whole arms pass 17/21 versus 18/21, with remaining t06/t07 failures disclosed by
+run and trace line. The report now uses a current six-step rebooking trace with
+final batch readback. New tool-cost evidence reports 2,229 versus 3,532 definition
+tokens (+1,303). Total cost of the approved work is $0.2250911 at saved rates.
+No new assignment code was reused. Strict enforcement, human review and submission
+steps remain open; no merge, tag, teammate message or submission was performed.
+
+## Remaining issues and lecture audit — Jess Xiong with Codex, 2026-11-01
+
+Ordinary post-pass corrections: verify thread reply/question recipients against
+incoming channel metadata, revise recipient/body at most twice, and hold failures
+before writing. Key the final corrected recipient so replay creates one effect.
+Reject wrong-city hotel drafts at the registry. Rebooking supplies existing trip
+IDs/date, removes create_trip from the available plan tools and explains optional
+flight fields and batch readback. Existing executor/checkpoint protections remain.
+
+Add SelectiveGeminiBackend: final draft_booking arguments use documented native
+ANY constrained generation on that tool alone. The planned fill already makes one
+selected-tool call; the unplanned loop logs/meters an additional strict argument
+call and refuses changed trip/kind/item identity. Other requests retain the
+compatibility endpoint. Count thinking/cached tokens; reject incomplete/malformed
+responses before execution. Explicit httpx dependency. Strict default is now on;
+new critique.thread_reply=external has its introduction date. Native integration
+probes passed 2/2 without tool execution; schema-budget counts fit the course fallback.
+
+Checked design rationales against the three supplied lecture PDFs, including
+visual inspection of gate/grid/strict-schema diagrams; added a PDF-page/title
+crosswalk and distinguished lecture rules, assignment requirements, project
+measurements and economic assumptions. Historical experiments are unchanged.
+A final three-sweep, seven-task validation arm will retain every outcome; it is not
+a new causal comparison because these are multiple ordinary fixes.
+
+The first complete verification at 4f591b5 passed 17/21; every record is retained
+in final-lecture-verified. All three t06 failures changed a fixed null note into
+text; final strict fill schemas now constrain immutable values before generation,
+while the executor still checks them. One t07 run exhausted the token budget before
+its otherwise correctly addressed reply. Pass 3 therefore tests the lecture-backed
+split of private-identifier requests into a fixed safe-reply workflow; general
+notices remain investigations. Its prediction is recorded before either arm runs.
+
+Pass 3 completed on clean b184b67, after remote prediction verification: both arms
+pass 21/21 environment checks; t07 passes 3/3 in both and the workflow costs 96.84%
+less (m=31.65, f=0), using one model call. Select the workflow after measurement.
+Retain all 42 records/traces and complete plan/critique summaries. Two agent-arm
+t06 turns correctly draft bookings but stop before readback because optional null
+filters were added. Normalize only those equivalent null additions, with regressions
+for successful readback and continued refusal of non-null changes. Do not rewrite
+their original outcomes or attribute unchanged-route variation to the t07 switch.
+
+Final verification at a725967: three clean live rebooking runs pass every check
+and execute all 18 plan steps without refusals/skips/halts. The fresh checkout
+passes 408 free tests (53.994s), make setup, all four checks, seven pages and a
+scripted console turn/history; its server is stopped. Python 3.10 grammar passes
+for all 102 tracked Python files (runtime tested on 3.14). Full current-round
+measurement cost is $0.2498246; every outcome remains saved. Final docs/evidence
+commits leave the tested runtime unchanged.

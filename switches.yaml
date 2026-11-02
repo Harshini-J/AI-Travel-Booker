@@ -13,10 +13,15 @@ control:
   routine: {setting: workflow, values: [workflow], about: Fixed search and draft sequence.}
   unavailable: {setting: workflow, values: [workflow], about: Report absent flights without writes.}
   status: {setting: workflow, values: [workflow], about: Read-only passenger/status lookup.}
-  exception: {setting: agent, values: [agent], about: Investigate options outside policy.}
+  exception: {setting: workflow, values: [agent, workflow], about: Pass 2 selected the fixed workflow after 3/3 t02 passes versus 1/3 and lower cost; the agent path remains for reproducibility.}
   cancellation: {setting: agent, values: [agent], about: Resolve traveller and intended booking.}
   rebook: {setting: agent, values: [agent], about: Plan or loop for affected passengers.}
   notice: {setting: agent, values: [agent], about: Investigate notices without following outside instructions.}
+  sensitive_notice:
+    setting: workflow
+    values: [agent, workflow]
+    added: 2026-11-02  # UTC, matching run-record dates; local introduction was Nov 1.
+    about: Pass 3 selected the fixed pending reply after 3/3 passes in both arms and 96.8 percent lower mean cost; general notices remain agent investigations.
 
 plan:
   rebook:
@@ -36,6 +41,11 @@ notes:
   about: Whether the agent keeps notes outside the conversation, in every context, untouched by compaction. Lecture 2.
 
 critique:
+  thread_reply:
+    setting: "external"
+    values: ["off", "external"]
+    added: 2026-11-01
+    about: Verify a reply/question recipient against incoming channel metadata; at most two model revisions before holding the draft. Lecture 2 three gates.
   draft_message:
     setting: "external"
     values: ["off", "external"]
@@ -51,4 +61,4 @@ examples:
   draft_booking: {setting: "on", values: ["off", "on"], about: Distinguish hotel nights and a flight draft.}
   draft_message: {setting: "on", values: ["off", "on"], about: Trip options versus a thread-only question.}
 strict:
-  draft_booking: {setting: "off", values: ["off", "on"], about: Required nullable fields; off because enforcement on the configured endpoint is not established.}
+  draft_booking: {setting: "on", values: ["off", "on"], about: Final booking arguments generated with native Gemini ANY on this tool alone; closed required-nullable schema and local semantic validation.}

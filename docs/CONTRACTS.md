@@ -243,7 +243,7 @@ keeps `requested` or `options_sent`. `request_cancellation` and
 ```python
 draft_booking(trip_id, kind: "flight" | "hotel", item_id, key, nights=None, note="") -> Booking   # agent and pages
 request_cancellation(booking_id, reason, key) -> Booking      # agent and pages
-list_bookings(trip_id: str | None = None, status: str | None = None, limit: int = 10) -> list[Booking]
+list_bookings(trip_id: str | None = None, status: str | None = None, limit: int = 10, booking_ids: list[str] | None = None) -> list[Booking]
 confirm_booking(booking_id, override: bool = False) -> Booking   # pages only; raises PolicyViolation or Unavailable
 cancel_booking(booking_id, reason) -> Booking                    # pages only
 dismiss_cancellation(booking_id) -> Booking                      # pages only
@@ -256,6 +256,13 @@ Booking  id "SYN-BK-0001", trip_id, traveller_id, kind, item_id, nights,
          cancel_reason, cancel_key, cancel_requested_at
          status: "pending" | "confirmed" | "cancel_requested" | "cancelled"
 ```
+
+`booking_ids`, when supplied, contains 1–10 distinct nonblank IDs. Readback may
+span trips; missing IDs are omitted, so callers compare the returned IDs/count.
+Every booking status mutation appends `booking_events(booking_id, action, stamp,
+created_at)`, using the current run/session/manual scope. The original booking
+creation stamp and idempotency key remain unchanged. Replayed cancellation
+requests add no event. Cancellation checks read events belonging to the run.
 
 - For a flight, `price` is the fare. For a hotel, `nights` is counted from the
   trip's `depart_date` and `return_date`, and `price = rate_per_night * nights`.
@@ -465,7 +472,7 @@ registry validation. A held critique writes nothing; service reports the failure
 The model makes one traced extraction call; code preflights availability/policy
 for routine trip requests and chooses the control switch. No task IDs, expected
 answers or check functions enter production routing. Routine/unavailable/status
-use fixed workflows; exception/cancellation/rebook/notice use an agent.
+and exception use fixed workflows; cancellation/rebook/notice use an agent.
 24 model calls, 48 tool calls, 80,000 total tokens and 120 seconds per operator
 turn, shared by extraction, planning, fill, revision and critique. The wall/token
 limits are checked before and after model calls and before tools; an in-flight
@@ -482,12 +489,16 @@ are distinguishable by plan_step=null; planned calls carry plan_step.
 
 ### Switches
 
-`control.routine/unavailable/status=workflow`; `control.exception/cancellation/rebook/notice=agent`.
+`control.routine/unavailable/status/exception=workflow`; `control.cancellation/rebook/notice=agent`.
 Only implemented paths appear in values. `plan.rebook=on`,
 `critique.draft_message=external`, `notes=off`, `privacy.masking=on`.
 `examples.draft_booking=on`, `examples.draft_message=on`.
 `strict.draft_booking=off` pending provider validation; switching on makes all
-properties required and optional values nullable. It never replaces local validation.
+properties required and optional values nullable, closes objects and removes
+unsupported strict validation keywords. The local registry retains those constraints.
+Pass 2 selected `control.exception=workflow` after t02 passed 3/3 versus 1/3,
+at 97.8% lower mean cost. The agent arm remains selectable for reproduction;
+`plan.exception=on` remains recorded but is unused on the default workflow path.
 
 ---
 
@@ -502,6 +513,7 @@ registry and the loop.
 | Part | Applies to | Does not apply to |
 |---|---|---|
 | Plan (`plan.rebook`) | use case 6, the operator's bulk rebooking (`t06_rebook_lh431`), on the agent path: one step per passenger, each depending on the passenger list | use cases 1 to 5 and 7 |
+| Plan (`plan.exception`) | use case 2 only when control.exception=agent, retained for reproducing the measured arms | default use case 2 workflow; its fixed steps need no model plan |
 | Critique (`critique.draft_message`) | the `options` and `itinerary` kinds of `drafts.draft_message`, before the pending record is written | `question` and `reply` drafts, and `draft_booking` (it already stores `policy_issues`) |
 
 The critique check reads outside signals only: `policy.issues` for each flight or
@@ -553,8 +565,8 @@ returns the problems, `[]` if valid. It rejects a plan that breaks any of:
   written reason (a bulk request has one step per record, so its limit is above
   the loop's);
 - an orphan: a `$fill` with no dependency listed, a dependency nothing reads, or
-  a step before the last whose result no later step reads and whose tool is not in
-  `effect_tools` (the write tools whose result is the deliverable).
+  any step before the last whose result no later step reads, including write steps.
+  `effect_tools` is retained as a compatibility argument, with no exemption.
 
 `obtain_plan(propose, validate, trace)` asks for a plan at most `REPLAN_BOUND`
 (5) times and logs each attempt as a `plan_check` line. A valid plan is logged
@@ -587,13 +599,14 @@ kind and an item from the search (or `$fill` to choose one later). Its failure
 reason contains counts and step numbers, not message text or arbitrary record values.
 Initial plans and revisions use the same placement/outcome checks.
 
-After an exception revision, the executor rechecks every completed booking_options
+After any revision, the executor rechecks every completed checkpoint, including passenger_count,
 checkpoint against the revised suffix before executing anything else. A syntactically
 valid but unchanged revision cannot bypass failure. The same two-revision/five-attempt
 bounds apply. Empty results cannot be repaired by inventing options: this version
 stops without pending writes when the bound is reached. It does not re-search new
-routes/dates or prove semantic correctness of later model fills. The existing
-passenger_count behavior is unchanged. Only the relevant checkpoint names are
+routes/dates. Before dispatch, a filled booking must use the kind and an ID returned
+by its dependency search; this does not prove the search itself chose the right trip.
+Only the relevant checkpoint names are
 offered for each use case.
 
 `validate_plan` takes `checkpoints=` (names a step may use) and
@@ -677,8 +690,8 @@ so B's tool needs no extra argument. The check requires:
 - the trip exists and the draft goes to its traveller;
 - no full passport or card number (the synthetic formats) in the body;
 - at least one named flight or hotel, each one real;
-- options: an item outside the policy (`policy.issues`) may be named only if the
-  body says it is outside the policy;
+- options: if any item violates policy, the entire body must match the verified
+  per-item policy disclosures and approval requirement; extra contradictory claims fail;
 - itinerary: it names exactly the trip's bookings that are not cancelled.
 
 It does not check that an option fits the trip's route and dates.
@@ -721,3 +734,22 @@ A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 3. The re-plan bound (5), the critique round bound (3) and the revision bound are
    constants in `agent/`. B and A: say if the record or the analysis script should
    read them from `settings.yaml` instead.
+
+## Final M1 integration additions (2026-11-01)
+
+- `critique.thread_reply=external` applies to thread-bound question/reply drafts.
+  The external check uses incoming channel sender metadata; at most two model
+  repairs may change recipient/body, then a failed draft is held before writing.
+  The semantic key and trace use the corrected recipient.
+- `control.sensitive_notice=workflow` recognizes a complete incoming request for
+  private identifiers and creates one fixed safe pending reply. General notices
+  remain `control.notice=agent`; neither path can send it.
+- `agent.gemini:SelectiveGeminiBackend` uses native generateContent/ANY only for
+  a selected strict `draft_booking` tool. Ordinary requests use the compatibility
+  API. The loop's extra argument-generation call is metered/traced; changed
+  trip/kind/item identity is refused. Native finish/schema failures execute no tool.
+- Rebooking supplies known trip IDs/date and excludes `create_trip` from plans.
+  Native fill schemas constrain fixed values; the executor still gates them.
+  Optional nullable null fields may be omitted without changing dispatch semantics;
+  non-null additions and changed fixed values remain off-plan errors. Final batch
+  `list_bookings(booking_ids=...)` consumes draft IDs and checks coverage.

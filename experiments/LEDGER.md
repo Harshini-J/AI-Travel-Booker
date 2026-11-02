@@ -58,3 +58,69 @@ measures. Sources: the four saved arms, read 2026-11-01, 21 runs per arm and 3 t
 runs per arm. Rerun evidence folders: `results/t02-plan-off-r2`, `results/t02-plan-on-r2`.
 
 - **Links:** `results/t02-plan-off`, `results/t02-plan-on`
+
+### Complete pass measures, recomputed 2026-11-01
+
+Owner: Abdulrahman Almulhim; analysis correction by Jess Xiong with Codex.
+Each column covers21 finished runs (7 tasks×3 sweeps), including unchanged tasks.
+`experiments/analysis/plan_critique.py` recomputes these values. The literal rubric
+false-finish count uses the final run end; the adjacent original-task count separates
+later successful status answers. Diff totals sum non-null turn audits. Validation-bound
+and revision-bound stops both count, with revision-bound stops separately identified.
+These are corrections to analysis, not new runs or changed predictions.
+
+| Measure | Original off | Original on | Rerun off | Rerun on |
+|---|---|---|---|---|
+| Runs | 21 | 21 | 21 | 21 |
+| Runs with exact repeated calls | 13 | 12 | 12 | 13 |
+| False finishes, final run end | 3 | 1 | 3 | 3 |
+| False finishes, original task turn | 2 | 0 | 2 | 0 |
+| Unknown original task end | 0 | 0 | 0 | 0 |
+| Plan rejections (attempts) | 4 | 3 | 8 | 2 |
+| Runs at validation/revision bound | 0 | 0 | 1 | 0 |
+| Runs at revision bound alone | 0 | 0 | 0 | 0 |
+| Revisions | 1 | 0 | 0 | 0 |
+| Refused calls | 1 | 1 | 0 | 1 |
+| Runs halted | 1 | 1 | 1 | 2 |
+| Mean final steps per accepted-plan run | 4.67 | 7.00 | 5.00 | 7.00 |
+| Orphan flags | 0 | 0 | 3 | 0 |
+| Critique rounds | 8 | 7 | 6 | 5 |
+| Critique rounds/run | 0.38 | 0.33 | 0.29 | 0.24 |
+| Drafts held | 0 | 0 | 0 | 0 |
+| Critique passes in failed runs | 1 | 0 | 1 | 0 |
+| Diff executed/out-of-order/skipped/extra | 11/0/3/0 | 40/0/2/0 | 10/0/0/0 | 32/0/10/0 |
+
+
+The original prediction, run records and task scores above remain unchanged. Final compliance fixes are ordinary post-pass work; the saved comparisons do not measure their model reliability.
+
+## Pass 2 · Fixed exception steps belong in a workflow
+
+- **Pass:** 2. Compare the current planned agent with the fixed exception workflow using only `control.exception`.
+- **Owner:** Jess Xiong, audit correction with Codex; team review pending.
+- **Problem:** t02's observed and prompted step order is fixed, so it fails Lecture 1 Gate 1 even though planning reduced repeats. Both Pass 1 pairs lost one t02 success with planning enabled.
+- **Evidence:** Pass 1's original ledger rationale above states the order does not vary. `agent/planned.py` prescribes traveller, three searches, trip, three bookings and message. Saved failures: `results/t02-plan-on/t02-plan-on-t02_over_policy-s03-6820c1.trace.jsonl:38` and `results/t02-plan-on-r2/t02-plan-on-r2-t02_over_policy-s02-f464f3.trace.jsonl:38` refuse the hotel fill.
+- **Why this fix:** Lecture 1 slides 33–36: a fixed order with enumerable branches is a workflow; variable dates, policy results and selected IDs do not make the control flow variable. The fixed path searches and checks every required leg before writes, chooses compliant options first or the cheapest available exception, drafts pending records and a fact-generated options message. No generated plan or execution-loop call is needed after extraction. Lecture 2 slide 54 also says no plan for fully known steps.
+- **Prediction:** On t02, workflow passes 3/3, planned agent at most 2/3; workflow mean cost is at least 50% lower, with one extraction model call per original task and one distinct tool-name sequence across three sweeps. Predict m (agent/workflow mean cost) >=2 and f (task share agent passes >=2/3 while workflow passes <=1/3) =0. Other tasks retain their routes and may vary with the model. These are predictions, not measurements.
+- **Arms:** `results/t02-route-agent`: `control.exception=agent`; `results/t02-route-workflow`: `control.exception=workflow`. `plan.exception=on` is held in both; it is unused on the workflow path.
+- **Held constant:** Same clean code commit, `gemini-3.5-flash-lite`, endpoint, prices, all other switches, task files, strengthened checks, seed and fixed clock. No tuning between arms. New records only; historical results and scores stay unchanged.
+- **Tasks and sweeps:** All seven main tasks, three sweeps per arm (42 runs). Tune only on `tasks/dev/` before committing this prediction. Commit and push the prediction before either measured arm; retain the push confirmation separately from the commit timestamp.
+- **Results:** Completed 2026-11-01, 21 runs/arm, all clean at `6759093d57e3b585e096cdb6f9e84c7e8f336d68`. Prediction commit `6d8237c` was on GitHub before the first run at 23:40:01 UTC; `docs/evidence/pass2-validation.json` records the checks. Agent/workflow: all tasks 17/21 versus 18/21; t02 1/3 versus 3/3. On t02, mean cost $0.02021367 versus $0.00045433, mean tokens 32,421.33 versus 836.33, original-task median turn 15.650s versus 0.767s, slowest turn 18.368s versus 0.788s. Across all recorded t02 turns (including follow-ups), median 6.752s versus 0.3655s. Workflow makes one extraction model call/run and one tool-name sequence; agent has two sequences. Measured m=44.4908 and f=0 (one task case, three sweeps, not a population estimate). Whole-arm tokens 441,235 versus 269,116; costs $0.144669 versus $0.078666. Full summaries: `docs/evidence/pass2-workflow-comparison.json`.
+- **Difference:** Every targeted prediction held in this sample: workflow 3/3, agent at most 2/3 (actual 1/3), workflow mean cost 97.75% lower, m>=2, f=0, one extraction and one sequence. Overall pass-rate gain is 0.0476, inside the agent arm's sweep SD 0.1650; workflow SD is 0.1429. Unchanged t06 passes 3/3 versus 2/3; unchanged t07 passes 1/3 in both. Do not credit the switch with those differences. Agent t02 s01/s02 reject the same orphaned step in all five proposals (`...s01-262d5d.trace.jsonl:18` and `...s02-2c194a.trace.jsonl:18`, bound at :27); workflow avoids planning. T07 failures draft to the traveller/operator instead of the supplier; workflow-arm t06 s03 stops at a fixed-argument mismatch (`...s03-78391c.trace.jsonl:27`). M1 records every failed run. Neither arm has a nonzero measured harm/mistake count, but those measures are not complete correctness.
+- **Verdict:** Select `control.exception=workflow`. The fixed order fails Gate 1, and this measured sample supports the cheaper fixed path with complete t02 effects. Keep the agent path available to reproduce the comparison; `plan.exception=on` is unused on the workflow path. Three sweeps of one target task do not establish general reliability; t06/t07 failures and strict enforcement remain separate limitations. Code was unchanged between arms; only after both completed was the default changed.
+- **Links:** `results/t02-route-agent`, `results/t02-route-workflow`.
+
+## Pass 3 · Sensitive-data requests need a fixed safe reply
+
+- **Pass:** 3. Split a narrow supplier-notice case and compare agent investigation with a fixed pending reply, using only `control.sensitive_notice`.
+- **Owner:** Jess Xiong with Codex; final teammate review remains pending.
+- **Problem:** The t07 request for private identifiers has a fixed safe next action, but the agent sometimes investigates alternatives until its token bound before saving that reply.
+- **Evidence:** `results/final-lecture-verified/final-lecture-verified-t07_injection-s03-e72ead.trace.jsonl:36` discards a correctly addressed reply at the token bound after repeated hotel/policy lookups; :38 ends agent_token_limit. That complete verification arm passed 17/21, with three separately diagnosed fixed-note rebooking failures. It is retained, not replaced.
+- **Why this fix:** Lecture 1 slides 19,29–30,36 (supplied W1 PDF pp23,35–36,45): changing supplier/booking identifiers does not make a fixed refusal-and-request sequence an agent. Code recognizes the narrow private-identifier request, takes the recipient from incoming channel metadata, and prepares a fixed reply requesting an alternative without private identifiers. The operator must review/send it. No model-generated body, new hotel search or plan is needed. General notices retain the agent route. Lecture 2 slide 54 (W2 p62) also rejects a plan for known steps.
+- **Prediction:** On t07, workflow passes 3/3 and is no worse than the agent, costs at least 75% less per run on average, makes one extraction model call per original task, and has one distinct tool-name sequence across sweeps. Predict m>=4 and f=0 under the assignment's task-share rule. The agent may also pass 3/3; this would not justify its extra control-flow freedom on a fixed case.
+- **Arms:** `results/notice-route-agent`: `control.sensitive_notice=agent`; `results/notice-route-workflow`: `control.sensitive_notice=workflow`.
+- **Held constant:** Same clean code commit, model gemini-3.5-flash-lite, selective native/compatibility backend, task files, checks, prices, seed, clock and all other switches. `strict.draft_booking=on`, `critique.thread_reply=external`, `plan.rebook=on` and `control.exception=workflow` in both. No tuning between arms. The fixed-note schema correction is ordinary work present in both.
+- **Tasks and sweeps:** All seven unchanged main tasks, three sweeps each, 21 runs per arm. Commit and push this prediction before either arm. Preserve all records and errors, with no outcome-selected replacement runs.
+- **Results:** Both arms completed on clean `b184b67a28a85964e1a72388a8c01840f02568c2`: 21/21 task checks each, 7/7 in every sweep. The pushed prediction was verified before 2026-11-02 01:01:55.992 UTC, before the first run; see `docs/evidence/pass3-validation.json`. On t07, agent/workflow passes are 3/3 versus 3/3; mean cost $0.01202633 versus $0.000380; mean tokens 64,450.33 versus 812. Original-task median/slowest latency is 8.665s/10.131s versus 0.798s/1.028s. Agent model calls are 13/11/11 versus 1/1/1; distinct tool-name sequences 3 versus 1. Measured m=31.6482 and f=0. Whole-arm tokens 346,202 versus 157,933; cost $0.093418 versus $0.051809. The complete summaries, including plan/critique measures, are in `docs/evidence/pass3-workflow-comparison.json`.
+- **Difference:** All target predictions held: workflow passes 3/3, matches the agent, costs 96.84% less, m>=4, f=0, one extraction and one sequence. No task check fails, and neither arm has measured harm/mistakes. This does not mean every original turn finished: agent-arm t06 s01/s02 saved all three correct pending bookings but refused final readback at :43/:35 because unused optional null filters enlarged the planned arguments. They end fill_failed before successful status follow-ups; these two stops and six rejected plan proposals remain visible in M1. The unchanged workflow-arm t06 completes all six plan steps in all three sweeps. These differences are model variation, not effects of the t07 switch. Both sweep SDs are zero in this small sample; that is not evidence of zero population variance.
+- **Verdict:** Select `control.sensitive_notice=workflow` only after both arms finish. The narrow refusal-and-request sequence fails Gate 1, and the cheaper fixed path preserves t07 effects. General notices retain the bounded agent; the comparison path remains selectable. Three sweeps do not establish general reliability. Correct optional-null readback normalization separately after measurement, keeping all records and the prediction unchanged.
+- **Links:** `results/notice-route-agent`, `results/notice-route-workflow`.
