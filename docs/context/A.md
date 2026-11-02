@@ -75,8 +75,7 @@ Known limits of the sandbox, all deliberate:
 
 B's mappings, result shapes and keys and C's critique are integrated. CONTRACTS
 Section 1 records the shared decisions. Baselines, Pass 1 and the rerun exist;
-no code-freeze or initial baseline is still waiting. The team still needs the
-human final review, the economic/tradeoff decisions and the submission tag.
+no code-freeze or initial baseline is still waiting. Nothing is waiting on the others.
 See `docs/evidence/M1-final-review.md` for the current verification and cross-review.
 
 ## 5. Decisions I made and why

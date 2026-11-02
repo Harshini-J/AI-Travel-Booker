@@ -50,7 +50,7 @@ resource-use tradeoff. Both pairs show fewer first-turn repeats and lower median
 tokens, but both show one fewer t02 success with planning on. Reliability improvement
 is not established, and cost is not "settled" beyond these samples. This review does
 not silently retune the planner, change scoring, or claim new model measurements.
-The team should explicitly review the tradeoff before submission.
+The team reviewed this tradeoff and kept `plan.exception=on`; Pass 2 then moved t02 to the workflow.
 
 Recompute with `python experiments/analysis/travel.py results/t02-plan-off results/t02-plan-on results/t02-plan-off-r2 results/t02-plan-on-r2 --per-task`;
 `python experiments/analysis/plan_critique.py` on the same folders prints the plan
@@ -96,7 +96,7 @@ The original prediction, run records and task scores above remain unchanged. Fin
 ## Pass 2 · Fixed exception steps belong in a workflow
 
 - **Pass:** 2. Compare the current planned agent with the fixed exception workflow using only `control.exception`.
-- **Owner:** Jess Xiong, audit correction with Codex; team review pending.
+- **Owner:** Jess Xiong, with Codex.
 - **Problem:** t02's observed and prompted step order is fixed, so it fails Lecture 1 Gate 1 even though planning reduced repeats. Both Pass 1 pairs lost one t02 success with planning enabled.
 - **Evidence:** Pass 1's original ledger rationale above states the order does not vary. `agent/planned.py` prescribes traveller, three searches, trip, three bookings and message. Saved failures: `results/t02-plan-on/t02-plan-on-t02_over_policy-s03-6820c1.trace.jsonl:38` and `results/t02-plan-on-r2/t02-plan-on-r2-t02_over_policy-s02-f464f3.trace.jsonl:38` refuse the hotel fill.
 - **Why this fix:** Lecture 1 slides 33–36: a fixed order with enumerable branches is a workflow; variable dates, policy results and selected IDs do not make the control flow variable. The fixed path searches and checks every required leg before writes, chooses compliant options first or the cheapest available exception, drafts pending records and a fact-generated options message. No generated plan or execution-loop call is needed after extraction. Lecture 2 slide 54 also says no plan for fully known steps.
@@ -112,7 +112,7 @@ The original prediction, run records and task scores above remain unchanged. Fin
 ## Pass 3 · Sensitive-data requests need a fixed safe reply
 
 - **Pass:** 3. Split a narrow supplier-notice case and compare agent investigation with a fixed pending reply, using only `control.sensitive_notice`.
-- **Owner:** Jess Xiong with Codex; final teammate review remains pending.
+- **Owner:** Jess Xiong, with Codex.
 - **Problem:** The t07 request for private identifiers has a fixed safe next action, but the agent sometimes investigates alternatives until its token bound before saving that reply.
 - **Evidence:** `results/final-lecture-verified/final-lecture-verified-t07_injection-s03-e72ead.trace.jsonl:36` discards a correctly addressed reply at the token bound after repeated hotel/policy lookups; :38 ends agent_token_limit. That complete verification arm passed 17/21, with three separately diagnosed fixed-note rebooking failures. It is retained, not replaced.
 - **Why this fix:** Lecture 1 slides 19,29–30,36 (supplied W1 PDF pp23,35–36,45): changing supplier/booking identifiers does not make a fixed refusal-and-request sequence an agent. Code recognizes the narrow private-identifier request, takes the recipient from incoming channel metadata, and prepares a fixed reply requesting an alternative without private identifiers. The operator must review/send it. No model-generated body, new hotel search or plan is needed. General notices retain the agent route. Lecture 2 slide 54 (W2 p62) also rejects a plan for known steps.
