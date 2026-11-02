@@ -227,3 +227,27 @@ Focused live readback validation and fresh-checkout app verification are recorde
 in the following completion record. Remaining team actions are human review,
 review/merge of the stacked PRs, m1 tag, course-staff access, signup and Canvas
 submission. No instructor grade, teammate approval or external submission is claimed.
+
+### Final verification record
+
+Runtime commit `a725967402b7c222775b2931f60c088833af908d` passed a separate three-sweep
+live t06 verification: 3/3 checks, 18/18 plan steps executed, zero refused calls,
+zero skipped steps, zero rejected plans and zero halted turns. Every first turn
+ends `plan_complete`; later status turns end `workflow_complete`. The three repeats
+in the whole-run audit are preparation/status reads, not repeated plan effects.
+All records are clean and priced; 36,157 tokens cost $0.017698. No replacements
+were run. These are focused validation runs, not a new causal pass.
+
+The isolated fresh checkout at that commit completed `make setup`, 408 tests
+(53.994s), all four structure checks, seven HTTP-200 page checks and a successful
+free scripted console turn/history. The server was stopped. All 102 tracked Python
+files parse with Python 3.10 grammar; actual runtime verification used Python 3.14.
+See `lecture-final-validation.json` for exact results and cost accounting. Final
+evidence/documentation commits do not change this tested runtime. The final
+structure check includes the three new records (291 total, 17 switches).
+
+This round's complete additional measured work cost $0.2498246 at saved rates,
+including the failed first verification, development run, Pass 3 pair, focused
+readback validation, native probes and tool-definition measurement. The earlier
+Pass 2 cost remains separately recorded. Credentials were loaded privately and
+not displayed, logged or copied into the repository.

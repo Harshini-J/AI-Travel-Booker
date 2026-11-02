@@ -13,6 +13,9 @@ Latest complete comparison: both 21-run arms passed every environment check.
 The selected sensitive-request workflow uses 96.8% less mean model cost on t07.
 Two agent-arm rebooking turns still stopped before readback after saving correct
 bookings; their traces are disclosed and the optional-null handling is corrected.
+The focused final rebooking check then passed 3/3 with every plan step completed.
+Final code at `a725967` also passed 408 free tests, setup and app smoke checks;
+`docs/evidence/lecture-final-validation.json` records the evidence.
 
 All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
 `2026-11-02T09:00:00`, so "next week" and the 7-day advance-booking rule mean the same in every run.

@@ -268,3 +268,11 @@ t06 turns correctly draft bookings but stop before readback because optional nul
 filters were added. Normalize only those equivalent null additions, with regressions
 for successful readback and continued refusal of non-null changes. Do not rewrite
 their original outcomes or attribute unchanged-route variation to the t07 switch.
+
+Final verification at a725967: three clean live rebooking runs pass every check
+and execute all 18 plan steps without refusals/skips/halts. The fresh checkout
+passes 408 free tests (53.994s), make setup, all four checks, seven pages and a
+scripted console turn/history; its server is stopped. Python 3.10 grammar passes
+for all 102 tracked Python files (runtime tested on 3.14). Full current-round
+measurement cost is $0.2498246; every outcome remains saved. Final docs/evidence
+commits leave the tested runtime unchanged.
