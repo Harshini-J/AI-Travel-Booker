@@ -39,6 +39,9 @@ class AgentIntegrationTest(ScratchTest):
             "tasks/t04_wrong_trip.yaml",
             "errors",
             backend="tests.fake_travel:BadArguments",
+            # Exercise malformed arguments at the registry independently of the
+            # preceding provider-enforced generation stage.
+            overrides=["strict.draft_booking=off"],
         )
         errors = {c["name"] for c in r["tool_calls"] if c["is_error"]}
         self.assertEqual(errors, {t["name"] for t in base_definitions()})

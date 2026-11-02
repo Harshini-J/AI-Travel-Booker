@@ -84,6 +84,8 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 
 ## Final evidence and submission
 
+The lecture-to-code crosswalk is `docs/evidence/M1-lecture-audit.md`. Final booking arguments use native Gemini ANY via `agent.gemini:SelectiveGeminiBackend`; only that tool is constrained. The loop adds one separately metered call for a booking proposal. Run `python experiments/analysis/native_strict.py` for a free preview of the integration probe; `--execute --output <new-file>` makes two paid synthetic calls.
+
 `docs/milestones/M1.md` is the concise rubric report. Its complete pass measures
 recompute with `python experiments/analysis/plan_critique.py results/t02-plan-off
 results/t02-plan-on results/t02-plan-off-r2 results/t02-plan-on-r2` (one line).
@@ -99,12 +101,12 @@ These external submission steps are not asserted by automated checks.
 The audit fixes have a free regression suite in `tests/test_audit_regressions.py`.
 `python experiments/analysis/strict_schema.py` checks the candidate against the
 course's numeric fallback limits without calling a model; it does not establish
-strict enforcement on the configured compatibility endpoint.
+provider enforcement; native single-tool booking enforcement is documented and tested in `agent/gemini.py`. Other model calls still use the compatibility endpoint.
 
 Pass 2 selected `control.exception=workflow`: over-policy requests passed 3/3 versus
 the planned agent's 1/3, at 97.8% lower mean model cost. Both 21-run arms used clean
 commit `6759093`, after the prediction was pushed, with only that switch different.
-The complete arms passed 17/21 and 18/21; bulk-rebooking and supplier-notice failures
+Those historical arms passed 17/21 and 18/21; bulk-rebooking and supplier-notice failures
 remain documented. Recompute the comparison without model calls:
 
 ```bash

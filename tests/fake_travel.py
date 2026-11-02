@@ -30,6 +30,9 @@ class TravelModel:
                 Usage(30, 20),
             )
 
+        if system.startswith("Generate arguments for the selected booking proposal"):
+            proposal = json.loads(messages[-1]["content"])["proposal"]
+            return result("draft_booking", {"nights": None, "note": None, **proposal})
         if tools and tools[0]["name"] == "route_request":
             payload = json.loads(messages[-1]["content"])
             text = payload["trusted_operator"].lower()

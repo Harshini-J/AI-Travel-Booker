@@ -20,7 +20,7 @@ def main():
     settings = load_settings()
     surfaces = {
         "first_draft": definitions(first_draft=True),
-        "rewritten": definitions(),
+        "rewritten": [{k: v for k, v in t.items() if k != "strict"} for t in definitions()],
     }
     if args.dry_run:
         print(
@@ -59,7 +59,7 @@ def main():
         rows[name]["definition_tokens"] = rows[name]["prompt_tokens"] - baseline
     output = {
         "calls": 3,
-        "method": "Same one-message request, API-reported prompt-token difference",
+        "method": "Same one-message request, API-reported prompt-token difference; rewritten loop-selection surface (strict booking arguments use a separate single-tool request).",
         "measurements": rows,
     }
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)

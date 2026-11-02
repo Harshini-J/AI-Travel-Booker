@@ -226,3 +226,28 @@ final batch readback. New tool-cost evidence reports 2,229 versus 3,532 definiti
 tokens (+1,303). Total cost of the approved work is $0.2250911 at saved rates.
 No new assignment code was reused. Strict enforcement, human review and submission
 steps remain open; no merge, tag, teammate message or submission was performed.
+
+## Remaining issues and lecture audit — Jess Xiong with Codex, 2026-11-01
+
+Ordinary post-pass corrections: verify thread reply/question recipients against
+incoming channel metadata, revise recipient/body at most twice, and hold failures
+before writing. Key the final corrected recipient so replay creates one effect.
+Reject wrong-city hotel drafts at the registry. Rebooking supplies existing trip
+IDs/date, removes create_trip from the available plan tools and explains optional
+flight fields and batch readback. Existing executor/checkpoint protections remain.
+
+Add SelectiveGeminiBackend: final draft_booking arguments use documented native
+ANY constrained generation on that tool alone. The planned fill already makes one
+selected-tool call; the unplanned loop logs/meters an additional strict argument
+call and refuses changed trip/kind/item identity. Other requests retain the
+compatibility endpoint. Count thinking/cached tokens; reject incomplete/malformed
+responses before execution. Explicit httpx dependency. Strict default is now on;
+new critique.thread_reply=external has its introduction date. Native integration
+probes passed 2/2 without tool execution; schema-budget counts fit the course fallback.
+
+Checked design rationales against the three supplied lecture PDFs, including
+visual inspection of gate/grid/strict-schema diagrams; added a PDF-page/title
+crosswalk and distinguished lecture rules, assignment requirements, project
+measurements and economic assumptions. Historical experiments are unchanged.
+A final three-sweep, seven-task validation arm will retain every outcome; it is not
+a new causal comparison because these are multiple ordinary fixes.

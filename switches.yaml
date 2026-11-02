@@ -36,6 +36,11 @@ notes:
   about: Whether the agent keeps notes outside the conversation, in every context, untouched by compaction. Lecture 2.
 
 critique:
+  thread_reply:
+    setting: "external"
+    values: ["off", "external"]
+    added: 2026-11-01
+    about: Verify a reply/question recipient against incoming channel metadata; at most two model revisions before holding the draft. Lecture 2 three gates.
   draft_message:
     setting: "external"
     values: ["off", "external"]
@@ -51,4 +56,4 @@ examples:
   draft_booking: {setting: "on", values: ["off", "on"], about: Distinguish hotel nights and a flight draft.}
   draft_message: {setting: "on", values: ["off", "on"], about: Trip options versus a thread-only question.}
 strict:
-  draft_booking: {setting: "off", values: ["off", "on"], about: Required nullable fields; off because enforcement on the configured endpoint is not established.}
+  draft_booking: {setting: "on", values: ["off", "on"], about: Final booking arguments generated with native Gemini ANY on this tool alone; closed required-nullable schema and local semantic validation.}

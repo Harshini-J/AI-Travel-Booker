@@ -35,8 +35,7 @@ The live development check, definition-token measurements, three baselines, Pass
 its rerun and Pass 2 are complete and retained. Pass 2 selected the exception workflow
 after t02 passed 3/3 versus agent 1/3 at 97.8% lower mean cost. Its 42 clean runs and
 the updated tool-surface measurement cost $0.2250911 at saved rates. Their limits are
-in M1 Part 4. Strict-mode enforcement on the configured compatibility endpoint is
-not established; the switch remains off. Cancellation economic inputs remain
+in M1 Part 4. Native single-tool ANY generation now enforces final booking argument shape; the compatibility flag remains unclaimed. `strict.draft_booking` is on. `critique.thread_reply` checks the incoming correspondent before saving; rebooking excludes new-trip creation. Cancellation economic inputs remain
 illustrative and not team-approved; t02's m=44.49 and f=0 are measured on one case.
 The 2026-11-01 registry fixes validate results and
 normalize enum inputs; free tests do not measure a change in Gemini reliability.

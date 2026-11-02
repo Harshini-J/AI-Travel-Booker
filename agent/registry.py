@@ -9,8 +9,8 @@ from jsonschema import Draft202012Validator
 from agent.tools import base_definitions
 from agent.result_schemas import RESULT_SCHEMAS
 from harness import runtime
-from sandbox import flights, hotels, travellers, policy, trips, bookings, drafts
-from sandbox.errors import SandboxError
+from sandbox import airports, flights, hotels, travellers, policy, trips, bookings, drafts
+from sandbox.errors import SandboxError, InvalidArgument
 
 WRITES = frozenset(
     {"create_trip", "draft_booking", "request_cancellation", "draft_message"}
@@ -170,6 +170,13 @@ def _invoke(name, args, key, client, trace, switch):
             trips.create_trip(**{**{"purpose": "", "thread_id": None}, **args}, key=key)
         )
     if name == "draft_booking":
+        if args["kind"] == "hotel":
+            trip = trips.get_trip(args["trip_id"])
+            hotel = hotels.get_hotel(args["item_id"])
+            expected = airports.city_of(trip["destination"])
+            if hotel["city"] != expected:
+                raise InvalidArgument(f"hotel is in {hotel['city']}, trip destination is {expected}",
+                                      f"search_hotels for {expected} and the trip's dates; select an available result")
         return bookings.draft_booking(
             **{**args, "note": args.get("note") or ""}, key=key
         )
@@ -185,8 +192,11 @@ def _invoke(name, args, key, client, trace, switch):
             return existing
 
         def write(kind, to_email, body, trip_id):
+            run = runtime.current_run()
+            scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+            final_key = effect_key("draft_message", {**args, "kind": kind, "to_email": to_email}, scope)
             return drafts.draft_message(
-                kind, to_email, body, key, trip_id, args.get("thread_id")
+                kind, to_email, body, final_key, trip_id, args.get("thread_id")
             )
 
         outcome = draft_with_critique(
@@ -198,6 +208,7 @@ def _invoke(name, args, key, client, trace, switch):
             client=client,
             trace=trace,
             switch=switch,
+            thread_id=args.get("thread_id"),
         )
         if not outcome.written:
             raise HeldDraft(outcome.reason)
@@ -275,6 +286,8 @@ def dispatch(
                     content = _invoke(
                         name, args, key, client, trace, switch or runtime.switch
                     )
+                    if name in WRITES and isinstance(content, dict) and content.get("key"):
+                        key = content["key"]
                     problems = list(Draft202012Validator(RESULT_SCHEMAS[name]).iter_errors(content))
                     if problems:
                         # A write may already exist. Never retry it just because its

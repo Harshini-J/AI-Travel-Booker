@@ -9,7 +9,8 @@ calls instead of calling `write` directly.
 
 `critique.draft_message` is `off` or `external`. When it is `external`, an `options` or
 `itinerary` draft goes through the critique loop (agent.critique) before anything is written.
-`question` and `reply` drafts never do. If the draft cannot pass within the round bound, nothing
+`critique.thread_reply` separately verifies the incoming correspondent for question/reply
+drafts attached to a thread. If the draft cannot pass within the round bound, nothing
 is written, the run ends with `draft_held_at_bound`, and the caller tells the operator
 `outcome.reason`.
 
@@ -22,7 +23,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from agent.critique import HELD_AT_BOUND, critique
-from agent.draft_check import KINDS, check_draft, make_revise
+from agent.draft_check import KINDS, check_draft, check_thread_reply, make_revise
 from harness import runtime
 
 CRITIQUE_SWITCH = "critique.draft_message"
@@ -48,12 +49,14 @@ class DraftOutcome:
 
 def draft_with_critique(kind: str, to_email: str, body: str, trip_id: str | None, *,
                         write: Callable[[str, str, str, str | None], object], client, trace,
-                        switch: Callable = runtime.switch) -> DraftOutcome:
+                        switch: Callable = runtime.switch, thread_id=None) -> DraftOutcome:
     """Write a draft through the critique if the switch and the kind call for it, else straight."""
-    if not critique_enabled(kind, switch):
+    thread_reply = kind in ("reply", "question") and thread_id and switch("critique.thread_reply") == "external"
+    if not thread_reply and not critique_enabled(kind, switch):
         return DraftOutcome(True, write(kind, to_email, body, trip_id), "", 0, body)
     result = critique("draft_message", {"kind": kind, "to_email": to_email, "body": body},
-                      {"trip_id": trip_id}, check_draft, make_revise(client, trace), trace)
+                      {"trip_id": trip_id, "thread_id": thread_id},
+                      check_thread_reply if thread_reply else check_draft, make_revise(client, trace), trace)
     if not result.passed:
         trace.end(HELD_AT_BOUND, detail=result.reason[:300])
         return DraftOutcome(False, None, result.reason, result.rounds, result.draft["body"])

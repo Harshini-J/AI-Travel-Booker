@@ -182,7 +182,7 @@ TOOLS = [
     ),
     t(
         "draft_message",
-        "Save draft for human sending; never sends. Include flight/hotel IDs and flag policy exceptions. Options/itinerary critique runs when enabled; held drafts stop the turn without writing. One draft per thread/kind/recipient per run, even after rewording.",
+        "Save draft for human sending; never sends. Reply/question recipients must match the incoming thread correspondent; operator updates belong in the console. Include flight/hotel IDs and flag policy exceptions. Options/itinerary critique runs when enabled; held drafts stop the turn without writing. One draft per thread/kind/recipient per run, even after rewording.",
         {
             "kind": s(enum=["options", "itinerary", "question", "reply"]),
             "to_email": s("Recipient email", maxLength=254),
