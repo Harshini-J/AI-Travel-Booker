@@ -172,7 +172,7 @@ Choose your model in `settings.yaml`: the `provider`, `model`, `base_url` and
 sheet does not have it, with its source and the date you read it. Then:
 
 ```bash
-export ANTHROPIC_API_KEY=...   # or the variable your api_key_env names
+export GEMINI_API_KEY=...      # the variable settings.yaml's api_key_env names
 make ping                      # two tiny calls: your key, your model, tool calling, its price line
 ```
 

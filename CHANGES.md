@@ -115,6 +115,11 @@ first-turn repeats from 3 to 0, but passed 1 of 3 against 2 of 3.
 Validation: 355 tests pass (47 sandbox, 59 check, 23 page, 11 analysis among
 them); `make check` passes all four.
 
+Reuse: no assignment code; the sandbox, tasks, checks, product pages and
+analysis were written for this project on the course starter, whose harness,
+channel, runtime and ScratchTest remain unmodified. No RepoMind domain,
+fixtures or tool code.
+
 ## Final M1 review — Jess Xiong (Person B), 2026-11-01
 
 Added local output schemas for all 19 tools and validation before a successful
