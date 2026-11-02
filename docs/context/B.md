@@ -45,7 +45,7 @@ Cross-session recovery, policy approvals and outside waits remain M2 work.
 - A/C/team: human review of the economic assumptions and the planning tradeoff,
   now showing both the original and rerun results without pooling commits.
 - C: review the plan/registry findings in `docs/evidence/M1-final-review.md`,
-  especially the missing checkpoint on the exception planned use case.
+  especially the newly implemented exception search checkpoints and revision rechecks.
 - Team: final human review and submission commit/tag after the final branch is
   merged. No new experiment is required solely by an old pending note.
 

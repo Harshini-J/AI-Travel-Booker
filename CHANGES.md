@@ -134,3 +134,20 @@ result contracts are new code based on the project's sandbox API.
 Older dated "pending" notes above are historical. Baselines, Pass 1 and the rerun
 are complete; strict enforcement is not established. Human economic/tradeoff
 approval, teammate cross-review and submission tagging remain separate steps.
+
+## Exception checkpoint follow-up — Jess Xiong, for Mulhim review, 2026-11-01
+
+Added booking_options after each exception-path search, with placement and outcome
+validation on both initial and revised plans. All three searches must precede
+pending writes. Search results must support exactly one dependent booking of the
+correct kind/item; empty results trigger the checkpoint, not an earlier outcome
+halt. Revisions preserve completed steps and are rechecked against completed
+search results before execution resumes. Existing two-revision/five-attempt bounds
+stop unresolved failures without pending writes. Rebooking's checkpoint behavior
+is unchanged; checkpoint names offered to the model are scoped per use case.
+
+Added free end-to-end tests for successful pending drafts, repaired plans, rejected
+revisions, unchanged revisions reaching the bound, empty searches, and missing
+checkpoints, plus placement and untrusted-text checks. No historical experiments,
+scoring, prediction, switch settings or paid calls changed. This is an ordinary
+rubric-compliance fix; existing Pass 1 measurements do not measure the new code.

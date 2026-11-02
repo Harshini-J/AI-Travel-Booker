@@ -73,15 +73,17 @@ tested; the old "waiting for B" notes are obsolete. Pass 1 and Harshini's rerun
 are saved. The current setting remains plan.exception=on, with lower token use
 but lower t02 pass counts in both pairs; no reliability gain is claimed.
 
-The exception planned use case has checkpoints disabled in planned.py. M1 Part 2
-requires a checkpoint for each planned use case; this remains an explicit C/B
-cross-review finding, not a completed requirement. Rebooking has passenger_count.
+The exception planned use case now requires booking_options after its three
+searches, before writes. Completed search checks run again after revision; a failed
+check cannot be bypassed by an unchanged suffix. The existing revision bounds and
+completed-step protection remain in force. Jess implemented this follow-up for
+Mulhim's review; it has scripted tests, not a new measured comparison.
 See `docs/evidence/M1-final-review.md` for the exact scope and remaining decisions.
 
 ## 4. What I need from the others
 
-- B/C: resolve the exception-checkpoint finding together without changing the
-  historical experiment records or pretending it was present in the measured code.
+- C: review the exception-checkpoint implementation and regression tests.
+  Historical experiments remain unchanged and predate this compliance fix.
 - Team: review the current planning tradeoff and final submission; initial tools,
   sandbox stubs and wiring are no longer blockers.
 

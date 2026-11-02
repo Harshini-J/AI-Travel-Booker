@@ -31,7 +31,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Callable
 
-from agent.checkpoints import run_checkpoint
+from agent.checkpoints import run_checkpoint, RECHECK_AFTER_REVISION
 from agent.plan import FILL
 from agent.reviser import Failure
 
@@ -221,9 +221,20 @@ class Executor:
         if self.revise is None:
             self.trace.end(CHECKPOINT_FAILED, detail=failure.reason)
             return CHECKPOINT_FAILED
-        outcome = self.revise(copy.deepcopy(self.plan), failure, self.revisions_used)
-        self.revisions_used = outcome.revisions_used
-        if not outcome.ok:
-            return outcome.ended  # obtain_revision has already written the end line
-        self.plan = outcome.plan
-        return None
+        while True:
+            outcome = self.revise(copy.deepcopy(self.plan), failure, self.revisions_used)
+            self.revisions_used = outcome.revisions_used
+            if not outcome.ok:
+                return outcome.ended  # obtain_revision wrote the end line
+            self.plan = outcome.plan
+            # A syntactically valid revision must not bypass a failed search or
+            # invalidate a previous search's supported booking. No tool runs here.
+            failure = None
+            for step in self.plan["steps"]:
+                if step["status"] == "done" and step["checkpoint"] in RECHECK_AFTER_REVISION:
+                    check = run_checkpoint(step, self.results[step["id"]], self.plan, self.trace)
+                    if not check.passed:
+                        failure = Failure(step["id"], step["checkpoint"], check.reason)
+                        break
+            if failure is None:
+                return None

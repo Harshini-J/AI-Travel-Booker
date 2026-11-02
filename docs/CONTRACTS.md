@@ -577,7 +577,24 @@ after the step's outcome passes, and it writes one `checkpoint` line with `step`
 `name`, `passed` and `reason`. The reason uses counts and IDs only. A failed
 checkpoint is the only thing that lets the plan change. Use case 6's checkpoint is
 `passenger_count`: the passengers found on the cancelled flight against the
-rebooking steps planned. Its field and tool names wait on Section 2.
+rebooking steps planned, using Section 2's implemented passenger result.
+
+Use case 2 requires `booking_options` on each of its two flight searches and one
+hotel search. All searches must precede every pending write. Each search uses
+`count_at_least` 0 on `.` so an empty list reaches the checkpoint. The checkpoint
+requires available option IDs and exactly one dependent booking, with matching
+kind and an item from the search (or `$fill` to choose one later). Its failure
+reason contains counts and step numbers, not message text or arbitrary record values.
+Initial plans and revisions use the same placement/outcome checks.
+
+After an exception revision, the executor rechecks every completed booking_options
+checkpoint against the revised suffix before executing anything else. A syntactically
+valid but unchanged revision cannot bypass failure. The same two-revision/five-attempt
+bounds apply. Empty results cannot be repaired by inventing options: this version
+stops without pending writes when the bound is reached. It does not re-search new
+routes/dates or prove semantic correctness of later model fills. The existing
+passenger_count behavior is unchanged. Only the relevant checkpoint names are
+offered for each use case.
 
 `validate_plan` takes `checkpoints=` (names a step may use) and
 `require_checkpoint=True` (a planned use case must have at least one).

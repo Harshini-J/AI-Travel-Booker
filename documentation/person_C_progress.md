@@ -8,8 +8,10 @@ Last updated: 2026-10-30 (pass 1 run and written up: keep `plan.exception=on`)
 stubs, guessed field names, integration and baseline prerequisites below are
 superseded: tools, planner, executor and critique are integrated; Part 4 includes
 both measured pairs. `docs/context/C.md` is the current handoff. The final review
-flags exception planning's missing checkpoint, plus human review of its resource/
-reliability tradeoff. No new model measurement or C runtime change is claimed.
+identified exception planning's missing checkpoint; Jess implemented the
+booking_options follow-up for Mulhim's review. Human review of the resource/
+reliability tradeoff remains. No new model measurement is claimed; the follow-up changes checkpoints.py and
+executor.py as documented in CHANGES.md.
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
