@@ -190,6 +190,11 @@ def _turn(session_id, text):
             "question": "notice",
         }[route["intent"]]
         prepared = {}
+        notice_thread = None
+        if case == "notice" and route["intent"] != "question" and route.get("thread_id"):
+            notice_thread = call("read_thread", {"thread_id": route["thread_id"]})
+            if workflows.sensitive_correspondent(notice_thread):
+                case = "sensitive_notice"
         if route["intent"] == "trip":
             prepared = workflows.trip_preflight(route, call,
                 allow_exception=runtime.switch("control.exception") == "workflow")
@@ -214,6 +219,8 @@ def _turn(session_id, text):
                 )
                 if passengers["truncated"]:
                     message += " List is incomplete; ask the operator to review remaining passengers."
+            elif case == "sensitive_notice":
+                message = workflows.sensitive_notice(route, notice_thread, call)
             else:
                 raise ValueError("Unimplemented workflow")
             return finish(message, "workflow_complete")
@@ -285,7 +292,7 @@ def _turn(session_id, text):
             "preflight": prepared,
         }
         if route.get("thread_id"):
-            context["untrusted_thread"] = call(
+            context["untrusted_thread"] = notice_thread or call(
                 "read_thread", {"thread_id": route["thread_id"]}
             )
         messages = history + [{"role": "user", "content": json.dumps(context)}]

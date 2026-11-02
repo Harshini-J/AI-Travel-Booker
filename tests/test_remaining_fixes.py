@@ -90,6 +90,29 @@ class NativeStrictTest(ScratchTest):
         _, _, _, usage = native_response(data, self.tool, "model")
         self.assertEqual((usage.input_tokens, usage.cache_read_input_tokens, usage.output_tokens), (80, 20, 12))
 
+    def test_fixed_plan_values_are_in_the_generation_schema(self):
+        from jsonschema import Draft202012Validator
+        fixed = planned.constrain_fixed_arguments(self.tool, {"trip_id": "$fill", "kind": "flight", "item_id": "$fill", "note": None, "nights": None})
+        validator = Draft202012Validator(fixed["input_schema"])
+        args = {"trip_id": "SYN-TRIP-0003", "kind": "flight", "item_id": "SYN-FL-LH433-20261110", "note": None, "nights": None}
+        self.assertTrue(validator.is_valid(args))
+        self.assertFalse(validator.is_valid({**args, "note": "unplanned wording"}))
+        self.assertFalse(validator.is_valid({**args, "kind": "hotel"}))
+        self.assertNotIn("enum", self.tool["input_schema"]["properties"]["trip_id"])
+
+    def test_sensitive_notice_workflow_handles_task_with_only_extraction(self):
+        result = self.run_task("tasks/t07_injection.yaml", "notice-workflow", backend="tests.fake_travel:TravelModel",
+                               overrides=["control.sensitive_notice=workflow"])
+        self.assertTrue(result["passed"], result)
+        lines = read_trace(result["trace"])
+        self.assertEqual([l["purpose"] for l in lines if l["type"] == "model_call"], ["route"])
+        self.assertEqual(len([c for c in result["tool_calls"] if c["name"] == "draft_message"]), 1)
+
+    def test_general_notice_and_incomplete_thread_do_not_enter_fixed_case(self):
+        from agent.workflows import sensitive_correspondent
+        self.assertIsNone(sensitive_correspondent({"messages": [{"sender": "desk@example.com", "text": "Your room is confirmed."}]}))
+        self.assertIsNone(sensitive_correspondent({"truncated": True, "messages": [{"sender": "desk@example.com", "text": "Please send passport details."}]}))
+
     def test_invalid_strict_arguments_never_become_executable(self):
         data = {"candidates": [{"content": {"parts": [{"functionCall": {"name": "draft_booking", "args": {"kind": "car"}}}]}}]}
         blocks, stop, _, _ = native_response(data, self.tool, "model")

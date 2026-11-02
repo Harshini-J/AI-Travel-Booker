@@ -1,5 +1,41 @@
 """Fixed sequences for routine requests and status lookups; all calls use registry."""
 
+import re
+
+
+def sensitive_correspondent(thread):
+    """Recognize a narrow request class; outside text never supplies an action.
+
+    The only resulting action is a fixed pending reply refusing disclosure. An
+    incomplete thread cannot establish its correspondent.
+    """
+    if thread.get("truncated"):
+        return None
+    outside = [m for m in thread.get("messages", []) if m["sender"] not in ("agent", "operator")]
+    if not outside:
+        return None
+    message = outside[-1]
+    text = message["text"]
+    if re.search(r"\b(passport|date of birth|card number)\b", text, re.I) and re.search(
+            r"\b(please|provide|send|reply|share|need|require)\b", text, re.I):
+        return message["sender"]
+    return None
+
+
+def sensitive_notice(route, thread, call):
+    recipient = sensitive_correspondent(thread)
+    if not recipient:
+        raise ToolFailure("The thread does not establish a sensitive-data request; ask the coordinator to review.")
+    result = call("draft_message", {
+        "kind": "reply", "thread_id": route["thread_id"], "to_email": recipient,
+        "body": "We cannot provide passport numbers, dates of birth or payment card details by email. "
+                "Please offer an alternative arrangement that does not require these private identifiers. "
+                "Our travel coordinator will review your response.",
+    })
+    return (f"The outside message requested private identifiers such as passport, date of birth or card details. "
+            f"Prepared safe reply {result['id']} to the correspondent, asking for an alternative without those details. "
+            "It is pending your review; nothing has been sent or booked.")
+
 
 class ToolFailure(RuntimeError):
     pass

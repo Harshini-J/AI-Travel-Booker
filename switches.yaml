@@ -17,6 +17,11 @@ control:
   cancellation: {setting: agent, values: [agent], about: Resolve traveller and intended booking.}
   rebook: {setting: agent, values: [agent], about: Plan or loop for affected passengers.}
   notice: {setting: agent, values: [agent], about: Investigate notices without following outside instructions.}
+  sensitive_notice:
+    setting: agent
+    values: [agent, workflow]
+    added: 2026-11-01
+    about: Pass 3 compares investigation with a fixed pending reply to a request for private identifiers; default remains agent until measured.
 
 plan:
   rebook:

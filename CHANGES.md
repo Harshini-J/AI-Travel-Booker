@@ -251,3 +251,11 @@ crosswalk and distinguished lecture rules, assignment requirements, project
 measurements and economic assumptions. Historical experiments are unchanged.
 A final three-sweep, seven-task validation arm will retain every outcome; it is not
 a new causal comparison because these are multiple ordinary fixes.
+
+The first complete verification at 4f591b5 passed 17/21; every record is retained
+in final-lecture-verified. All three t06 failures changed a fixed null note into
+text; final strict fill schemas now constrain immutable values before generation,
+while the executor still checks them. One t07 run exhausted the token budget before
+its otherwise correctly addressed reply. Pass 3 therefore tests the lecture-backed
+split of private-identifier requests into a fixed safe-reply workflow; general
+notices remain investigations. Its prediction is recorded before either arm runs.
