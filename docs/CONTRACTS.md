@@ -724,16 +724,15 @@ trace lines, which A's analysis script reads with `harness.trace.read_trace`:
 
 A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 
-### OPEN
+### Agreed (2026-11-01)
 
-1. `critique.draft_message` is named for the sandbox's one `draft_message`
-   function. If B splits it into one tool per kind (`draft_options`,
-   `draft_itinerary`), the switch becomes a group of one switch per tool.
+1. `draft_message` stayed one tool (no split), so `critique.draft_message` stays one
+   switch; `critique.thread_reply` covers thread question/reply drafts.
 2. `outcome.field` names follow B's result shapes (Section 2): `passengers_on`
-   returns `passengers` and `truncated`. Closed for names; confirm on a real plan.
-3. The re-plan bound (5), the critique round bound (3) and the revision bound are
-   constants in `agent/`. B and A: say if the record or the analysis script should
-   read them from `settings.yaml` instead.
+   returns `passengers` and `truncated`, as the tool table says. Closed.
+3. The re-plan bound (5), the critique round bound (3) and the revision bound stay
+   constants in `agent/`; each run's trace records their values. Moving them to
+   `settings.yaml` is left for M2, if a pass needs to vary them.
 
 ## Final M1 integration additions (2026-11-01)
 
