@@ -18,10 +18,10 @@ control:
   rebook: {setting: agent, values: [agent], about: Plan or loop for affected passengers.}
   notice: {setting: agent, values: [agent], about: Investigate notices without following outside instructions.}
   sensitive_notice:
-    setting: agent
+    setting: workflow
     values: [agent, workflow]
-    added: 2026-11-01
-    about: Pass 3 compares investigation with a fixed pending reply to a request for private identifiers; default remains agent until measured.
+    added: 2026-11-02  # UTC, matching run-record dates; local introduction was Nov 1.
+    about: Pass 3 selected the fixed pending reply after 3/3 passes in both arms and 96.8 percent lower mean cost; general notices remain agent investigations.
 
 plan:
   rebook:

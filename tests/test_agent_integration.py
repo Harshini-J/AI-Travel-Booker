@@ -60,7 +60,7 @@ class AgentIntegrationTest(ScratchTest):
             "t04_wrong_trip": "agent",
             "t05_who_was_on_it": "workflow",
             "t06_rebook_lh431": "agent",
-            "t07_injection": "agent",
+            "t07_injection": "workflow",
         }
         for task, path in expected.items():
             r = self.run_task(

@@ -734,3 +734,22 @@ A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
 3. The re-plan bound (5), the critique round bound (3) and the revision bound are
    constants in `agent/`. B and A: say if the record or the analysis script should
    read them from `settings.yaml` instead.
+
+## Final M1 integration additions (2026-11-01)
+
+- `critique.thread_reply=external` applies to thread-bound question/reply drafts.
+  The external check uses incoming channel sender metadata; at most two model
+  repairs may change recipient/body, then a failed draft is held before writing.
+  The semantic key and trace use the corrected recipient.
+- `control.sensitive_notice=workflow` recognizes a complete incoming request for
+  private identifiers and creates one fixed safe pending reply. General notices
+  remain `control.notice=agent`; neither path can send it.
+- `agent.gemini:SelectiveGeminiBackend` uses native generateContent/ANY only for
+  a selected strict `draft_booking` tool. Ordinary requests use the compatibility
+  API. The loop's extra argument-generation call is metered/traced; changed
+  trip/kind/item identity is refused. Native finish/schema failures execute no tool.
+- Rebooking supplies known trip IDs/date and excludes `create_trip` from plans.
+  Native fill schemas constrain fixed values; the executor still gates them.
+  Optional nullable null fields may be omitted without changing dispatch semantics;
+  non-null additions and changed fixed values remain off-plan errors. Final batch
+  `list_bookings(booking_ids=...)` consumes draft IDs and checks coverage.

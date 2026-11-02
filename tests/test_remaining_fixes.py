@@ -12,6 +12,40 @@ from harness.trace import SessionTrace, read_trace
 from sandbox import drafts
 from tests.test_draft_check import DraftBase
 from tests.support import ScratchTest
+from tests.fake_travel import TravelModel
+
+
+class NullableReadback(TravelModel):
+    filter_value = None
+
+    def create(self, *, system, messages, tools):
+        response = super().create(system=system, messages=messages, tools=tools)
+        if system.startswith("Fill only") and tools[0]["name"] == "list_bookings":
+            response[0][0]["input"].update(status=self.filter_value, trip_id=None)
+        return response
+
+
+class ChangedReadback(NullableReadback):
+    filter_value = "confirmed"
+
+
+class ReadbackRegression(ScratchTest):
+    def test_optional_null_filters_do_not_stop_final_readback(self):
+        record = self.run_task("tasks/t06_rebook_lh431.yaml", "readback-null",
+                               backend=f"{__name__}:NullableReadback")
+        self.assertTrue(record["passed"], record)
+        self.assertIn("plan_complete", record["end_reasons"])
+        lines = read_trace(record["trace"])
+        audit = next(l for l in lines if l["type"] == "plan_audit")
+        self.assertEqual(audit["plan_diff"]["counts"]["skipped"], 0)
+
+    def test_non_null_unplanned_filter_is_still_refused(self):
+        record = self.run_task("tasks/t06_rebook_lh431.yaml", "readback-change",
+                               backend=f"{__name__}:ChangedReadback")
+        self.assertIn("fill_failed", record["end_reasons"])
+        self.assertNotIn("plan_complete", record["end_reasons"])
+        lines = read_trace(record["trace"])
+        self.assertTrue(any(l["type"] == "off_plan" for l in lines))
 
 
 class RecipientClient:

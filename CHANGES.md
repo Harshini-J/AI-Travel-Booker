@@ -259,3 +259,12 @@ while the executor still checks them. One t07 run exhausted the token budget bef
 its otherwise correctly addressed reply. Pass 3 therefore tests the lecture-backed
 split of private-identifier requests into a fixed safe-reply workflow; general
 notices remain investigations. Its prediction is recorded before either arm runs.
+
+Pass 3 completed on clean b184b67, after remote prediction verification: both arms
+pass 21/21 environment checks; t07 passes 3/3 in both and the workflow costs 96.84%
+less (m=31.65, f=0), using one model call. Select the workflow after measurement.
+Retain all 42 records/traces and complete plan/critique summaries. Two agent-arm
+t06 turns correctly draft bookings but stop before readback because optional null
+filters were added. Normalize only those equivalent null additions, with regressions
+for successful readback and continued refusal of non-null changes. Do not rewrite
+their original outcomes or attribute unchanged-route variation to the t07 switch.

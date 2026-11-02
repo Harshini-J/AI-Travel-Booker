@@ -214,12 +214,15 @@ def run(request, facts, call, client, trace, use_case="rebook"):
         for key, value in args.items():
             if key not in filled and value is None and key not in base["required"]:
                 filled[key] = None
-        # Native strict schemas require unused optional fields as null. Dropping
-        # only those null additions restores the original plan's argument shape.
-        if offered.get("strict"):
-            for key in set(filled) - set(args):
-                if key in base["properties"] and key not in base["required"] and filled[key] is None:
-                    del filled[key]
+        # Both providers can include unused optional fields as null. These
+        # nullable filters/notes default to None in the registry; omission has
+        # identical semantics. Keep non-null additions for the gate to refuse.
+        from jsonschema import Draft202012Validator
+        for key in set(filled) - set(args):
+            if (key in base["properties"] and key not in base["required"]
+                    and filled[key] is None
+                    and Draft202012Validator(base["properties"][key]).is_valid(None)):
+                del filled[key]
         if not ex.gate(c.name, filled).allowed:
             raise ToolFailure("Off-plan call refused")
         return filled

@@ -58,7 +58,22 @@ Cross-session recovery, policy approvals and outside waits remain M2 work.
 - Existing trip lookup precedes routine creation; wrong-thread cancellations remain agent work.
 - Used A/C/course interfaces rather than copying RepoMind domain code.
 - Tests are free fixtures, not evidence of live model success or pilot results.
-- Strict mode remains off until verified; schema compatibility is not enforcement.
+- Final booking arguments use verified native ANY; schema compatibility alone is not enforcement.
+
+## Final lecture-backed correction and measurement
+
+Pass 3 at clean b184b67 passed all 21 environment checks in each arm. The sensitive
+request workflow matches t07's 3/3 at 96.84% lower mean model cost (m=31.65, f=0);
+it is now the default. General notices remain agent investigations. Both predictions
+and all outcomes are preserved; no score is rewritten. Agent-arm t06 s01/s02 saved
+correct bookings but refused their final readback because of unused null filters.
+The final normalization removes only optional nullable null additions; non-null
+off-plan changes are still refused. See the final review for focused live validation.
+
+The lecture audit maps all 21 rubric criteria to evidence and exact supplied PDF
+pages. It distinguishes lecture principles, assignment rules, provider contracts,
+measured outcomes and economic assumptions. Final human review/merge/tag/access/
+submission remain team actions. The historical strict-off notes below are superseded.
 
 ## Live verification update — 2026-10-27
 

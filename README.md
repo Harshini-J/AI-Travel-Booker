@@ -7,8 +7,12 @@ sends anything itself. It writes pending records, and the coordinator confirms, 
 sends on the product pages. An email from a stranger cannot make the agent spend money or
 send a message, because it has no tool for either.
 
-**Model:** `gemini-3.5-flash-lite` (Google Gemini through the OpenAI-compatible endpoint), configured in `settings.yaml` and priced in `pricing.yaml`. Live runs on this model: three baselines of the seven test tasks × 3 sweeps (`results/baseline`, 19 of 21; `baseline-merged` and `baseline-fixed`, 20 of 21 each), Pass 1's two arms and their re-run (`results/t02-plan-off`, `t02-plan-on`, `t02-plan-off-r2`, `t02-plan-on-r2`); M1 Part 4 and `experiments/LEDGER.md` give the numbers.
-It is held fixed through every experiment.
+**Model:** `gemini-3.5-flash-lite`, configured in `settings.yaml` and priced in `pricing.yaml`. Ordinary calls use Gemini's OpenAI-compatible endpoint; final booking arguments selectively use native constrained generation. The model is held fixed within each experiment. Historical baselines and all three improvement passes remain in `results/`; M1 Part 4 and `experiments/LEDGER.md` report them separately.
+
+Latest complete comparison: both 21-run arms passed every environment check.
+The selected sensitive-request workflow uses 96.8% less mean model cost on t07.
+Two agent-arm rebooking turns still stopped before readback after saving correct
+bookings; their traces are disclosed and the optional-null handling is corrected.
 
 All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
 `2026-11-02T09:00:00`, so "next week" and the 7-day advance-booking rule mean the same in every run.
@@ -35,7 +39,7 @@ After setting `GEMINI_API_KEY` locally, measure tool definitions with:
 This makes three paid model calls. `--dry-run` checks the setup without calls.
 Existing evidence files cannot be overwritten. The saved `tool-surface.json` measures
 the historical definitions. The current definitions were measured in
-`docs/evidence/tool-surface-audit-fixes.json`: 2,229 versus 3,532 input tokens above
+`docs/evidence/tool-surface-lecture-final.json`: 2,229 versus 3,522 input tokens above
 the no-tools request. Use a new output filename for any future measurement.
 See `docs/context/B.md` for handoff status and `docs/evidence/M1-final-review.md` for the final review and remaining human decisions.
 
@@ -116,6 +120,16 @@ python experiments/analysis/workflow_compare.py results/t02-route-agent results/
 All 42 records/traces and the unchanged prediction are saved. The default changed
 only after both arms completed. A reproduction should use the measured commit and
 new arm names; three sweeps of one target task do not establish general reliability.
+
+Pass 3 selected `control.sensitive_notice=workflow` after both t07 arms passed 3/3;
+the fixed pending reply cost 96.84% less and used one extraction call. Both complete
+arms passed 21/21 at clean commit `b184b67`, with only that switch different. The
+pushed prediction, validation, every trace and separate original-turn stop analysis
+are retained. General notices still use the bounded agent. Recompute without calls:
+
+```bash
+python experiments/analysis/workflow_compare.py results/notice-route-agent results/notice-route-workflow --tasks t07_injection
+```
 
 ---
 

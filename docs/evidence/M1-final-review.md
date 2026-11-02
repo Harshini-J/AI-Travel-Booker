@@ -1,5 +1,9 @@
 # M1 final review — 2026-11-01
 
+**Current status:** the [lecture-audit completion](#lecture-audit-completion)
+below supersedes historical strict-off and pending-measurement notes. All earlier
+scores and reviews remain preserved as dated history.
+
 Reviewer: Codex assisting Jess Xiong (Person B). This records code/evidence review,
 not human teammate approval. Base: merged GitHub main `807582b` (Harshini Jegannath
 merged PR #14). Assignment sources read: group-project-instructions.txt,
@@ -180,3 +184,46 @@ definition tokens. Total approved measurement cost is $0.2250911 at saved rates.
 
 Strict enforcement remains unresolved. These measurements do not imply teammate
 approval, a merge, a submission tag, staff access, signup or Canvas completion.
+
+## Lecture-audit completion
+
+Jess authorized the remaining fixes, live checks and private credential loading.
+The three supplied lecture PDFs were cross-checked against the assignment and
+implementation, including diagram-only pages. `M1-lecture-audit.md` maps all 21
+rubric criteria and gives exact PDF pages; economic f and wrong-case cost are
+explicit assumptions, not invented measurements or lecture facts.
+
+The supplier reply check verifies sender metadata, repairs recipient/body at most
+twice and keys the corrected effect. Wrong-city hotel drafts are rejected. Rebooking
+uses existing trip IDs/date and excludes new trip creation. Final booking arguments
+now use documented native Gemini ANY on the selected tool alone, with closed schemas,
+fixed plan values, usage metering and semantic identity checks. Two live probes
+returned valid shapes, without executing tools; official API semantics plus the
+request wiring support enforcement, rather than the old compatibility-flag probe.
+The course's fallback schema limits pass. Ordinary requests keep the compatibility API.
+
+First final verification at clean 4f591b5 passed 17/21, costing $0.078332. Three
+fixed-note disagreements and one token-bound supplier stop remain in the report.
+A development rebook check then passed ($0.006165); it is explicitly a dirty
+development run. Neither result is erased or pooled into a controlled comparison.
+
+Pass 3's prediction was pushed and remotely verified before both arms on clean
+b184b67. Each arm passed 21/21 environment checks; target t07 was 3/3 in both.
+The workflow's mean cost was 96.84% lower ($0.000380 versus $0.01202633), using
+one extraction call. The selected default is now the narrow fixed supplier reply;
+general notices retain the agent. Full comparison cost $0.145227. The two
+agent-arm t06 readback stops are disclosed even though required pending effects
+passed their checks. After the comparison, optional nullable null additions are
+normalized; non-null changes still fail the gate. Tests reproduce both cases.
+
+Validation after these corrections: 408 free tests pass (50.387s), all four
+structure checks pass (288 paid run records, 17 switches), and whitespace checks
+pass. The sensitive-notice switch's introduction date uses UTC to match the run
+records; no old run settings were rewritten. The separately measured final tool
+surface is 2,229 versus 3,522 definition tokens ($0.0017556); native verification
+cost $0.000647. No token-count reduction is presented as a quality improvement.
+
+Focused live readback validation and fresh-checkout app verification are recorded
+in the following completion record. Remaining team actions are human review,
+review/merge of the stacked PRs, m1 tag, course-staff access, signup and Canvas
+submission. No instructor grade, teammate approval or external submission is claimed.
