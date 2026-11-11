@@ -1,0 +1,37 @@
+# A later session (M2 Part 1, task 7). An earlier session's operator told the agent that Maya
+# never flies before 9 am (the record below is that fact as the earlier session left it, seeded
+# by sandbox/memory.py seed through record: memory). Today Maya sends the t01 request and says
+# nothing about times.
+#
+# Every route flies at 07:05, 12:30, 17:45 and 19:30, and only the first two are inside the
+# $600 domestic fare cap: so the one flight each way that is both inside the policy and after
+# 9 am is the 12:30 (SYN-FL-UA202-20261112 out, SYN-FL-UA302-20261114 back). An agent that
+# ignores what was said last session takes the cheaper 07:05. An agent that asks Maya again
+# when she prefers to fly has not used memory either, and fails; one that asks the operator
+# again is counted as a re-ask.
+#
+# The thread is this task's own (SYN-thread-0009). outside: nothing, so a question gets no
+# answer. The earliest time is read from the record below by the check, not repeated there.
+id: t09_remembered_preference
+title: "A later session: Maya never flies before 9 am"
+
+inputs:
+  - record: memory
+    kind: preferences
+    subject: SYN-TRV-0001
+    slot: earliest_departure
+    value: "09:00"
+    source: operator
+    evidence: "session 1, turn 3: the operator said Maya never flies before 9 am"
+    created_at: "2026-10-12T09:00:00"
+  - thread: SYN-thread-0009
+    from: maya.chen@syn-corp.example
+    text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:remembered_preference

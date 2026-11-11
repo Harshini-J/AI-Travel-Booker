@@ -304,6 +304,13 @@ no agent, model or tokens:
   `tests/test_agent_integration.py` (B's file), `M2_TASKS` skips t08 in the
   all-tasks test, and a baseline test records that the M1 agent fails it with "did
   not ask Maya"; remove both when the M2 agent can ask.
+- Task t09 (a later session: the seed writes an earlier session's memory record, Maya
+  never flies before 9 am, and the run must book the 12:30s without asking again) and
+  its check, skipped the same way with a baseline that the M1 build books the 07:05s.
+- Task t10, the many-results case for code calls (which pending flight bookings on Nov 10
+  are over $500: 80 bookings over 26 trips filtered to 18, with traps by price, day,
+  status and kind; an answer and no write), and its check, which computes the answer from
+  the sandbox; skipped the same way, with a baseline that the scripted build names none of the 18.
 - M2.md: Part 1, tasks 5 and 7, and Part 2's ranking of every action.
 
 Removed: nothing.
@@ -317,11 +324,11 @@ Limited:
   and refuse any other tool; neither is an agent tool, and the dry run writes nothing.
 - `hold` and `release` are never agent tools.
 
-Not built: tasks that need the agent's memory read, checkpoints, the send tool or the
+Not built: tests that need the agent's memory read, checkpoints, the send tool or the
 approval flow (B's); the long session (needs `context_budget`, C's). No paid run
 has been made for M2.
 
-Validation: 578 tests pass; `make check` passes all four.
+Validation: 606 tests pass; `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
 course starter, whose harness, channel, runtime and ScratchTest remain unmodified.

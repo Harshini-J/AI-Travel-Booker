@@ -8,7 +8,7 @@ What is kept is limited to the kinds in KINDS, each behind a `memory.<kind>` swi
 switches.yaml (off: that kind is left out of every write and every read, `contradicts`
 included). Nothing the sandbox already holds is kept here, and nothing that is only inferred.
 
-    preferences   a traveller's stated preference, such as an aisle seat
+    preferences   a traveller's stated preference the sandbox does not hold, such as no flights before 9 am
     rules         the operator's standing rule, such as "no red-eye flights"
 
 Provenance rules, all in `remember`:

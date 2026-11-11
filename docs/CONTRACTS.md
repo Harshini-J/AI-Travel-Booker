@@ -984,8 +984,10 @@ person), agreed before either builds on it.
   `never_asked` (text or null); one task per behaviour we test.
 - `tasks/sessions/s01_*`: the long session, its text several times
   `context_budget`, with its check returning how many answers were right.
-- A many-results case for B's `code_calls.<use case>` switch.
-- Later-session tasks that seed memory records in `seed(task)`.
+- A many-results case for B's `code_calls.<use case>` switch: `tasks/t10_many_results.yaml` (80
+  bookings over 26 trips, filtered to 18; no list returns more than 10; an answer, not a booking).
+- Later-session tasks that seed memory records in `seed(task)`: `tasks/t09_remembered_preference.yaml`
+  (a stated preference a later session must use).
 - The clock is fixed at `2026-11-02T09:00:00` (`db.now()`), so a record's age
   is zero unless its seed sets an earlier `created_at`. The aging and expiry
   tests seed records with older dates.
