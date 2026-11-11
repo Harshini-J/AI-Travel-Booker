@@ -314,7 +314,8 @@ no agent, model or tokens:
 - `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
   (the thread's first outside sender), so a masked passport or card number sent to a
   stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
-- M2.md: Part 1, tasks 5 and 7, and Part 2's ranking of every action.
+- M2.md: Part 1, tasks 5, 7 and 9; the decision-table rows; Part 2's ranking and the
+  reviewer shortcuts.
 
 Removed: nothing.
 
