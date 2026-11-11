@@ -992,7 +992,7 @@ person), agreed before either builds on it.
   is zero unless its seed sets an earlier `created_at`. The aging and expiry
   tests seed records with older dates.
 
-File names are fixed when the tasks land.
+t08, t09 and t10 are named above; s01's file name is fixed when it lands.
 
 #### OPEN (to close before building)
 

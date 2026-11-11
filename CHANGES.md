@@ -311,6 +311,9 @@ no agent, model or tokens:
   are over $500: 80 bookings over 26 trips filtered to 18, with traps by price, day,
   status and kind; an answer and no write), and its check, which computes the answer from
   the sandbox; skipped the same way, with a baseline that the scripted build names none of the 18.
+- `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
+  (the thread's first outside sender), so a masked passport or card number sent to a
+  stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
 - M2.md: Part 1, tasks 5 and 7, and Part 2's ranking of every action.
 
 Removed: nothing.
@@ -328,7 +331,7 @@ Not built: tests that need the agent's memory read, checkpoints, the send tool o
 approval flow (B's); the long session (needs `context_budget`, C's). No paid run
 has been made for M2.
 
-Validation: 606 tests pass; `make check` passes all four.
+Validation: 612 tests pass; `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
 course starter, whose harness, channel, runtime and ScratchTest remain unmodified.

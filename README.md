@@ -29,7 +29,7 @@ source .venv/bin/activate       # in every new terminal
 export GEMINI_API_KEY=...      # configured in settings.yaml; never commit it
 make ping                       # two tiny calls: key, model, tool calling, price line
 make test                       # all tests; no tokens
-make check                      # structure checks; validates the 8 task files
+make check                      # structure checks; validates the 11 task files
 make app                        # reset, seed the demo data, serve http://localhost:8000
 ```
 
