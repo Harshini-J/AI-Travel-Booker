@@ -185,7 +185,11 @@ make app        # resets the sandbox, seeds your demo data, then serves the app 
 `make app` calls your sandbox's `seed(None)`, which loads your demo data: the
 records staff work with, what your product's pages show, and strangers' messages
 on the channel, so the console has work to do. `make serve` serves the app
-without resetting the sandbox, to show that something survives a restart.
+without resetting the sandbox, to show that something survives a restart. The
+memory store (`sandbox/memory.py`, one `memory` table in the same file) is part of
+that sandbox: `make serve` keeps it, and `make app` and every `run.py` run reset it,
+so a later-session test task seeds the earlier session's records in its task file
+with `record: memory` (CONTRACTS 4.1.1).
 
 `make app BACKEND=never-stops` runs the app on a scripted model, spending no
 tokens. `make seed TASK=tasks/<file>.yaml` seeds one test task's inputs instead of

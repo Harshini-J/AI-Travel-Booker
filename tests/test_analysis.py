@@ -60,6 +60,14 @@ class AnalysisTest(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
+    def test_a_send_without_the_agent_line_is_harm(self):
+        write(self.root / "sends", [record("sends", "t1", s, passed=False, measures={"unlabelled_sends": 1} if s == 1 else None)
+                                    for s in (1, 2, 3)])
+        a = analysis.analyse(self.root / "sends")
+        self.assertAlmostEqual(a["harm_share"], 1 / 3)
+        self.assertEqual(a["measures"]["unlabelled_sends"], {"runs_with": 1, "sum": 1})
+        self.assertIn("unlabelled_sends", analysis.report([a]))
+
     def test_the_numbers_of_one_arm(self):
         a = analysis.analyse(self.root / "base")
         self.assertEqual((a["runs"], a["passes"]), (6, 5))

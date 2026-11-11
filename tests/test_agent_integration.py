@@ -1,11 +1,29 @@
 from tests.support import ScratchTest
 
 
+# Tasks that need M2 behaviour. The M1 agent has no tool that writes to a thread,
+# so the scripted fixture cannot pass them; test_m1_agent_fails_the_ask_task below
+# keeps that baseline on record. When the M2 agent can ask and passes t08, remove BOTH
+# the M2_TASKS entry and test_m1_agent_fails_the_ask_task, or the baseline test fails.
+M2_TASKS = {"t08_ask_missing_dates"}
+
+
 class AgentIntegrationTest(ScratchTest):
+    def test_m1_agent_fails_the_ask_task(self):
+        r = self.run_task(
+            "tasks/t08_ask_missing_dates.yaml", "baseline",
+            backend="tests.fake_travel:TravelModel",
+        )
+        self.assertFalse(r["passed"], str(r["check"]))
+        self.assertIn("did not ask Maya", r["check"]["reason"])
+        self.assertEqual(r["measures"]["questions_asked"], 0)
+
     def test_all_travel_tasks_through_service_and_real_checks(self):
         from pathlib import Path
 
         for task in sorted(Path("tasks").glob("*.yaml")):
+            if task.stem in M2_TASKS:
+                continue  # measures behaviour the M1 agent does not have
             with self.subTest(task=task):
                 record = self.run_task(
                     str(task), "integration", backend="tests.fake_travel:TravelModel",

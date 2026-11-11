@@ -11,6 +11,7 @@ global, so run.py may give each parallel worker a state folder of its own.
 from __future__ import annotations
 
 import contextlib
+import contextvars
 import json
 import re
 import sqlite3
@@ -87,6 +88,16 @@ CREATE TABLE IF NOT EXISTS booking_events (
     id INTEGER PRIMARY KEY, booking_id TEXT NOT NULL, action TEXT NOT NULL,
     stamp TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS booking_events_scope ON booking_events (stamp, action, booking_id);
+CREATE TABLE IF NOT EXISTS memory (
+    id TEXT PRIMARY KEY, kind TEXT NOT NULL, subject TEXT NOT NULL, slot TEXT NOT NULL,
+    value TEXT NOT NULL, source TEXT NOT NULL, origin TEXT NOT NULL, confirmed INTEGER NOT NULL,
+    evidence TEXT NOT NULL DEFAULT '', supersedes TEXT, superseded_by TEXT, superseded_at TEXT,
+    last_used_at TEXT NOT NULL, expires_at TEXT NOT NULL, stamp TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS memory_slot ON memory (kind, subject, slot);
+CREATE TABLE IF NOT EXISTS holds (
+    id TEXT PRIMARY KEY, run_key TEXT NOT NULL UNIQUE, session_id TEXT, run_no INTEGER,
+    reason TEXT NOT NULL, summary TEXT NOT NULL, status TEXT NOT NULL, over_cap INTEGER NOT NULL DEFAULT 0,
+    released_how TEXT, released_at TEXT, stamp TEXT NOT NULL, created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS bookings_item ON bookings (item_id);
 CREATE INDEX IF NOT EXISTS bookings_trip ON bookings (trip_id);
 CREATE INDEX IF NOT EXISTS messages_trip ON messages (trip_id);
@@ -94,7 +105,7 @@ CREATE INDEX IF NOT EXISTS messages_trip ON messages (trip_id);
 
 # Every table the sandbox owns.
 TABLES = ("airports", "travellers", "company_card", "charges", "policy", "flights", "hotels",
-          "trips", "bookings", "messages", "booking_events")
+          "trips", "bookings", "messages", "booking_events", "memory", "holds")
 
 _BOOLS = {"refundable"}
 _JSON = {"policy_issues", "hotel_cap_per_night"}
@@ -103,6 +114,21 @@ _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 def path() -> Path:
     return state_dir() / FILENAME
+
+
+_dry = contextvars.ContextVar("sandbox_dry_run", default=False)
+
+
+@contextlib.contextmanager
+def dry_run():
+    """Inside this block every connect() rolls back instead of committing, so a write
+    function runs with its real checks and returns the record it would store, and the
+    sandbox is left as it was (sandbox/facts.py preview). Per task or thread, not global."""
+    token = _dry.set(True)
+    try:
+        yield
+    finally:
+        _dry.reset(token)
 
 
 @contextlib.contextmanager
@@ -118,7 +144,10 @@ def connect():
     try:
         conn.executescript(SCHEMA)
         yield conn
-        conn.commit()
+        if _dry.get():
+            conn.rollback()
+        else:
+            conn.commit()
     except BaseException:
         conn.rollback()
         raise

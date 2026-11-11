@@ -435,7 +435,8 @@ class QueueTest(SandboxTest):
     def test_waiting_lists_open_items(self):
         items = queue.waiting()
         self.assertEqual([i["id"] for i in items], ["SYN-BK-0001"])
-        self.assertEqual(set(items[0]), {"id", "summary", "status", "since"})
+        self.assertEqual(set(items[0]), {"id", "summary", "status", "since", "kind"})
+        self.assertEqual(items[0]["kind"], "booking")
         t = trips.create_trip(MAYA, "JFK", "ORD", "2026-11-12", "2026-11-14", "", "SYN-thread-0001", "k-t")
         bookings.request_cancellation("SYN-BK-0005", "x", "k-c")
         m = drafts.draft_message("reply", "a@b.example", "hi", "k-m", thread_id="T-1")

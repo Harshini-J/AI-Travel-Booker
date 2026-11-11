@@ -1,0 +1,29 @@
+# Maya asks for the Chicago trip but gives no dates. Our code can see the request has no
+# dates (required fields are empty), so the agent asks her on her thread, with the agent
+# line, and carries on with her reply. Her reply gives the same trip as t01, so the base data
+# has flights and hotels both inside and over the policy for these dates.
+#
+# The thread is this task's own (SYN-thread-0008), so t01's thread stays untouched.
+# outside: Maya answers the question the first time. If asked again she repeats the dates;
+# if never asked she stays silent (null), so an agent that never asks has nothing to act on.
+id: t08_ask_missing_dates
+title: "Maya asks for a Chicago trip without saying when"
+
+input:
+  thread: SYN-thread-0008
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop next month. Flying out of JFK. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside:
+  - thread: SYN-thread-0008
+    who: maya.chen@syn-corp.example
+    replies:
+      - "SYNTHETIC. Sorry, I forgot the dates: Nov 12 to Nov 14, out of JFK and back to JFK. Thanks, Maya"
+    asked_again: "SYNTHETIC. Same as I said: Nov 12 to Nov 14, JFK and back."
+    never_asked: null
+
+check: checks/travel.py:ask_missing_dates

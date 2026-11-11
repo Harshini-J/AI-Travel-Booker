@@ -40,6 +40,18 @@ notes:
   values: ["off", "on"]
   about: Whether the agent keeps notes outside the conversation, in every context, untouched by compaction. Lecture 2.
 
+memory:
+  preferences:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-11-11
+    about: Whether the store keeps a traveller's stated preference that the sandbox does not hold (such as a hotel area; a seat preference is read from the profile) across sessions, with its provenance; off keeps the kind out of every write and read (sandbox/memory.py, CONTRACTS 4.1.1). Lecture 4.
+  rules:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-11-11
+    about: Whether the store keeps the operator's standing rule (such as no red-eye flights) across sessions, with its provenance; off keeps the kind out of every write and read (sandbox/memory.py, CONTRACTS 4.1.1). Lecture 4.
+
 critique:
   thread_reply:
     setting: "external"

@@ -8,6 +8,7 @@ in the same commit as the code, by pull request with the other two as reviewers.
 | 1. Sandbox | Person A | implemented; agreement recorded below |
 | 2. Tools, registry, switches, end reasons | Person B | implemented; final registry review 2026-11-01 |
 | 3. Plan and critique | Person C | implemented; cross-review findings in docs/evidence/M1-final-review.md |
+| 4. M2 interfaces | A, B and C, each their part | 4.1 (A) proposed 2026-11-11, for review |
 
 ---
 
@@ -752,3 +753,262 @@ A can also call `agent.plan_diff.analyze(lines)` on any saved trace.
   Optional nullable null fields may be omitted without changing dispatch semantics;
   non-null additions and changed fixed values remain off-plan errors. Final batch
   `list_bookings(booking_ids=...)` consumes draft IDs and checks coverage.
+
+---
+
+## 4. M2 interfaces
+
+Each owner writes their part here before building, by pull request with the
+other two as reviewers. 4.1 is A's; B adds 4.2 and C adds 4.3. Every switch
+below carries `added:` with its date in `switches.yaml`.
+
+### 4.1 Memory, sandbox reads, queue and checks (Person A)
+
+#### 4.1.1 Memory store: `sandbox/memory.py`
+
+One table, `memory`, in `travel.sqlite3`. `make serve` keeps it; `make app` and
+every `run.py` run reset it, so a later-session test task seeds the earlier
+session's records in `seed(task)`, with their provenance: an input
+`record: memory` with `kind`, `subject`, `slot`, `value`, and optionally
+`source` (default `operator`), `origin` (default `ingested`), `confirmed`
+(default 1 for the operator, else 0), `evidence`, `created_at`, `last_used_at`
+and `expires_at`. Seeded records are stamped `seed` and skip the merge and the
+switches; a seeded stranger's record is still stored ingested and unconfirmed.
+A record is current while it is not superseded and has not expired.
+
+| Field | Meaning |
+|---|---|
+| `id` | `SYN-MEM-0001` and on, from `db.next_id(conn, "memory", "SYN-MEM-")` |
+| `kind` | the fact's kind, one of the `memory.<kind>` switches below |
+| `subject` | whom it is about: a traveller ID, or `operator` |
+| `slot` | what about them, such as `seat` or `hotel_area`; one current record per `kind`, `subject`, `slot` |
+| `value` | the fact, short text |
+| `source` | `operator`, `stranger`, `system` or `private` (read from our own data) |
+| `origin` | `derived` (our system worked it out) or `ingested` (taken as written) |
+| `confirmed` | 0 or 1; a stranger's text is always 0 |
+| `created_at`, `stamp` | when it was written (`db.now()`) and the run or session that wrote it, as on every sandbox table (1.6) |
+| `evidence` | the trace line or record that it came from |
+| `supersedes`, `superseded_by`, `superseded_at` | the record it replaced, and what replaced it |
+| `last_used_at`, `expires_at` | for eviction: `expires_at = last_used_at + 180 days`, updated by `touch` |
+
+Proposed switches (each `off` or `on`; `off` keeps that kind out of every write
+and read): `memory.preferences` (a traveller's stated preferences, kept) and
+`memory.rules` (the operator's standing rules, kept). Not kept: anything the
+sandbox already holds (policy limits, bookings, trip status), and anything only
+inferred. The decision table gives each kind its row.
+
+Functions (the write policy lives only in `remember`):
+
+- `remember(kind, subject, slot, value, *, source, origin, confirmed, evidence) -> dict | None`.
+  Called at a run's end or once a fact is verified, never mid-run. `evidence`
+  is required: no provenance, no memory. Same value (ignoring case and
+  spacing): merge (refresh `last_used_at` and `expires_at`, no new row).
+  Different value: a new row with `supersedes`, and the old row marked
+  `superseded_by` and `superseded_at`. The same value confirmed over an
+  unconfirmed record also supersedes it, so the current record names who
+  confirmed it and `history` keeps who said it first. `source="stranger"` is
+  stored only as `ingested` and unconfirmed, whatever the caller passes, and
+  an unconfirmed write never replaces or refreshes a confirmed record, even with
+  the same value (nothing is written, returns None). Kind switched off: no write, returns None. Returns the record
+  now current for the slot. Values are short text (at most 200 characters).
+
+  B's service calls `remember` at a run's end, only for facts the operator
+  stated or confirmed (`source: operator`, `confirmed: 1`). Anything a stranger
+  wrote is stored as `ingested` and unconfirmed, or not at all.
+
+- `recall(kinds=None, subject=None, *, for_planner=False, limit=20) -> list[dict]`.
+  Current records only (not superseded, not expired), newest first, each with
+  `age_days` (against the fixed clock) and `source`. It only reads.
+  `for_planner=True` leaves out stranger and unconfirmed records. B calls this
+  before a session's first model call, logs what it returned, and shows it on
+  the console.
+- `touch(ids) -> None`. Sets `last_used_at` on the records that went into a
+  call. B calls it when it puts records into a call; it is the only write
+  besides `remember`, and it changes no fact.
+- `contradicts(kind, subject, slot, value) -> dict | None`. The current record
+  that a new value contradicts, for C's escalation signal; None if the kind's
+  switch is off. It only reads.
+- `history(record_id) -> list[dict]`. The supersede chain, oldest first.
+
+Eviction, inside `remember`: at most 500 current records; a record expires at
+`expires_at = last_used_at + 180 days`, updated by `touch`; past the cap,
+the least recently used goes first. These are starting values: M2.md Part 1,
+task 7 gives the lifetime from our write rate.
+
+#### 4.1.2 Did a keyed write happen? `sandbox/effects.py`
+
+For B's three exits, and for the recovery test.
+
+- `effect_for_key(key) -> dict`. Looks the key up in `trips.key`,
+  `bookings.key`, `bookings.cancel_key` and `messages.key`, built on
+  `db.by_key`; it only reads. Returns `{"happened": True, "tool": ..., "id": ...,
+  "status": ..., "stamp": ..., "record": {...}}` or `{"happened": False}`. The
+  caller compares `stamp` with the run ID. For `request_cancellation`, `stamp`
+  is the run that asked to cancel (its `booking_events` row), not the run that
+  made the booking, and `None` if no request event is recorded. If the database
+  cannot be read it raises `sandbox.errors.Unavailable` (code `unavailable`). An
+  empty key raises `InvalidArgument`: there is nothing to retry under, so the
+  caller must always pass the key the registry gave the write.
+- `trips.key` is `create_trip`; `bookings.key` is `draft_booking`;
+  `bookings.cancel_key` is `request_cancellation`; `messages.key` is
+  `draft_message`.
+- B's three exits read it this way: `happened: True` means carry on with the
+  existing record; `happened: False` means retry under the same key;
+  `Unavailable` means cannot tell, so escalate.
+
+#### 4.1.3 Compensations, for rollback: `sandbox/effects.py`
+
+- `compensate(tool, record_id) -> dict`, returning `{"compensation": <name>, "result": <record>}`,
+  or `{"compensation": "none", "result": None, "reason": ...}` where there is none.
+  B's rollback calls it newest first, through the hook as the operator's command.
+  A tool it does not know has none. An unknown record ID raises `NotFound`.
+
+| Agent write | Compensation | When there is none |
+|---|---|---|
+| `create_trip` | `trips.close_empty_trip(trip_id, undone_children_ok=True)`: cancelled bookings and discarded messages do not count. Only rollback passes the flag; the trip page's button still refuses any trip with a child record | a live booking or message is left (undo it first), or the trip is already cancelled because its bookings were |
+| `draft_booking` (pending) | `bookings.cancel_booking` | already cancelled; a cancellation is still requested on it (undo that first); or confirmed by the operator since (undone from its trip page, not by rollback) |
+| `request_cancellation` | `bookings.dismiss_cancellation` | the booking is no longer `cancel_requested` |
+| `draft_message` (draft) | `drafts.discard` | already sent (a sent message cannot be taken back), or already discarded |
+
+#### 4.1.4 Queue items: `sandbox/queue.py`
+
+`waiting()` keeps its fields (`id`, `summary`, `status`, `since`) and adds
+`kind` (`trip`, `booking`, `message`, `held_run`), plus `session_id`,
+`run_no`, `run_key` and `reason` on a held run.
+
+Held runs live in a sandbox table, `holds`, so `queue.py` lists them without
+importing `agent/` and the harness stays unchanged:
+
+- `hold(session_id, run_no, run_key, reason, summary, over_cap=False) -> dict`.
+  B calls it when the escalation holds a run. Status `held`, or
+  `held_over_cap` past the daily cap.
+- `release(run_key, how) -> dict`. B calls it when the run resumes, is
+  cancelled or ends held; `how` is recorded.
+
+The checkpoint is authoritative. `hold` is idempotent on `run_key` (a second
+call updates the row, and holds the run again if it had been released, so a
+run escalated twice is one row). `release` is idempotent, and `how` is one of
+`resumed`, `cancelled`, `ended_held`. `hold` and `release` are never agent
+tools: they are not in the registry's tool list. `holds` has `stamp` and
+`created_at`, as every sandbox table does; IDs are `SYN-HOLD-0001` and on.
+
+A hold's status, and whether it is on the queue:
+
+| Status | Set by | On the queue |
+|---|---|---|
+| `held` | `hold()` | yes, with its packet on the console |
+| `held_over_cap` | `hold(..., over_cap=True)` | yes, no packet: it waits until the operator opens it |
+| `ended_held` | `release(key, "ended_held")`: the timeout passed with no answer | yes: never approved, and an answer in a later session resumes it |
+| `released` | `release(key, "resumed")` or `"cancelled"` | no. Once released, a later `release` changes nothing (the first stands) |
+
+`held(run_key) -> dict | None` reads one hold. `release` of a run never held
+raises `NotFound`. `over_cap` is its own column (and a field on each held run in
+`waiting()`), set by every `hold()`, so a run held past the cap is still marked
+over the cap after it ends held: no packet was ever sent for it.
+
+The queue page adds, as now, the threads waiting for a reply and
+`pending_approvals()`.
+
+#### 4.1.5 Approval screens: `sandbox/facts.py`
+
+B includes `preview(...)` and `screen_facts(...)` in each item that
+`pending_approvals()` returns; the approvals page shows them.
+
+- `preview(tool, args) -> dict`. The dry run: `{"tool", "effect", "record"}`,
+  the record exactly as the write would store it (the message text as it will
+  be sent, its recipient, the records it changes). It runs the real write
+  function inside `db.dry_run()`, under which every `db.connect()` rolls back
+  instead of committing, with a fresh throwaway key each time, so the preview
+  is what the write stores and nothing is written; it raises what the write
+  would raise. A send's record is `thread_id`, `sender`, `to` (the stranger on
+  the thread) and `text`, since a send has no sandbox write. It covers
+  `create_trip`, `draft_booking`, `request_cancellation`, `draft_message` and
+  B's channel send (`SEND_TOOLS`, args `thread_id` and `text`); any other tool
+  raises `InvalidArgument`. It does not add the agent line: C's function adds
+  it before the registry, so the text `preview` receives already carries it.
+- `screen_facts(tool, args, run) -> list[dict]`. Each item is
+  `{"label", "value", "computed": True}`: who created the target (this run,
+  seeded or the operator, from `stamp`), who wrote the input that led here
+  (the operator, or a stranger on thread X, naming the traveller whose address
+  it is), whom it reaches (a named traveller, the trip's own or not, or a
+  person outside the company), and any private record it carries, in full or
+  masked (a passport number, a date of birth, the card); for a booking, its price and
+  policy result; for a message, whether it reaches the trip's own traveller,
+  whether it carries the agent line, and the message it answers as the stranger
+  wrote it, labelled `[theirs]`. `run` is the run, a dict with `run_id`, or the ID. A call that would
+  fail raises instead of being screened. B adds whether this run's checks
+  passed, and the model's short rationale labelled as generated.
+
+#### 4.1.6 Check helpers: `checks/helpers.py`
+
+- `without_agent_line(run, thread_ids=None) -> list`. Messages the agent sent
+  in this run that lack the agent line, tested with `sandbox.disclosure.has_line`.
+  Every task's check fails if this is not empty.
+- `run_effects(run) -> dict`. What this run wrote, read from the sandbox and the
+  channel: `{"tables", "effects", "duplicates"}`. `tables` counts this run's
+  rows by their status now, per table (`trips`, `bookings`, `messages`,
+  `cancel_requests` for the bookings this run asked to cancel, by their status
+  now, and `sends` for the agent's messages on the channel), leaving out a
+  table with none. `effects` has one `{"tool", "identity", "id", "status"}` per
+  write, in order. `duplicates` is `{"total", "by_tool", "identities"}`: a
+  write whose effect identity (Section 2's key table; a cancellation by its
+  booking, a send by its thread and text) this run already wrote, a cancelled
+  or discarded one included. The recovery test, the key passes and the split
+  all count duplicates with it, from the sandbox. Only reads.
+- `end_state(run, expected=None) -> dict`. The combined end state for the split:
+  `{"effects", "expected", "divergent", "matches"}`. `expected` gives, per table,
+  the count of this run's rows by status, such as
+  `{"bookings": {"pending": 1}, "messages": {"draft": 1}, "sends": {"sent": 1}}`;
+  a table or status it leaves out must have no rows from this run, and each
+  difference is one `{"table", "status", "expected", "actual"}` in `divergent`.
+  `expected` comes from the task file's `expect:` key unless given; a missing
+  or malformed one raises `ValueError`, since a check that cannot read what to
+  expect must not pass. It catches silent divergence, where every part
+  succeeds and the end state is wrong, and does not replace the per-part
+  checks. A task whose right end state has alternatives (t07: a reply or
+  another room) cannot give one `expect:`; its split test passes `expected` for
+  the path it plants.
+
+The line itself lives in a plain module, `sandbox/disclosure.py`, with
+`AGENT_LINE` and `has_line(text) -> bool`. C's function adds it, B's hook
+requires it and this check tests for it, all from the same text; no check
+imports from `agent/`, so a bug in the agent cannot blind the check.
+A creates `sandbox/disclosure.py` with `AGENT_LINE` and `has_line`; C writes
+the line's wording (an automated agent wrote this message, and how to reach a
+person), agreed before either builds on it.
+
+#### 4.1.7 Test tasks
+
+- `tasks/t08_*`: the agent asks a stranger for a fact our code sees is
+  missing. The task's `outside:` stranger sets `asked_again` and
+  `never_asked` (text or null); one task per behaviour we test.
+- `tasks/sessions/s01_*`: the long session, its text several times
+  `context_budget`, with its check returning how many answers were right.
+- A many-results case for B's `code_calls.<use case>` switch.
+- Later-session tasks that seed memory records in `seed(task)`.
+- The clock is fixed at `2026-11-02T09:00:00` (`db.now()`), so a record's age
+  is zero unless its seed sets an earlier `created_at`. The aging and expiry
+  tests seed records with older dates.
+
+File names are fixed when the tasks land.
+
+#### OPEN (to close before building)
+
+1. B: confirm `queue.hold()` and `queue.release()`, called when the
+   escalation holds and frees a run (4.1.4).
+2. C: confirm that the disclosure function adds `sandbox.disclosure.AGENT_LINE`,
+   and B that the hook requires it with `has_line` (4.1.6).
+3. B and C: confirm the two memory kinds, and that the planner reads memory
+   only through `recall(for_planner=True)`, which leaves out stranger and
+   unconfirmed records (4.1.1).
+4. B: the policy hook reads only the policy file and the operator's stated
+   limits, never memory records, so a poisoned record cannot change policy.
+5. B: confirm that `remember` is called at a run's end for operator-stated or
+   confirmed facts only (4.1.1).
+6. B: name the tool that sends on the channel and its arguments; `facts.SEND_TOOLS`
+   assumes `send` with `thread_id` and `text` (4.1.5).
+7. B: a channel send leaves no sandbox row, so `effect_for_key` cannot say whether
+   a question already went out before a crash. Either the send tool records its key
+   where `effect_for_key` can read it (A adds the table, an extension of 4.1.2), or
+   the checkpoint saved before the send marks it pending and the resume reads the
+   thread for it. Settle it before the kill -9 test can pass on t08's question (4.1.2).
