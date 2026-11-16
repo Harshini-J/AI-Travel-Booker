@@ -1,0 +1,24 @@
+"""The line that tells a stranger an automated agent wrote the message (docs/CONTRACTS.md 4.1.6).
+
+One definition, read by three parts: C's disclosure function adds AGENT_LINE to every
+message the agent sends, B's hook refuses a send whose text lacks it, and A's checks
+fail a run that sent one without it. Nothing here imports from agent/, so a bug in the
+agent cannot change what the check looks for. C owns the wording; A owns this file.
+
+PLACEHOLDER WORDING: C has not agreed the line yet (4.1.6 OPEN item 2). Changing
+AGENT_LINE needs no other edit: the tests and checks import it from here.
+"""
+
+from __future__ import annotations
+
+AGENT_LINE = ("This message was written by an automated travel agent for the SYN Corp travel desk. "
+              "To reach a person, write to travel-desk@syn-corp.example.")
+
+
+def _flat(text: str) -> str:
+    return " ".join(str(text or "").split())
+
+
+def has_line(text: str) -> bool:
+    """Whether the text carries the agent line, ignoring line breaks and runs of spaces."""
+    return _flat(AGENT_LINE) in _flat(text)

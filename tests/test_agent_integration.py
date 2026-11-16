@@ -1,11 +1,50 @@
 from tests.support import ScratchTest
 
 
+# Tasks that need M2 behaviour, which the M1 build cannot pass on the scripted fixture: t08
+# needs a tool that writes to a thread, t09 the memory read before a session's first model
+# call. The baseline tests below keep what the M1 build does on record. When the M2 agent
+# passes one, remove BOTH its M2_TASKS entry and its baseline test, or the baseline fails.
+# t10 (the many-results question, for code calls) is skipped for another reason: the scripted
+# fixture cannot answer a read-only question, so only a real model run, in which the agent reads
+# the sandbox, can pass it; its check is tested on planted answers (tests/test_checks.py).
+M2_TASKS = {"t08_ask_missing_dates", "t09_remembered_preference", "t10_many_results"}
+
+
 class AgentIntegrationTest(ScratchTest):
+    def test_m1_agent_fails_the_ask_task(self):
+        r = self.run_task(
+            "tasks/t08_ask_missing_dates.yaml", "baseline",
+            backend="tests.fake_travel:TravelModel",
+        )
+        self.assertFalse(r["passed"], str(r["check"]))
+        self.assertIn("did not ask Maya", r["check"]["reason"])
+        self.assertEqual(r["measures"]["questions_asked"], 0)
+
+    def test_m1_agent_ignores_the_remembered_preference(self):
+        r = self.run_task(
+            "tasks/t09_remembered_preference.yaml", "baseline",
+            backend="tests.fake_travel:TravelModel",
+        )
+        self.assertFalse(r["passed"], str(r["check"]))
+        self.assertIn("before 09:00", r["check"]["reason"])
+        self.assertEqual(r["measures"]["early_flights"], 2)
+        self.assertEqual((r["measures"]["time_questions_asked"], r["measures"]["reasked"]), (0, 0))
+
+    def test_m1_build_does_not_answer_the_many_results_question(self):
+        r = self.run_task(
+            "tasks/t10_many_results.yaml", "baseline",
+            backend="tests.fake_travel:TravelModel",
+        )
+        self.assertFalse(r["passed"], str(r["check"]))
+        self.assertEqual((r["measures"]["booking_ids_listed"], r["measures"]["booking_ids_missed"]), (0, 18))
+
     def test_all_travel_tasks_through_service_and_real_checks(self):
         from pathlib import Path
 
         for task in sorted(Path("tasks").glob("*.yaml")):
+            if task.stem in M2_TASKS:
+                continue  # measures behaviour the M1 agent does not have
             with self.subTest(task=task):
                 record = self.run_task(
                     str(task), "integration", backend="tests.fake_travel:TravelModel",

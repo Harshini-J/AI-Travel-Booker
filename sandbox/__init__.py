@@ -1,7 +1,7 @@
 """Your sandbox: your domain's data and state, where every effect of your system lands.
 
     sandbox/seed.py    reset() empties it; seed(task) loads your data and a task's inputs
-    sandbox/queue.py   waiting(): the work the queue page shows
+    sandbox/queue.py   waiting(): the work the queue page shows; hold() and release() for held runs
 
 All data access lives here. Add a module per kind of record (sandbox/orders.py,
 say) with the functions that read and write it: your product's pages call them,

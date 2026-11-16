@@ -23,7 +23,7 @@ import json
 from datetime import date, datetime, timedelta
 
 import channel
-from sandbox import bookings, db, payments, trips
+from sandbox import bookings, db, memory, payments, trips
 from sandbox.errors import InvalidArgument
 
 # Everything is under state_dir(), opened per call, with nothing kept in a global,
@@ -263,5 +263,7 @@ def _input(conn, item) -> None:
         table, column = ("flights", "seats_left") if "-FL-" in item["item_id"] else ("hotels", "rooms_left")
         if conn.execute(f"UPDATE {table} SET {column} = 0 WHERE id = ?", (item["item_id"],)).rowcount != 1:
             raise ValueError(f"no flight or hotel {item['item_id']!r}")
+    elif kind == "memory":
+        memory.seed([{k: v for k, v in item.items() if k != "record"}], conn=conn)
     else:
-        raise ValueError(f"unknown input record {kind!r}: use trip, booking, flight_status or sold_out")
+        raise ValueError(f"unknown input record {kind!r}: use trip, booking, flight_status, sold_out or memory")

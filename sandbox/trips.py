@@ -76,16 +76,21 @@ def create_trip(traveller_id: str, origin: str, destination: str, depart_date: s
         return _full(conn, _get(conn, trip_id))
 
 
-def close_empty_trip(trip_id: str) -> dict:
+def close_empty_trip(trip_id: str, *, undone_children_ok: bool = False) -> dict:
     """Operator-only undo for an empty request; retain the row and its key.
 
     A trip with any child record must be reviewed through the existing booking
-    and message controls, never silently closed by this shortcut.
+    and message controls, never silently closed by this shortcut. With
+    undone_children_ok (the stop's rollback, sandbox/effects.py), bookings already
+    cancelled and messages already discarded do not count: rollback undoes them first.
     """
     with db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         trip = _full(conn, _get(conn, trip_id))
-        if trip["bookings"] or trip["messages"]:
+        children = trip["bookings"] + trip["messages"]
+        if undone_children_ok:
+            children = [c for c in children if c["status"] not in ("cancelled", "discarded")]
+        if children:
             raise InvalidArgument("trip is not empty", "review its bookings and messages individually")
         conn.execute("UPDATE trips SET status = 'cancelled', stamp = ? WHERE id = ?",
                      (db.stamp(), trip_id))

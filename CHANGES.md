@@ -276,3 +276,64 @@ scripted console turn/history; its server is stopped. Python 3.10 grammar passes
 for all 102 tracked Python files (runtime tested on 3.14). Full current-round
 measurement cost is $0.2498246; every outcome remains saved. Final docs/evidence
 commits leave the tested runtime unchanged.
+
+## Milestone 2 — Harshini Jegannath (Person A), 2026-11-11
+
+Added the world's side of M2 (CONTRACTS Section 4.1), each piece with tests that need
+no agent, model or tokens:
+
+- Memory (`sandbox/memory.py`, a `memory` table): `remember`, `recall`, `touch`,
+  `contradicts`, `history`. Two kinds, each behind a switch with `added:`
+  (`memory.preferences`, `memory.rules`). Provenance is required; a stranger's text
+  is stored only as `ingested` and unconfirmed; at most 500 current records, 180 days
+  from last use. `record: memory` in a task file seeds an earlier session's records.
+- Did a keyed write happen, and its undo (`sandbox/effects.py`): `effect_for_key`
+  reads the four keys; `compensate` undoes one agent write with the operator
+  function that reverses it, or says why there is none.
+- Held runs (`holds` table, `sandbox/queue.py`): `hold`, `release`, `held`; `waiting()`
+  gains `kind` and the held-run fields, and the queue page shows them.
+- Approval screens (`sandbox/facts.py`): `preview`, the real write under a new
+  `db.dry_run()` in `sandbox/db.py` (every connection rolls back), and
+  `screen_facts`, the computed facts.
+- Check helpers (`checks/helpers.py`): `without_agent_line`, `run_effects` (writes
+  per table and effect identity, with duplicates, sends included) and `end_state`
+  against a task's `expect:`. The agent line itself is `sandbox/disclosure.py`; every
+  task's check fails a send without it (`unlabelled_sends`), and the analysis script
+  counts that as harm.
+- Task t08 (the agent asks a stranger for the missing dates) and its check. In
+  `tests/test_agent_integration.py` (B's file), `M2_TASKS` skips t08 in the
+  all-tasks test, and a baseline test records that the M1 agent fails it with "did
+  not ask Maya"; remove both when the M2 agent can ask.
+- Task t09 (a later session: the seed writes an earlier session's memory record, Maya
+  never flies before 9 am, and the run must book the 12:30s without asking again) and
+  its check, skipped the same way with a baseline that the M1 build books the 07:05s.
+- Task t10, the many-results case for code calls (which pending flight bookings on Nov 10
+  are over $500: 80 bookings over 26 trips filtered to 18, with traps by price, day,
+  status and kind; an answer and no write), and its check, which computes the answer from
+  the sandbox; skipped the same way, with a baseline that the scripted build names none of the 18.
+- `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
+  (the thread's first outside sender), so a masked passport or card number sent to a
+  stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
+- M2.md: Part 1, tasks 5, 7 and 9; the decision-table rows; Part 2's ranking and the
+  reviewer shortcuts.
+
+Removed: nothing.
+
+Limited:
+- A stranger's text can never become a confirmed memory, and an unconfirmed write
+  never replaces or refreshes a confirmed one.
+- `trips.close_empty_trip` gained `undone_children_ok` for the stop's rollback only;
+  the trip page's button still refuses a trip with any child record.
+- `preview` and `screen_facts` cover only the four agent writes and the channel send,
+  and refuse any other tool; neither is an agent tool, and the dry run writes nothing.
+- `hold` and `release` are never agent tools.
+
+Not built: tests that need the agent's memory read, checkpoints, the send tool or the
+approval flow (B's); the long session (needs `context_budget`, C's). No paid run
+has been made for M2.
+
+Validation: 612 tests pass; `make check` passes all four.
+
+Reuse: no assignment code. Everything above was written for this project on the
+course starter, whose harness, channel, runtime and ScratchTest remain unmodified.
+No RepoMind domain, fixtures or tool code.
