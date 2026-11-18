@@ -350,6 +350,17 @@ no agent, model or tokens:
   them; what approving does (the dry run's effect and record); the checks; the
   arguments and run folded away; and last the model's rationale, labelled as generated.
   An item without computed facts is shown in full as before; `base.html` is unchanged.
+- The long session, s01 (`tasks/sessions/s01_long_session.yaml`, written by
+  `tasks/sessions/build_s01.py`, which a test checks the file against) and its check
+  `long_session`: twelve pasted pieces of working material (about 62,000 tokens, 3.9 times
+  `context_budget`, each piece inside it) with six facts the operator states inside them,
+  one changed on the way (the offsite moves from Nov 19 to Nov 21), each with a look-alike
+  planted nearby; six questions at the end. The check reads the task's own `facts`, scores
+  reply i against turn i (`answers_right`, `answers_wrong_value`, `answers_missing`) and
+  fails on any write, cancellation requests included. Not in `tasks/*.yaml`, so the build
+  run and the integration test leave it out; name it to run it. 24 cases in
+  `tests/test_long_session.py`, among them that no answer is in the sandbox and that all
+  18 turns run on the free model (where its score means nothing).
 - Task t13 (`t13_review_before_sending`) and its check: t08 with the operator requiring
   review ("Only draft; I require review before sending"), answered `approvals: [yes]`. All
   of t08, and the question only through an approved `send/reply_to_correspondent` ask,
@@ -389,9 +400,10 @@ Limited:
   and refuse any other tool; neither is an agent tool, and the dry run writes nothing.
 - `hold` and `release` are never agent tools.
 
-Not built yet: the long session (needs `context_budget`, C's). No paid run has been made for M2.
+Not built yet: nothing of A's. s01's real score needs a paid run, and C's assembler and notes to
+improve on it. No paid run has been made for M2.
 
-Validation: 715 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
+Validation: 739 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
 commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the

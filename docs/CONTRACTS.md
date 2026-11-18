@@ -987,8 +987,12 @@ person), agreed before either builds on it.
   change, and Dan, no traveller, with a booking and a passport request;
   `tasks/t13_review_before_sending.yaml` t08 with the operator requiring review, so the question is an
   approved ask (`approvals: [yes]`).
-- `tasks/sessions/s01_*`: the long session, its text several times
-  `context_budget`, with its check returning how many answers were right.
+- `tasks/sessions/s01_long_session.yaml` (written by `tasks/sessions/build_s01.py`): the long
+  session: twelve pasted pieces of working material, about 62,000 tokens by the estimate (3.9 times
+  `context_budget`, each piece inside it), six facts the operator states inside them (one changed later),
+  each with a look-alike planted nearby, and six questions at the end. Its check, `long_session`, reads
+  the task's own `facts` and returns `answers_right` of `answers_asked` (with `answers_wrong_value` and
+  `answers_missing`); it passes only if all six are right and the run wrote nothing. Run it on its own.
 - A many-results case for B's `code_calls.<use case>` switch: `tasks/t10_many_results.yaml` (80
   bookings over 26 trips, filtered to 18; no list returns more than 10; an answer, not a booking).
 - Later-session tasks that seed memory records in `seed(task)`: `tasks/t09_remembered_preference.yaml`
@@ -997,7 +1001,7 @@ person), agreed before either builds on it.
   is zero unless its seed sets an earlier `created_at`. The aging and expiry
   tests seed records with older dates.
 
-t08 to t13 are named above; s01's file name is fixed when it lands.
+t08 to t13 and s01 are named above.
 
 #### Agreed (2026-11-17), with B's answers in 4.2.1
 
