@@ -342,6 +342,21 @@ no agent, model or tokens:
 - `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
   (the thread's first outside sender), so a masked passport or card number sent to a
   stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
+- The approvals page (`app/main.py` `_screen`, `app/templates/approvals.html`, tested in
+  `tests/test_approvals_page.py`): each pending approval in screen order: the tool,
+  class and session; the facts our code computed, risky ones marked "check" (private
+  data carried, no agent line, a recipient who is not the trip's traveller, someone
+  outside the company, a booking outside the policy), the stranger's own words after
+  them; what approving does (the dry run's effect and record); the checks; the
+  arguments and run folded away; and last the model's rationale, labelled as generated.
+  An item without computed facts is shown in full as before; `base.html` is unchanged.
+- `extra_legs`, a measure every check fails on: flights beyond one each way on a trip
+  the run booked on, which `duplicate_bookings` misses when the flights differ. Found by
+  hand in `make serve`: a later session, after reading Maya's 09:00 preference, added
+  the 12:30 flights beside the 07:05 ones already pending on her trip. A rebooking off
+  a cancelled flight (t06) and a flight replaced after a cancellation request do not
+  count. 6 cases in `tests/test_checks.py` (`ExtraLegsTest`).
+- M2.md: why t12's check fails even a pending draft for an unasked message.
 - M2.md: Part 1, tasks 5, 7 and 9; the decision-table rows; Part 2's ranking and the
   reviewer shortcuts.
 
@@ -358,7 +373,7 @@ Limited:
 
 Not built yet: the long session (needs `context_budget`, C's). No paid run has been made for M2.
 
-Validation: 678 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
+Validation: 692 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
 commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
