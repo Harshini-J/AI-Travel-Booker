@@ -314,7 +314,19 @@ no agent, model or tokens:
   status and kind; an answer and no write), and its check, which computes the answer from
   the sandbox.
 - Task t11 (Maya gives no dates and never answers) and its check: one question,
-  nothing made for dates nobody gave, and the run waiting for her or held.
+  nothing made for dates nobody gave, and the run waiting for her or held. B's 24-hour
+  deadline runs on real time, so a task run ends before it: t11 does not test the
+  expiry, which B's `tests/test_m2_outside.py` does.
+- The per-task recovery test (`tests/test_recovery.py`, machinery in
+  `tests/recovery_support.py`): every task that writes is killed with SIGKILL right
+  after its last write commits and resumed in a new process with B's `/resume`; the
+  check passes, one effect per intended write, no write repeated. Two guards: a kill one
+  write earlier shows the resume's own write is seen, and a lost checkpoint is caught.
+  `experiments/analysis/recovery_table.py` prints the table M2.md carries.
+- `tests/test_recovery_ask.py`: t08 killed at the question itself (before it is written,
+  right after, or waiting), then Maya answers after the restart and t08's check passes
+  with one question; two restarts before her reply send nothing again; and t09's seeded
+  preference holds across two kills (a crash test, not the memory test).
 - `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
   (the thread's first outside sender), so a masked passport or card number sent to a
   stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
@@ -332,12 +344,12 @@ Limited:
   and refuse any other tool; neither is an agent tool, and the dry run writes nothing.
 - `hold` and `release` are never agent tools.
 
-Not built yet: the per-task kill -9 recovery test and the three-process memory test
-(A's, now that B's checkpoints and memory read exist); the long session (needs
+Not built yet: the three-process memory test (A's, now that B's memory read exists);
+the long session (needs
 `context_budget`, C's). No paid run has been made for M2.
 
-Validation: 657 tests pass with B's merge and t11 (612 at A's first M2 commit); `make check`
-passes all four.
+Validation: 664 tests pass with B's merge, t11 and the recovery tests (612 at A's first M2
+commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
 course starter, whose harness, channel, runtime and ScratchTest remain unmodified.
