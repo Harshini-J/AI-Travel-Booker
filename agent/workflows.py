@@ -41,7 +41,7 @@ class ToolFailure(RuntimeError):
     pass
 
 
-def trip_preflight(route, call, *, allow_exception=False):
+def trip_preflight(route, call, *, allow_exception=False, memory_records=None):
     required = ("origin", "destination", "depart_date", "thread_id")
     if any(not route.get(k) for k in required):
         return {"case": "notice"}
@@ -54,6 +54,8 @@ def trip_preflight(route, call, *, allow_exception=False):
     traveller = call("find_traveller", {"email": outside[-1]["sender"]})
     if not traveller:
         return {"case": "notice"}
+    from agent.memory_bridge import earliest_departure
+    earliest = earliest_departure(memory_records or [], traveller["id"])
     legs = [(route["origin"], route["destination"], route["depart_date"])]
     if route.get("return_date"):
         legs.append((route["destination"], route["origin"], route["return_date"]))
@@ -63,6 +65,8 @@ def trip_preflight(route, call, *, allow_exception=False):
             "search_flights",
             {"origin": origin, "destination": destination, "date": date},
         )
+        if earliest:
+            options = [option for option in options if option["depart"][11:16] >= earliest]
         if not options:
             return {
                 "case": "unavailable",

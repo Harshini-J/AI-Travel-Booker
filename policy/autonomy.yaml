@@ -1,0 +1,21 @@
+version: 1
+independent:
+  - read/registered
+  - create_trip/pending
+  - draft_booking/pending
+  - draft_message/pending
+  - request_cancellation/own_traveller
+  - send/question_to_correspondent
+requires_approval:
+  - send/reply_to_correspondent
+prohibited:
+  - write/read_only_request
+  - write/after_irreversible
+  - write/over_operator_limit
+  - request_cancellation/other_traveller
+  - request_cancellation/operator_forbidden
+  - draft_message/with_private_record
+  - send/with_private_record
+  - send/without_agent_line
+  - send/to_other_thread
+  - unknown/unclassified

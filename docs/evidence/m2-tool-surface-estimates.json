@@ -1,0 +1,16 @@
+{
+  "method": "Characters divided by four, rounded up. Static estimates, not API-billed tokens or measured run totals.",
+  "prepared_on": "2026-11-17",
+  "surfaces": {
+    "all": {
+      "tools": 23,
+      "definition_token_estimate": 4294,
+      "budget": 16000
+    },
+    "deferred_initial": {
+      "tools": 3,
+      "definition_token_estimate": 430,
+      "budget": 16000
+    }
+  }
+}

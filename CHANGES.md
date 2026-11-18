@@ -337,3 +337,58 @@ Validation: 612 tests pass; `make check` passes all four.
 Reuse: no assignment code. Everything above was written for this project on the
 course starter, whose harness, channel, runtime and ScratchTest remain unmodified.
 No RepoMind domain, fixtures or tool code.
+
+
+## M2 B interface preparation (2026-11-17, Jess)
+
+Added CONTRACTS.md Section 4.2: B's recovery, send, service, policy, memory and
+control contracts, proposed C integration points, switch ownership and delivery
+evidence. Added an unsent coordination reply in docs/milestones/M2-jess-coordination.txt.
+Removed nothing; no runtime behavior changed. Limited claims to proposed behavior:
+the report's B rows remain unverified until implementation and tests land.
+Reuse: no assignment or course code copied in this documentation change.
+AI assistance: Codex inspected main and wrote the interface proposal and reply;
+runtime claims were checked against the channel, service, registry and A's contract.
+
+
+## M2 B state, tool and control integration (2026-11-17, Jess)
+
+Added durable operation replay, archived per-run snapshots, exact-call journaling,
+three-exit recovery, process locks, fixed question/wait/reply recovery, and shared
+budget snapshots. Write paths remain synchronous; read-only execution offers exit
+or sync after routing. Every completed/held run saves state; final checkpoints enter
+the trace. Stop intake is independent, pending approvals withdraw, and rollback
+reconciles pending effects before reverse compensation.
+
+Added mandatory autonomy policy, code-owned limits, per-action computed-fact approvals
+and decision logs; /stop, /interrupt, /resume, /cancel, /rollback; bounded concurrent
+messages, additive limits, replacement with retained-effect disclosure, and queued
+follow-ups. Added memory recall before the first model call, console age/source,
+explicit operator memory writes, and the C context-assembly adapter/fallback.
+
+Every permitted tool call now uses the official stateless MCP server, mcp==2.3.0.
+Added fixed-order catalogue search, deferred loading, bounded paginated booking reads
+and a restricted Python data-program worker whose nested calls use the same registry,
+policy, keys, trace and budget. Added tool-surface estimates per model call, effect-kind
+trace records and final checkpoint records. Shared disclosure remains C-owned.
+
+Enabled t08, t09 and t10 in the normal integration suite, replacing the baseline
+failure tests only after their real checks passed. Added real process-kill recovery,
+full-service resume, five timed concurrent stops, reverse rollback, concurrent add/
+replace, MCP, deferred-loading, code-program boundary, approval and memory tests.
+The free fake now discovers missing tools and answers t10 by reading actual pages;
+it does not plant the expected booking IDs or make paid-model performance claims.
+
+Reuse: existing project/course harness fixed_run, check_run, runtime, channel and
+sandbox APIs. No external Assignment code copied. Historical numerical evidence is
+cited from Jess's agentic-ai-assignment4/reports/LAB_04.md (10 stable-key crash cases;
+random-key duplicate comments) and agentic-ai-engineering-homework-5/reports/LAB_05.md
+(10 stops, median 2.8775 s, maximum 6.625 s). Those are not M2 measurements.
+
+Validation: 641 tests passed in full discovery before the final recovery-hold cleanup;
+all 32 targeted recovery/control tests passed after that cleanup. All four
+structure checks passed. No paid M2 experiment or new vendor probe was run.
+
+AI-assistance input for A's single merged line: Codex implemented and tested Jess's
+state, service, MCP and policy integration, helped audit evidence and draft the B
+sections; free scripted checks and real subprocess kills verified behavior.

@@ -142,6 +142,11 @@ DEMO_EMAILS = [
 
 def reset() -> None:
     """Delete the sandbox's file. The channel is emptied by the harness."""
+    # Agent recovery state belongs to this sandbox generation. Serving the app
+    # does not call reset; a new seed must not replay writes from the old world.
+    from harness.paths import state_dir
+    for suffix in ("", "-journal", "-wal", "-shm"):
+        (state_dir() / ("agent-state.sqlite3" + suffix)).unlink(missing_ok=True)
     for suffix in ("", "-journal", "-wal", "-shm"):
         p = db.path().with_name(db.FILENAME + suffix)
         if p.exists():

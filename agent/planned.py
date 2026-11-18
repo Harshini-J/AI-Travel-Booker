@@ -117,7 +117,9 @@ def exception_checkpoint_problems(value):
 def run(request, facts, call, client, trace, use_case="rebook"):
     config = USE_CASES[use_case]
     limit = config["limit"]
-    definitions = tools.definitions()
+    surface = ({"get_traveller", "get_trip", "search_flights", "search_hotels", "create_trip", "draft_booking", "draft_message", "list_bookings"}
+               if use_case == "exception" else {"passengers_on", "get_flight", "get_trip", "search_flights", "draft_booking", "list_bookings"})
+    definitions = [t for t in tools.definitions() if t["name"] in surface]
     if use_case == "rebook":
         definitions = [t for t in definitions if t["name"] != "create_trip"]
     known = [t["name"] for t in definitions]

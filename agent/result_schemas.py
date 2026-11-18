@@ -50,6 +50,11 @@ THREAD = obj(thread_id=TEXT, messages=INTEGER, last_sender=TEXT,
              waiting_for_outside=BOOL)
 
 RESULT_SCHEMAS = {
+    "page_bookings": obj(bookings=rows(obj(id=TEXT,kind=TEXT,status=TEXT,price=NUMBER,depart=NULL_TEXT)),next_cursor=NULL_TEXT),
+    "run_code": obj(result={},tool_calls=INTEGER),
+    "search_tools": obj(query=TEXT, matched=BOOL, tools=rows({"type": "object"}, 8)),
+    "send": {**CHANNEL_MESSAGE, "properties": {**CHANNEL_MESSAGE["properties"], "key": TEXT, "status": {"const": "sent"}},
+             "required": [*CHANNEL_MESSAGE["required"], "key", "status"]},
     "search_flights": rows(FLIGHT), "get_flight": FLIGHT,
     "search_hotels": rows(HOTEL), "get_hotel": HOTEL,
     "find_traveller": nullable(TRAVELLER), "get_traveller": TRAVELLER,

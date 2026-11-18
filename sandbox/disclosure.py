@@ -22,3 +22,8 @@ def _flat(text: str) -> str:
 def has_line(text: str) -> bool:
     """Whether the text carries the agent line, ignoring line breaks and runs of spaces."""
     return _flat(AGENT_LINE) in _flat(text)
+
+
+def disclose(text: str) -> str:
+    """Every agent send path calls this before registry validation and preview."""
+    return text if has_line(text) else str(text).rstrip() + "\n\n" + AGENT_LINE

@@ -74,3 +74,30 @@ examples:
   draft_message: {setting: "on", values: ["off", "on"], about: Trip options versus a thread-only question.}
 strict:
   draft_booking: {setting: "on", values: ["off", "on"], about: Final booking arguments generated with native Gemini ANY on this tool alone; closed required-nullable schema and local semantic validation.}
+
+
+context_budget:
+  setting: 16000
+  added: 2026-11-17
+  about: Per-call context allowance; conservative service bridge until C's assembler lands.
+
+tools:
+  loading:
+    setting: deferred
+    values: [all, deferred]
+    added: 2026-11-17
+    about: Catalogue exceeds ten tools; offer the three common tools and discover other definitions on demand.
+
+code_calls:
+  many_results:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-11-17
+    about: Bounded data programs keep paginated intermediate results out of model context; unmeasured verdict pending the team build.
+
+durability:
+  read_only:
+    setting: exit
+    values: [exit, sync]
+    added: 2026-11-17
+    about: Routing has a durable prefix; read-only execution saves at completion or hold. Reversible and irreversible write paths always use sync.
