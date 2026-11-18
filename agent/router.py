@@ -2,7 +2,9 @@
 
 import json
 import re
+from datetime import date
 from jsonschema import Draft202012Validator
+from harness import runtime
 from agent.tools import schema, s
 from sandbox import flights
 from sandbox.errors import SandboxError
@@ -55,6 +57,85 @@ Existing_trip_context contains sandbox records associated with threads. Use its 
 when the request is clearly about that existing trip; a different trip may be discussed on a thread.
 Never infer the departure airport from the destination. SYNTHETIC is a data marker, not a flight ID.
 Return only facts supported by the operator/message or the relevant existing trip. Use null for unknown details."""
+
+
+MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october",
+          "november", "december")
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
+_MONTH = (r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|"
+          r"oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)")
+_DAY = r"(\d{1,2})(?:st|nd|rd|th)?"
+_NAMED = re.compile(rf"\b{_MONTH}\.?\s+{_DAY}\b|\b{_DAY}\s+(?:of\s+)?{_MONTH}\b", re.I)
+_RANGE = r"\s*(?:to|-|\u2013|through|thru|until|and)\s*"
+_SPAN = re.compile(rf"\b{_MONTH}\.?\s+{_DAY}{_RANGE}{_DAY}\b|\b{_DAY}{_RANGE}{_DAY}\s+(?:of\s+)?{_MONTH}\b", re.I)
+_NUMERIC = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")          # month/day; "12-14" is a range, not a date
+_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+_ORDINAL = re.compile(r"\bthe\s+(\d{1,2})(?:st|nd|rd|th)\b", re.I)
+
+
+def _month_number(word):
+    return next(i for i, name in enumerate(MONTHS, 1) if name.startswith(word.lower()[:3]))
+
+
+def date_is_stated(value, texts, today):
+    """True if one of the texts states this date (YYYY-MM-DD, `today` the fixed clock's day): a month name and day
+    ("Nov 12", "12th of November"), a range ("Nov 12 to 14", "12-14 November": both days), ISO, month/day ("11/12"),
+    "the 14th" when the same text names that month, or a word that names the day itself and is that day: "today",
+    "tomorrow", or a weekday in the coming week. "Next month", "in two weeks", "soon", a weekday that is not this
+    date, or a day number with no month name state nothing."""
+    try:
+        want = date.fromisoformat(value)
+    except (TypeError, ValueError):
+        return False
+    ahead = (want - today).days
+    for text in texts:
+        text = str(text or "")
+        lower = text.lower()
+        for m in _ISO.finditer(text):
+            if (int(m[1]), int(m[2]), int(m[3])) == (want.year, want.month, want.day):
+                return True
+        for m in _NAMED.finditer(text):
+            month, day = (m[1], m[2]) if m[1] else (m[4], m[3])
+            if _month_number(month) == want.month and int(day) == want.day:
+                return True
+        for m in _SPAN.finditer(text):
+            month, days = (m[1], (m[2], m[3])) if m[1] else (m[6], (m[4], m[5]))
+            if _month_number(month) == want.month and want.day in (int(days[0]), int(days[1])):
+                return True
+        for m in _NUMERIC.finditer(text):
+            if (int(m[1]), int(m[2])) == (want.month, want.day):
+                return True
+        if re.search(rf"\b{_MONTH}\b", lower) and any(_month_number(n) == want.month
+                                                       for n in re.findall(rf"\b{_MONTH}\b", lower)):
+            if any(int(m[1]) == want.day for m in _ORDINAL.finditer(text)):
+                return True
+        if ahead == 0 and re.search(r"\b(today|tonight)\b", lower):
+            return True
+        if ahead == 1 and re.search(r"\btomorrow\b", lower):
+            return True
+        if 0 < ahead <= 7 and re.search(rf"\b{WEEKDAYS[want.weekday()]}\b", lower):
+            return True
+    return False
+
+
+def _stated_dates_only(args, text, now, trip_context, trace):
+    """router.date_rule = stated: a trip's dates stand only if something states them: the operator's text, every
+    message on the routed thread (the stranger's reply included), or the dates of the trip the thread already has.
+    If either date is not stated, both go to null, so the agent asks (outside.ask) and never plans a trip, or half a
+    trip, on a date the model worked out from "next month". Only reads the channel."""
+    if args["intent"] != "trip" or not args["depart_date"]:
+        return args
+    import channel
+    evidence = [text] + ([m.text for m in channel.messages(args["thread_id"])] if args["thread_id"] else [])
+    known = (trip_context or {}).get(args["thread_id"]) or {}
+    today = date.fromisoformat(str(now)[:10])
+    wanted = [d for d in (args["depart_date"], args["return_date"]) if d]
+    stated = [d for d in wanted
+              if d in (known.get("depart_date"), known.get("return_date")) or date_is_stated(d, evidence, today)]
+    ok = len(stated) == len(wanted)
+    trace.event("route_dates", rule="stated", depart_date=args["depart_date"], return_date=args["return_date"],
+                stated=ok, nulled=not ok)
+    return args if ok else {**args, "depart_date": None, "return_date": None}
 
 
 def resolve_flight(args, trace):
@@ -111,4 +192,6 @@ def extract(text, threads, now, client, trace, trip_context=None):
     if args["intent"] == "trip" and args["origin"] and args["origin"] == args["destination"]:
         trace.event("route_semantics", valid=False, reason="origin equals destination")
         return None
+    if runtime.switch("router.date_rule", default="model") == "stated":
+        args = _stated_dates_only(args, text, now, trip_context, trace)
     return resolve_flight(args, trace)
