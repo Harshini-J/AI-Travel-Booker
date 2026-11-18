@@ -6,7 +6,7 @@ Current status reviewed 2026-11-17 (counts after B's M2 merge, t11, t12, t13 and
 
 Done (sandbox, tested):
 - `sandbox/`: `db.py` (SQLite file, fixed clock, stamp, key helpers), `errors.py`, `airports.py`, `travellers.py`, `policy.py`, `flights.py`, `hotels.py`, `trips.py`, `bookings.py`, `drafts.py`, `payments.py`, `queue.py`, `seed.py`.
-- `tests/test_sandbox.py`: 47 tests of the sandbox against the contract. `make test` runs them with the starter's, check, page and analysis tests and B's and C's tests (739 in all with t11, t12, the recovery tests and the memory test; 612 after A's first M2 work, 355 at M1); no tokens spent.
+- `tests/test_sandbox.py`: 47 tests of the sandbox against the contract. `make test` runs them with the starter's, check, page and analysis tests and B's and C's tests (774 in all with t11, t12, the recovery tests and the memory test; 612 after A's first M2 work, 355 at M1); no tokens spent.
 - `switches.yaml`: the `privacy.masking` switch (default `on`).
 
 Done (test tasks and checks, tested on planted effects):
@@ -135,7 +135,7 @@ A flight fits its trip (`item_not_for_trip`) when it flies the trip's route, eit
 
 ## How to run
 
-- `make test` runs the starter's tests, the sandbox, check, product page and analysis tests, and B's and C's tests (739).
+- `make test` runs the starter's tests, the sandbox, check, product page and analysis tests, and B's and C's tests (774).
 - `make check` runs the starter's checks and validates the 12 task files.
 - `make seed` resets and seeds the demo data; `make seed TASK=tasks/<file>.yaml` seeds one task's inputs.
 - `make app` seeds and serves the app.
