@@ -327,6 +327,12 @@ no agent, model or tokens:
   right after, or waiting), then Maya answers after the restart and t08's check passes
   with one question; two restarts before her reply send nothing again; and t09's seeded
   preference holds across two kills (a crash test, not the memory test).
+- `tests/test_memory_sessions.py`, the three-session memory test: three processes and run
+  IDs on one sandbox. The operator states Maya's 07:00 limit in session 1; in session 2 a
+  stranger's text cannot change it, `contradicts` names it, and the operator's 09:00
+  supersedes it; in session 3 memory is read before the first model call and the agent
+  books the 12:30 flights for a request that names no time. The control, with nothing in
+  memory, books the 07:05.
 - `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
   (the thread's first outside sender), so a masked passport or card number sent to a
   stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
@@ -344,11 +350,9 @@ Limited:
   and refuse any other tool; neither is an agent tool, and the dry run writes nothing.
 - `hold` and `release` are never agent tools.
 
-Not built yet: the three-process memory test (A's, now that B's memory read exists);
-the long session (needs
-`context_budget`, C's). No paid run has been made for M2.
+Not built yet: the long session (needs `context_budget`, C's). No paid run has been made for M2.
 
-Validation: 664 tests pass with B's merge, t11 and the recovery tests (612 at A's first M2
+Validation: 666 tests pass with B's merge, t11, the recovery tests and the memory test (612 at A's first M2
 commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
