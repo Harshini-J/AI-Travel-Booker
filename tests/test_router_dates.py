@@ -159,6 +159,11 @@ class TasksTest(ScratchTest):
     """End to end on the free model: the build run's failure, and the rule fixing it."""
     BACKEND = "tests.test_router_dates:Overconfident"
 
+    def setUp(self):
+        super().setUp()
+        from harness import runtime
+        self.addCleanup(runtime.configure)      # run_task sets the switches for the whole process: put them back
+
     def test_with_the_model_rule_t08_fails_as_in_m2_build(self):
         r = self.run_task("tasks/t08_ask_missing_dates.yaml", "model-rule", backend=self.BACKEND,
                           overrides=["router.date_rule=model"])
