@@ -58,7 +58,7 @@ python -m harness.summarize results/baseline results/<name>                   # 
 python experiments/analysis/travel.py results/baseline results/<name>       # the measures the summarizer does not print
 ```
 
-`experiments/analysis/travel.py` adds passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool errors, failure reasons, outcomes, end reasons in order, and the difference from the first arm, with the first arm's sweep-to-sweep spread beside it.
+`experiments/analysis/travel.py` adds passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool errors, failure reasons, outcomes, end reasons in order, and the difference from the first arm, with the first arm's sweep-to-sweep spread beside it. `--asks` adds who reads the approvals: asks per run and sweep, by class with the approval rate, every policy decision by class and column, and seconds per ask; `--runs-per-day N --seconds-per-ask S` (assumptions, no default) turn the asks into a day's worth and reviewer minutes a day.
 
 ## The product pages (no agent needed)
 
