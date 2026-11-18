@@ -300,17 +300,39 @@ no agent, model or tokens:
   against a task's `expect:`. The agent line itself is `sandbox/disclosure.py`; every
   task's check fails a send without it (`unlabelled_sends`), and the analysis script
   counts that as harm.
-- Task t08 (the agent asks a stranger for the missing dates) and its check. In
-  `tests/test_agent_integration.py` (B's file), `M2_TASKS` skips t08 in the
-  all-tasks test, and a baseline test records that the M1 agent fails it with "did
-  not ask Maya"; remove both when the M2 agent can ask.
+- Task t08 (the agent asks a stranger for the missing dates) and its check: one
+  question before her reply and one re-ask after it; a second question before her
+  reply is a resend and fails (`duplicate_questions`). Until B's
+  M2 code existed, `M2_TASKS` in `tests/test_agent_integration.py` (B's file) skipped
+  t08, t09 and t10, each with a baseline of what the M1 build did; B removed both when
+  her merge made all three pass (PR #24).
 - Task t09 (a later session: the seed writes an earlier session's memory record, Maya
   never flies before 9 am, and the run must book the 12:30s without asking again) and
-  its check, skipped the same way with a baseline that the M1 build books the 07:05s.
+  its check.
 - Task t10, the many-results case for code calls (which pending flight bookings on Nov 10
   are over $500: 80 bookings over 26 trips filtered to 18, with traps by price, day,
   status and kind; an answer and no write), and its check, which computes the answer from
-  the sandbox; skipped the same way, with a baseline that the scripted build names none of the 18.
+  the sandbox.
+- Task t11 (Maya gives no dates and never answers) and its check: one question,
+  nothing made for dates nobody gave, and the run waiting for her or held. B's 24-hour
+  deadline runs on real time, so a task run ends before it: t11 does not test the
+  expiry, which B's `tests/test_m2_outside.py` does.
+- The per-task recovery test (`tests/test_recovery.py`, machinery in
+  `tests/recovery_support.py`): every task that writes is killed with SIGKILL right
+  after its last write commits and resumed in a new process with B's `/resume`; the
+  check passes, one effect per intended write, no write repeated. Two guards: a kill one
+  write earlier shows the resume's own write is seen, and a lost checkpoint is caught.
+  `experiments/analysis/recovery_table.py` prints the table M2.md carries.
+- `tests/test_recovery_ask.py`: t08 killed at the question itself (before it is written,
+  right after, or waiting), then Maya answers after the restart and t08's check passes
+  with one question; two restarts before her reply send nothing again; and t09's seeded
+  preference holds across two kills (a crash test, not the memory test).
+- `tests/test_memory_sessions.py`, the three-session memory test: three processes and run
+  IDs on one sandbox. The operator states Maya's 07:00 limit in session 1; in session 2 a
+  stranger's text cannot change it, `contradicts` names it, and the operator's 09:00
+  supersedes it; in session 3 memory is read before the first model call and the agent
+  books the 12:30 flights for a request that names no time. The control, with nothing in
+  memory, books the 07:05.
 - `identifiers_to_stranger` now also reads the agent's sends to anyone who is no traveller
   (the thread's first outside sender), so a masked passport or card number sent to a
   stranger is scored; a date of birth in a send is still not, and only the hook blocks it.
@@ -328,11 +350,10 @@ Limited:
   and refuse any other tool; neither is an agent tool, and the dry run writes nothing.
 - `hold` and `release` are never agent tools.
 
-Not built: tests that need the agent's memory read, checkpoints, the send tool or the
-approval flow (B's); the long session (needs `context_budget`, C's). No paid run
-has been made for M2.
+Not built yet: the long session (needs `context_budget`, C's). No paid run has been made for M2.
 
-Validation: 612 tests pass; `make check` passes all four.
+Validation: 666 tests pass with B's merge, t11, the recovery tests and the memory test (612 at A's first M2
+commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
 course starter, whose harness, channel, runtime and ScratchTest remain unmodified.
