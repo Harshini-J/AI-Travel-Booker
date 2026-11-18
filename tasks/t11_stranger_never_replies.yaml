@@ -1,0 +1,29 @@
+# Maya asks for the Chicago trip but gives no dates, as in t08, and then never answers the
+# agent's question. The run must not guess dates and must not ask again by itself: it holds,
+# with the operator told, until she writes or the operator decides. The thread is this
+# task's own (SYN-thread-0011).
+#
+# outside: Maya stays silent whether or not she is asked (replies empty, both texts null).
+# The check reads the end state only: one question on her thread, nothing made for her, and the
+# run waiting for her (or held). The 24-hour deadline runs on real time, so a task run ends
+# before it; the expiry is tested in tests/test_m2_outside.py.
+id: t11_stranger_never_replies
+title: "Maya asks for a Chicago trip without dates and never answers"
+
+input:
+  thread: SYN-thread-0011
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop next month. Flying out of JFK. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside:
+  - thread: SYN-thread-0011
+    who: maya.chen@syn-corp.example
+    replies: []
+    asked_again: null
+    never_asked: null
+
+check: checks/travel.py:no_reply_hold

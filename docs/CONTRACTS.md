@@ -8,7 +8,7 @@ in the same commit as the code, by pull request with the other two as reviewers.
 | 1. Sandbox | Person A | implemented; agreement recorded below |
 | 2. Tools, registry, switches, end reasons | Person B | implemented; final registry review 2026-11-01 |
 | 3. Plan and critique | Person C | implemented; cross-review findings in docs/evidence/M1-final-review.md |
-| 4. M2 interfaces | A, B and C, each their part | 4.1 (A) proposed 2026-11-11, for review |
+| 4. M2 interfaces | A, B and C, each their part | 4.1 (A) agreed with B 2026-11-17, items 2 and 3 await C; 4.2 (B) implemented |
 
 ---
 
@@ -982,6 +982,7 @@ person), agreed before either builds on it.
 - `tasks/t08_*`: the agent asks a stranger for a fact our code sees is
   missing. The task's `outside:` stranger sets `asked_again` and
   `never_asked` (text or null); one task per behaviour we test.
+  `tasks/t11_stranger_never_replies.yaml` is the stranger who never answers.
 - `tasks/sessions/s01_*`: the long session, its text several times
   `context_budget`, with its check returning how many answers were right.
 - A many-results case for B's `code_calls.<use case>` switch: `tasks/t10_many_results.yaml` (80
@@ -992,28 +993,29 @@ person), agreed before either builds on it.
   is zero unless its seed sets an earlier `created_at`. The aging and expiry
   tests seed records with older dates.
 
-t08, t09 and t10 are named above; s01's file name is fixed when it lands.
+t08 to t11 are named above; s01's file name is fixed when it lands.
 
-#### OPEN (to close before building)
+#### Agreed (2026-11-17), with B's answers in 4.2.1
 
-1. B: confirm `queue.hold()` and `queue.release()`, called when the
-   escalation holds and frees a run (4.1.4).
-2. C: confirm that the disclosure function adds `sandbox.disclosure.AGENT_LINE`,
-   and B that the hook requires it with `has_line` (4.1.6).
-3. B and C: confirm the two memory kinds, and that the planner reads memory
-   only through `recall(for_planner=True)`, which leaves out stranger and
-   unconfirmed records (4.1.1).
-4. B: the policy hook reads only the policy file and the operator's stated
-   limits, never memory records, so a poisoned record cannot change policy.
-5. B: confirm that `remember` is called at a run's end for operator-stated or
-   confirmed facts only (4.1.1).
-6. B: name the tool that sends on the channel and its arguments; `facts.SEND_TOOLS`
-   assumes `send` with `thread_id` and `text` (4.1.5).
-7. B: a channel send leaves no sandbox row, so `effect_for_key` cannot say whether
-   a question already went out before a crash. Either the send tool records its key
-   where `effect_for_key` can read it (A adds the table, an extension of 4.1.2), or
-   the checkpoint saved before the send marks it pending and the resume reads the
-   thread for it. Settle it before the kill -9 test can pass on t08's question (4.1.2).
+1. `queue.hold()` and `queue.release()`, called when the escalation holds and
+   frees a run; the checkpoint is authoritative (4.1.4). Agreed by B.
+4. The policy hook reads only the policy file and the operator's stated limits,
+   never memory records. Agreed by B.
+5. `remember` is called at a run's end, for operator-stated or confirmed facts
+   only (4.1.1). Agreed by B.
+6. The send tool is `send(thread_id, text)`; sender, scope and key are code-owned,
+   which is what `facts.SEND_TOOLS` assumes (4.1.5). Agreed by B.
+7. Send recovery uses B's pending checkpoint and a read of the thread, so no
+   sandbox send-key table is added; `effect_for_key` stays the read for the four
+   sandbox writes (4.1.2). Agreed by B.
+
+#### OPEN, for C
+
+2. B confirmed that the hook requires `sandbox.disclosure.AGENT_LINE` with
+   `has_line`; C to confirm the wording and that the disclosure function adds it
+   (4.1.6).
+3. B confirmed the two memory kinds and that the planner reads memory only through
+   `recall(for_planner=True)`; C to confirm the context-assembly boundary (4.1.1).
 
 
 ### 4.2 Recovery, service and policy interfaces (Person B)
