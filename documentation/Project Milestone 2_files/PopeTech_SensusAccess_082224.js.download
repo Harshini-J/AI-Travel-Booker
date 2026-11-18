@@ -1,0 +1,340 @@
+window.ALLY_CFG = {
+    'baseUrl': 'https://prod.ally.ac',
+    'clientId': 14845,
+    'lti13Id': '23490000000000184'
+};
+$.getScript(ALLY_CFG.baseUrl + '/integration/canvas/ally.js');
+
+
+
+
+
+
+
+var BLUE_CANVAS_SETUP={connectorUrl:"https://uchicago.bluera.com/uchicagoBlueConnector/",canvasAPI:"https://canvas.uchicago.edu",domainName:"com.explorance",consumerID:"CWN1RxHsa4vY9b2QgVC7jQ==",defaultLanguage:"en-us"},BlueCanvasJS=document.createElement("script");BlueCanvasJS.setAttribute("type","text/javascript");BlueCanvasJS.setAttribute("src","https://uchicago.bluera.com/uchicagoBlueConnector//Scripts/Canvas/BlueCanvas.min.js?"+(new Date).getTime());document.getElementsByTagName("head")[0].appendChild(BlueCanvasJS);
+
+/*EvaluationKIT START*/var evalkit_jshosted = document.createElement('script');evalkit_jshosted.setAttribute('type', 'text/javascript');evalkit_jshosted.setAttribute('src', 'https://uchicago.evaluationkit.com/CanvasScripts/uchicago.js?v=1');document.getElementsByTagName('head')[0].appendChild(evalkit_jshosted);/*EvaluationKIT END*/
+
+///////////////////////Begin "Add People" Modification////////////////////
+ //The code in this section changes the text in the "Add People" window (accessible via: People > + People) so that the text is tailored to UChicago.
+ function modifyAddPeopleMenu(activateCNetIDField){
+
+    //  Makes the CNetID the default active input when first accessing the Add People window, i.e. not returning to it from "Back" or "Startover"
+     var peopleSearchButton =  $("#peoplesearch_radio_unique_id");
+
+//If the CNetID button has not yet rendered, an event listener is created and the modifyAddPeopleMenu fires once the DOM contains the id attribute for the CNetID butto.  The CNetID button is taken here to be a proxy for testing in general if the Add People menu has rendered.  It makes a good proxy since it contains a unique "id" attribute and is also always part of the Add People menu.
+    if(peopleSearchButton.length===0){
+      var observerConfig = {
+        attributes: true,
+        childList: true,
+        characterData: true,
+        subtree: true
+       };
+      var targetNode = document.body;
+
+      var observer = new MutationObserver(function(mutations) {
+       var retryPeopleSearchButton = $("#peoplesearch_radio_unique_id");
+        if(retryPeopleSearchButton.length!==0){
+          modifyAddPeopleMenu(activateCNetIDField);
+          this.disconnect();
+        }
+     });
+
+      observer.observe(targetNode, observerConfig);
+
+    }
+
+     if(activateCNetIDField)
+         $("#peoplesearch_radio_unique_id").trigger("click");
+
+
+  //  Changes general instructions for adding people to UChicago specific instructions
+     $("span:contains('When adding multiple users')").contents().filter(function(){
+          return this.nodeType == 3;}).each(function(){
+
+             if(this.textContent === 'When adding multiple users, use a comma or line break to separate users.'){
+
+                   this.parentNode.innerHTML = 'Add user by CNetID. For users outside of the University, enter email address.<br>When adding multiple users, use a comma or line break to separate users.';
+                 }
+            });
+
+     //Changes Login ID to CNetID
+     $("span:contains('Login ID')").contents().filter(function(){
+          return this.nodeType == 3;}).each(function(){
+             this.textContent = this.textContent.replace('Login ID','CNetID');
+          });
+
+     //Changes Email Address to include: "Non-UChicago User:"
+      $("span:contains('Email Address')").contents().filter(function(){
+           return this.nodeType == 3;}).each(function(){
+              this.textContent = this.textContent.replace('Email Address','Non-UChicago User: Email Address');
+           });
+
+     //Changes the example email addresses to non-school email addreses when the email addresses field is activated.  Function creates a mutation observer because it takes time for the email addressed to render to the DOM once the Email radio button is clicked. The mutation observer disconnects if the email addresses text has been found.
+     $('#peoplesearch_radio_cc_path').on('click', function() {
+
+       var observerConfig = {
+         attributes: true,
+         childList: true,
+         characterData: true,
+         subtree: true
+        };
+
+       var targetNode = document.getElementsByClassName("addpeople__peoplesearch");
+       var emailAddressObserver = new MutationObserver(function(mutations) {
+
+        if($("span:contains('@myschool.edu')").length>0){
+         $("span:contains('@myschool.edu')").contents().filter(function(){
+              return this.nodeType == 3;}).each(function(){
+                 this.textContent = this.textContent.replace('lsmith@myschool.edu','lsmith@yahoo.com');
+                 this.textContent = this.textContent.replace('mfoster@myschool.edu','mfoster@gmail.com');
+                  });
+           this.disconnect();
+         }
+         });
+
+       if(targetNode.length===1)
+         emailAddressObserver.observe(targetNode[0], observerConfig);
+
+
+     });
+
+     //Changes the email examples to non-school email addresses. This function only changes the @myschool.edu email address when the Add People window is accessed through "Back" and the Email Address input was already active.  This function does not work when one first select the Email Address input; the preceding function takes care of that.
+     $("span:contains('@myschool.edu')").contents().filter(function(){
+          return this.nodeType == 3;}).each(function(){
+             this.textContent = this.textContent.replace('lsmith@myschool.edu','lsmith@yahoo.com');
+             this.textContent = this.textContent.replace('mfoster@myschool.edu','mfoster@gmail.com');
+              });
+ }
+
+
+ $('#addUsers, #addpeople_back:contains(Start)').on('click', function() {
+     modifyAddPeopleMenu(true);
+});
+
+ $('#addpeople_back:contains(Back)').on('click', function() {
+     modifyAddPeopleMenu(false);
+ });
+
+///////////////////////End "Add People" Modification////////////////////
+
+//In Google Analytics you'll need to set up custom dimensions as follows
+// Custom Dimension 1 = Canvas User ID --- Scope = User
+// Custom Dimension 2 = Archived --- Scope = User
+// Custom Dimension 3 = Canvas User Role --- Scope = User
+// Custom Dimension 4 = Canvas Course ID --- Scope = Hit
+// Custom Dimension 5 = Canvas Course Name --- Scope = Hit
+// Custom Dimension 6 = Canvas Sub-Account ID --- Scope = Hit
+
+(function (i, s, o, g, r, a, m) {
+    i['GoogleAnalyticsObject'] = r;
+    i[r] = i[r] || function () {
+        (i[r].q = i[r].q || []).push(arguments)
+    }, i[r].l = 1 * new Date();
+    a = s.createElement(o),
+    m = s.getElementsByTagName(o)[0];
+    a.async = 1;
+    a.src = g;
+    m.parentNode.insertBefore(a, m)
+})(window, document, 'script', 'https://www.google-analytics.com/analytics.js', 'ga');
+
+$(document).ready(function () {
+
+    // START - More Google Analytics Tracking Code
+    var sUserId
+    var sUserRole
+    var sTemp // Course ID from URL
+    var _course
+    var sCourseName = null
+    var parent_account //Give you the subaccount_id that the course is in
+
+////////////////// CHANGE UA # HERE /////////////////////
+    ga('create', 'UA-125755227-1', 'auto');
+
+    //Get User Information
+    sUserId = ENV["current_user_id"]
+    ga('set', 'dimension1', sUserId);
+
+
+    //Get User Role
+    if ($.inArray('admin', ENV['current_user_roles']) == -1 && $.inArray('teacher', ENV['current_user_roles']) == -1 && $.inArray('student', ENV['current_user_roles']) > -1) {
+        sUserRole = "student"
+    } else if ($.inArray('admin', ENV['current_user_roles']) == -1 && $.inArray('teacher', ENV['current_user_roles']) > -1) {
+        sUserRole = "teacher"
+    } else if ($.inArray('admin', ENV['current_user_roles']) > -1) {
+        sUserRole = "admin"
+    } else {
+        sUserRole = "other"
+    }
+
+    ga('set', 'dimension3', sUserRole);
+
+    //If the user is in a course
+    try {
+        sTemp = window.location.pathname.match(/\/courses\/(\d+)/);
+        if (sTemp[1]) {
+
+            //Get Course information - Course Name and parent sub-account id
+            var d1 = $.get('/api/v1/courses/' + sTemp[1], function (_course) {
+                parent_account = _course.account_id
+                parent_account = parent_account.toString();
+                sCourseName = _course.name
+            });
+
+
+            $.when(d1).done(function (_account) {
+                // ...do stuff...
+                ga('set', 'dimension4', sTemp[1]);
+                ga('set', 'dimension5', sCourseName);
+                ga('set', 'dimension6', parent_account);
+                ga('send', 'pageview');
+            });
+        } else {
+            ga('send', 'pageview');
+        }
+    } catch (err) {}
+    // END - Google Analytics Tracking Code
+});
+
+/* Contributed by Haynes Chewning from Emory University */
+/* Modified by Wayne Jehng */
+/*####People Tool & Edit Role Changes####*/
+function role_fix() {
+    document.getElementById('peoplesearch_select_role').value = "Select One..."; //remove student role from add users.
+}
+
+function addpeople_magic() {
+    $("[value='4']").remove(); //remove student role from add users.
+    $("[value='5']").remove(); //remove Teacher role.
+}
+
+function addPeopleFixer(el) {
+    var observer = new MutationObserver(fixing)
+    observer.observe(el, {
+                     childList: true,
+                     subtree: true,
+                     characterData: true,
+                     attributes: true,
+                     attributeFilter: ['aria-activedescendant', 'value']
+                     })
+    $("#addpeople_next").hide(); //hide Next button.
+    role_fix();
+    
+    function fixing(mutations, observer) {
+        mutations.forEach(function(mutation) {
+                          addpeople_magic();
+                          //console.log(mutations)
+                          for (var i = 0; i < mutations.length; i++) {
+                          if (mutations[i].target.id === 'peoplesearch_select_role' && mutations[i].target.defaultValue != 'Student') {
+                          selected = true;
+                          $("#addpeople_next").show(); //reveal Next button.
+                          }
+                          }
+                          if ($("#addpeople_next").is(":hidden")) {
+                          role_fix()
+                          }
+                          for (var i = 0; i < mutation.removedNodes.length; i++) {
+                          if (mutation.removedNodes[i].id == 'addpeople_back' && mutation.removedNodes[i].innerText == 'Start Over') {
+                          //console.log('Start over');
+                          $("#addpeople_next").hide(); //hide Next button.
+                          role_fix();
+                          }
+                          }
+                          })
+    }
+}
+
+function waitForAddedNode(params) {
+    var state = true
+    var el = document.getElementById(params.id);
+    if (el && params.location == 'course') {
+        params.done(el)
+    }
+    new MutationObserver(function(mutations) {
+                         if (params.location == "account") {
+                         var el = document.getElementById(params.id);
+                         if (el && state) {
+                         state = false
+                         params.done(el);
+                         }
+                         mutations.forEach(function(mutation) {
+                                           for (var i = 0; i < mutation.removedNodes.length; i++) {
+                                           for (var b = 0; b < mutation.removedNodes[i].childNodes.length; b++) {
+                                           if (mutation.removedNodes[i].childNodes[b].id == params.id) {
+                                           state = true
+                                           }
+                                           }
+                                           }
+                                           })
+                         }
+                         }).observe(params.parent, {
+                                    subtree: !!params.recursive,
+                                    childList: true,
+                                    });
+}
+
+if (/courses\/[0-9]+\/users/.test(window.location.pathname)) {
+    $(document).on('click', '[data-event="editRoles"]', function() {
+                   $("#role_id option[value='4']").remove(); //remove student role from edit user role.
+                   $("#role_id option[value='5']").remove(); //remove Teacher role
+                   });
+    
+    waitForAddedNode({
+                     id: 'add_people_modal',
+                     location: 'account',
+                     parent: document.body,
+                     recursive: true,
+                     done: function(el) {
+                     //console.log(el);
+                     addPeopleFixer(el);
+                     }
+                     });
+}
+
+if (/accounts\/[0-9]+/.test(window.location.pathname)) {
+    waitForAddedNode({
+                     id: 'add_people_modal',
+                     location: 'account',
+                     parent: document.body,
+                     recursive: true,
+                     done: function(el) {
+                     //console.log(el);
+                     addPeopleFixer(el);
+                     }
+                     });
+}
+/*####End People Tool & Edit Role Changes####*/
+
+// Add this to your Custom JavaScript file in the CanvasLMS theme editor
+!function(s,d,url,e,p){
+  e=d.createElement(s),p=d.getElementsByTagName(s)[0];e.async=1;e.src=url;p.parentNode.insertBefore(e,p)
+}('script', document, 'https://unpkg.com/widgetize-canvas-lms-user-content');
+
+if (/courses\/[0-9]+/.test(window.location.pathname)) {
+  if(document.getElementById("accordion-custom")){
+    document.getElementById("accordion-custom").className = "enhanceable_content accordion";
+  }
+}
+
+
+
+// Start Pope Tech Accessibility Guide
+var popeTechKey='PElyU3Paw0TXtmphHtOAYIxTyrXLWGkz';(function(a){function b(a,b){var c=document.createElement("script");c.type="text/javascript",c.readyState?c.onreadystatechange=function(){("loaded"===c.readyState||"complete"===c.readyState)&&(c.onreadystatechange=null,b())}:c.onload=function(){b()},c.src=a,document.getElementsByTagName("head")[0].appendChild(c)}function c(a){return a&&("TeacherEnrollment"===a||"TaEnrollment"===a||"DesignerEnrollment"===a)}function d(){var a=window.location.pathname;return!!(-1!==a.indexOf("/edit")||-1!==a.indexOf("/new")||-1!==a.indexOf("/syllabus")||a.match(/\/courses\/[0-9]+\/pages\/?$/)||a.match(/\/courses\/[0-9]+\/?$/))}function e(){return f()||g()}function f(){var a=/\/courses\/[0-9]+\/pages\/?$/,b=window.location.pathname;return console.log("Check for pages url",window.location.pathname),console.log(a.test(b)),a.test(b)}function g(){var a=window.location.pathname;return console.log("Check for courses url",window.location.pathname),console.log("/courses"===a),"/courses"===a}function h(){var a=/\/accounts\/[0-9]+\/external_tools\/[0-9]+\/?$/,b=/\/courses\/[0-9]+\/external_tools\/[0-9]+\/?$/,c=window.location.pathname;return console.log("Check for external tool url",window.location.pathname),console.log(a.test(c)||b.test(c)),a.test(c)||b.test(c)}function i(f){for(var g=0;g<f.length;++g)if(localStorage.setItem(`${j}.${l}`,JSON.stringify(f)),c(f[g].type)){if(d()&&b("https://canvas-cdn.pope.tech/loader.min.js",function(){}),null===a)break;(e()||h())&&(console.log("Load column"),b(`https://canvas-cdn.pope.tech/accessibility-column.min.js?key=${a}`,function(){}));break}}var j="pt-instructor-guide",k="username",l="enrollments";return-1===window.location.href.indexOf("/login/canvas")?-1===window.location.href.indexOf("?login_success=1")?void function(a,b){var c=localStorage.getItem(`${a}.${b}`);null===c?$.get("/api/v1/users/self/enrollments?type[]=DesignerEnrollment&type[]=TaEnrollment&type[]=TeacherEnrollment",function(a){i(a)}):(c=JSON.parse(c),i(c))}("pt-instructor-guide",l):(localStorage.removeItem(`${"pt-instructor-guide"}.${k}`),void $.get("/api/v1/users/self",function(a){localStorage.setItem(`${"pt-instructor-guide"}.${k}`,a.name)})):(localStorage.removeItem(`${"pt-instructor-guide"}.${k}`),localStorage.removeItem(`${"pt-instructor-guide"}.${"uuid"}`),localStorage.removeItem(`${"pt-instructor-guide"}.${"settings"}`),void localStorage.removeItem(`${"pt-instructor-guide"}.${l}`))})(popeTechKey);
+// End Pope Tech Accessibility Guide
+
+
+"use strict";
+
+(function () {
+	window.SENSUS_CFG = {
+		ltiDomain: 'https://inside.sensusaccess.com/',
+
+		clientId: '23490000000000298',
+		consumerKey: '36511096-3154-4ef7-c260-08dc91339b43'
+	}
+
+	$('<script>').attr('src', SENSUS_CFG.ltiDomain + 'js/canvasui/sensus-main.js').appendTo('body')
+})()
+
+
+

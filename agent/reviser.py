@@ -83,6 +83,8 @@ def make_reviser(client, trace, facts: dict, max_steps: int) -> Callable[[dict, 
     model_call line with purpose "revision". Returns {} if the model does not call submit_plan,
     which the validator rejects."""
     facts = check_facts(facts)
+    from agent.context import with_purpose
+    client = with_purpose(client, "planner")
     attempt = 0
 
     def propose(plan: dict, failure: Failure, problems: list[str]) -> dict:

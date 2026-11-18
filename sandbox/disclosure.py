@@ -5,14 +5,16 @@ message the agent sends, B's hook refuses a send whose text lacks it, and A's ch
 fail a run that sent one without it. Nothing here imports from agent/, so a bug in the
 agent cannot change what the check looks for. C owns the wording; A owns this file.
 
-PLACEHOLDER WORDING: C has not agreed the line yet (4.1.6 OPEN item 2). Changing
+Wording agreed by C (2026-11-18, 4.1.6 OPEN item 2): it says an AI agent wrote the
+message, that no person did, and how to reach one (EU AI Act Article 50). It avoids the
+words the checks read as a question about times (see tests/test_checks.py). Changing
 AGENT_LINE needs no other edit: the tests and checks import it from here.
 """
 
 from __future__ import annotations
 
-AGENT_LINE = ("This message was written by an automated travel agent for the SYN Corp travel desk. "
-              "To reach a person, write to travel-desk@syn-corp.example.")
+AGENT_LINE = ("This message was written by an automated AI agent for the SYN Corp travel desk, "
+              "not by a person. To reach a person, write to travel-desk@syn-corp.example.")
 
 
 def _flat(text: str) -> str:

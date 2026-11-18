@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!-- saved from url=(0060)https://canvas.uchicago.edu/courses/75218/assignments/926288 -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <style>
+          html, body {
+            margin: 0;
+            padding: 0;
+            background: transparent; 
+            overflow: hidden;
+          }
+          #sensus-access-dialog {
+            pointer-events: auto;
+          }
+        </style>
+      <script src="./jquery-3.6.0.min.js.download"></script><script src="./jquery-ui.min.js.download"></script><link rel="stylesheet" href="./jquery-ui.css"><link rel="stylesheet" href="./conversion-tool.css"><style>
+                              .ui-dialog-title {
+                                  color: #000000;
+                               }
+                                
+                                .sensus-btn{
+                                    background-color: #010048;
+                                    color:#ffffff;
+                                }
+                               
+                               .sensus-btn:hover {
+                                    background-color: #3e7ee5;
+                                    color: #ffffff;
+                                }
+
+                               .sensus-btn:focus {
+                                    background-color: #3e7ee5;
+                                    color: #ffffff;
+                                    outline: 3px solid #000000;
+                                }
+                                
+                                /*#sensus-access-dialog *:not(button):focus-visible {
+                                    outline: 3px solid #000000;
+                                }*/
+
+                                #sensus-access-dialog select:focus {
+                                    outline: 3px solid #000000;
+                                }
+
+                                #sensus-access-dialog{
+                                    color: #000000;
+                                }
+                                
+                                #sensus-access-dialog select {
+                                    color: #000000;
+                                }   
+                                
+                                #sensus-section-title {
+                                    color: #000000;
+                                }   
+
+                                button.sensus-section-header:focus {
+                                    outline: 3px solid #000000;
+                                }
+
+                                .sensus-expand-icon {
+                                    background-color: #000000;
+                                }
+
+                                    .sensus-loading::after {
+                                        border: 6px solid #000000;
+                                        border-color: #000000 transparent;
+                                    }
+
+                                    .sensus-loading-launch::after {
+                                        border: 6px solid #000000;
+                                        border-color: #000000 transparent;
+                                    }
+
+                                #sensus-access-dialog select {
+                                        border-color: #000000;
+                                        background-color: #ffffff;
+                                }
+
+                                #sensus-container {
+                                    background-color: #ffffff;
+                                }
+
+                                .ui-dialog .ui-dialog-titlebar.ui-widget-header{
+                                    background: #ffffff;
+                                }
+
+                                .ui-dialog-titlebar-close:hover, .ui-dialog-titlebar-close:focus{
+                                    outline: 3px solid #000000 !important;
+                                }
+
+                        </style></head>
+      <body>
+      
+    
+    <div tabindex="-1" role="dialog" class="ui-dialog ui-corner-all ui-widget ui-widget-content ui-front sensus-dialog-no-footer sensus-dialog-custom-header sensus-access-dialog ui-draggable" aria-describedby="sensus-access-dialog" aria-labelledby="ui-id-1" style="display: none; --right-arrow-icon-url: url(&quot;data:image/svg+xml,%3C?xml%20version='1.0'%20?%3E%3C!DOCTYPE%20svg%20%20PUBLIC%20'-//W3C//DTD%20SVG%201.1//EN'%20%20'http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd'%3E%3Csvg%20height='512px'%20id='Layer_1'%20style='enable-background:new%200%200%20512%20512;'%20version='1.1'%20viewBox='0%200%20512%20512'%20width='512px'%20xml:space='preserve'%20xmlns='http://www.w3.org/2000/svg'%20xmlns:xlink='http://www.w3.org/1999/xlink'%3E%3Cpolygon%20points='160,115.4%20180.7,96%20352,256%20180.7,416%20160,396.7%20310.5,256%20'/%3E%3C/svg%3E&quot;); --loading-please-wait: 'Loading, please wait...'; --converting-please-wait: 'Converting, please wait...';"><div class="ui-dialog-titlebar ui-corner-all ui-widget-header ui-helper-clearfix ui-draggable-handle"><span id="ui-id-1" class="ui-dialog-title">Convert a file</span><button type="button" class="ui-button ui-corner-all ui-widget ui-button-icon-only ui-dialog-titlebar-close" title="Close" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" fill="#000000" class="bi bi-x close-icon-inside" viewBox="0 0 16 16">
+                  <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"></path>
+                </svg></button></div><div id="sensus-access-dialog" style="" class="ui-dialog-content ui-widget-content sensus-no-focus" tabindex="-1">
+                    <div id="sensus-container" tabindex="-1">
+                        <div id="sensus-dynamic-parts" class="sensus-no-focus" tabindex="-1">
+                        </div>
+                        <div id="sensus-confirmation" class="sensus-no-focus" tabindex="-1"></div>
+                        <div id="sensus-canvas-auth" class="sensus-no-focus" tabindex="-1"></div>
+                        <div id="sensus-conversion-body" class="sensus-no-focus" tabindex="-1" style="display: none;">
+                            <div id="errors-container" aria-live="polite">
+                            </div>
+                            <div id="sensus-file-selection" class="sensus-form-group">
+                                <label for="sensus-file-selection-select">File:</label>
+                                <select id="sensus-file-selection-select">
+                                    <option id="sensus-file-selection-choose-option" value="">Select a document to convert</option>
+                                </select>
+                            </div>
+                            <div class="sensus-after-file-selected-section">
+                                <div id="sensus-conversion-type" class="sensus-form-group">
+                                    <label for="sensus-conversion-type-select">Conversion type:</label>
+                                    <select id="sensus-conversion-type-select"></select>
+                                </div>
+                                <div class="sensus-section" id="sensus-parameters-section">
+                                    <button class="sensus-section-header" id="parameters-section-header" aria-expanded="false">
+                                        <span class="sensus-expand-icon"></span>
+                                        <span id="sensus-section-title">Conversion parameters</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="sensus-section sensus-footer-section">
+                                <!-- <button class="sensus-btn" id="sensus-dialog-cancel-btn" aria-label="Close dialog"
+                                    type="submit">Close</button> -->
+                                <div class="sensus-right sensus-after-file-selected-section" id="sensus-delivery-buttons">
+                                    <button class="sensus-btn" id="sensus-email-btn" type="submit" aria-label="Receive file via email">Email</button>
+                                    <button class="sensus-btn sensus-margin-left-05rem" id="sensus-download-btn" type="submit" aria-label="Download file">Download</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div></div></body></html>

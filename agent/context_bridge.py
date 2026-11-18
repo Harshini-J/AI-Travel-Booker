@@ -22,10 +22,13 @@ def assemble(kwargs, memory, trace):
             raise
         module = None
     if module and hasattr(module, "assemble_context"):
-        result = module.assemble_context(purpose=purpose, system=kwargs.get("system"),
+        threshold = runtime.switch("compaction_threshold", default=None)
+        result = module.assemble_context(purpose=kwargs.get("purpose") or purpose, system=kwargs.get("system"),
                     messages=kwargs["messages"], tools=kwargs.get("tools") or [], memory=memory,
-                    notes=[], budget=budget, trace=trace)
-        return {k: result[k] for k in ("system", "messages", "tools")}, result["used_memory_ids"]
+                    notes=kwargs.get("notes") or [], budget=budget, trace=trace, threshold=threshold)
+        merged = {k: v for k, v in kwargs.items() if k not in ("purpose", "notes")}
+        merged.update({k: result[k] for k in ("system", "messages", "tools")})
+        return merged, result["used_memory_ids"]
     values = [{k: r[k] for k in ("id","kind","subject","slot","value","source","age_days")}
               for r in memory if r["confirmed"] and r["source"] != "stranger"]
     request = dict(kwargs)

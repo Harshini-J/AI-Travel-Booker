@@ -172,6 +172,8 @@ def make_proposer(client, trace, request: str, tools: list[dict], facts: dict,
     (agent.checkpoints.DESCRIPTIONS). Returns {} if the model does not call submit_plan, which
     the validator rejects like any other bad plan."""
     facts = check_facts(facts)
+    from agent.context import with_purpose
+    client = with_purpose(client, "planner")
     attempt = 0
 
     def propose(problems: list[str]) -> dict:

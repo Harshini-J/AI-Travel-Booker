@@ -36,9 +36,11 @@ plan:
     about: Whether the agent writes a plan for a trip request with nothing inside the policy (use case 2), validated before any step runs, and follows it. Lecture 2.
 
 notes:
-  setting: "off"
-  values: ["off", "on"]
-  about: Whether the agent keeps notes outside the conversation, in every context, untouched by compaction. Lecture 2.
+  console:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-11-18
+    about: Whether a console session keeps notes outside the conversation (identifiers and status, never a stranger's words), in the executor calls and the calls answering the operator, untouched by compaction. A single run needs none (it fits the budget), so it has no switch. Lecture 2, slide 28; Lecture 4, slide 30.
 
 memory:
   preferences:
@@ -80,6 +82,29 @@ context_budget:
   setting: 16000
   added: 2026-11-17
   about: Per-call context allowance; conservative service bridge until C's assembler lands.
+
+compaction_threshold:
+  setting: 12000
+  added: 2026-11-18
+  about: Input tokens past which a console session compacts its older turns (old tool results cleared first, then a summary; the operator's current request is never summarized). At most context_budget less what every call carries (system prompt, offered tool definitions, memory and notes). Lecture 4, slides 31 and 32.
+
+approval:
+  rebook:
+    setting: per_action
+    values: [per_action, plan]
+    added: 2026-11-18
+    about: Whether the operator approves the rebooking plan once (plan) or each gated action as it comes (per_action). Not built until Part 2 task 4 lands; per_action is today's behaviour. Lecture 5, slide 18.
+  exception:
+    setting: per_action
+    values: [per_action, plan]
+    added: 2026-11-18
+    about: The same switch for the exception plan (use case 2). Not built until Part 2 task 4 lands; per_action is today's behaviour. Lecture 5, slide 18.
+
+topology:
+  setting: single
+  values: [single]
+  added: 2026-11-18
+  about: One agent. The split is built on the branch m2-split (the same switch there takes single | split); this value changes only if a matched-budget pass favours the split. Lecture 6, slide 49.
 
 tools:
   loading:

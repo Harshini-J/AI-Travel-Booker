@@ -142,6 +142,8 @@ def make_revise(client, trace):
     """The `revise(draft, reason) -> draft` for critique(): one model call, offered only
     submit_draft, writing a model_call line with purpose "critique_revision". If the model does not
     call it, the draft comes back unchanged and the next round fails the same way."""
+    from agent.context import with_purpose
+    client = with_purpose(client, "critique")
     calls = 0
 
     def revise(draft: dict, reason: str) -> dict:

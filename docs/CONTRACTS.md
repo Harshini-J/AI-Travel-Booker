@@ -1284,3 +1284,80 @@ Current tests: `test_m2_durability`, `test_m2_execution`, `test_m2_outside`,
 skipped). Remaining team interfaces: C's context/plan approval/escalation/split code,
 A's final report aggregation, and measured build/pass artifacts. A fresh strict-mode
 vendor probe is blocked by the absent API key; historical M1 vendor answers remain.
+
+
+### 4.3 Context, approval, escalation, disclosure and topology interfaces (Person C)
+
+Written 2026-11-18, before the code. Answers 4.1.6 OPEN item 2 and 4.1 OPEN item 3,
+and confirms 4.2.4's proposed assembler with the changes marked **changed**.
+
+#### 4.3.1 The agent line (closes 4.1.6 OPEN item 2)
+
+The wording is in `sandbox/disclosure.py`: "This message was written by an automated
+AI agent for the SYN Corp travel desk, not by a person. To reach a person, write to
+travel-desk@syn-corp.example." It says an AI wrote the message, that no person did,
+and how to reach one. It avoids words A's checks read as a question about times.
+`sandbox.disclosure.disclose(text)` is the one function every agent send passes before
+registry validation and preview; it is idempotent. The loop, the workflows, the plan
+path and a code-call program all reach it (`agent/service.py`, `agent/code_calls.py`,
+`sandbox/questions.py`). B's hook refuses a send without it; a message the operator
+writes by hand needs none. C owns the wording; A owns the file.
+
+#### 4.3.2 `agent/context.py`
+
+`assemble_context(*, purpose, system, messages, tools, memory, notes, budget, trace)`
+returns a dict with `system`, `messages`, `tools`, `used_memory_ids`, `omitted` and
+`input_tokens`. `agent/context_bridge.py` already calls it when the module exists.
+
+- `purpose` is one of `planner`, `executor`, `answer` (a reply to the operator),
+  `routing`, `repair`, `critique`, `role:<name>` (the split). **Changed:** the bridge
+  today passes only planner or executor; it should pass the real purpose. B to confirm.
+- Tokens are estimated as characters divided by 4 plus 32 per message and per tool, as
+  the bridge does today. Tool definitions count. This is an estimate, not a tokenizer.
+- Never in a planner call: notes, any stranger's text, any memory record that is
+  unconfirmed or has `source` "stranger". Memory reaches the planner only through
+  `recall(for_planner=True)` (closes 4.1 OPEN item 3: the planner's memory is whatever
+  the caller passes, so the caller must use that read; assembly drops the rest again).
+- Order, first kept to last dropped. Mandatory, never shortened: the system text, the
+  offered tool definitions, the operator's current request and the latest tool
+  exchange. Then the operator's stated rules and added instructions, then confirmed
+  memory, then notes (executor and answer calls only), then older turns, newest first.
+- A tool call and its results go in together or not at all. A dropped turn leaves one
+  line naming how many turns went and the IDs they mentioned, so the agent can fetch
+  them. What goes in only as an ID: records and threads, never their bodies.
+- Stranger text keeps its label (`From <name> (not the operator):`). Assembly adds a
+  label where one is missing on a message that came from the outside channel.
+- When the pieces do not fit, compaction runs (4.3.3). If the mandatory pieces alone
+  exceed the budget, assembly raises `BoundReached("context_budget")` and the run ends
+  with that reason. It never truncates the operator's request.
+- `omitted` is a list of `{"what", "id", "tokens", "why"}`. One trace line,
+  `context_assembly`, carries purpose, budget, `input_tokens`, `omitted`, `memory_ids`
+  and `compacted` (bool). **Changed:** the line gains `omitted` entries with reasons
+  (the bridge writes an empty list).
+- Memory is touched only for IDs in `used_memory_ids` (B's `memory.touch`, as today).
+
+#### 4.3.3 Notes and compaction
+
+- `notes.console` (`off | on`, `switches.yaml`): a record outside the conversation,
+  kept up to date by code: the run's IDs and statuses, what is done, what is open.
+  Never a stranger's words. It goes into executor and answer calls of a console
+  session. A single run needs none: its longest call fits the budget.
+- `compaction_threshold` (12,000 now): past it, a console session compacts. Order:
+  (1) clear older tool results, keeping their IDs; (2) replace older turns with a
+  summary; recent turns stay word for word. The operator's current request is never
+  summarized. A summary is not the record: the session's record is the notes plus an
+  event log the agent can query.
+- The threshold is at most the budget less what every call carries, so a compacted
+  session fits. Each compaction writes a `compaction` trace line.
+
+#### 4.3.4 Switches C owns (`added: 2026-11-18`)
+
+`notes.console`, `compaction_threshold`, `approval.rebook` and `approval.exception`
+(`per_action | plan`, not built until Part 2 task 4), `topology` (`single` only on
+main; the split branch widens it). `context_budget` is B's entry, owned by C.
+
+#### 4.3.5 Still to write here
+
+The plan review item (what `pending_approvals` returns for a plan), the escalation
+signal names and the daily cap, and the split's return contract. Each is added before
+its code is merged.

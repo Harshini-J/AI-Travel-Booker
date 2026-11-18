@@ -64,6 +64,9 @@ class Budget:
             execution.state["budget"] = self.snapshot()
             execution.flush()
 
+    def as_purpose(self, purpose):
+        return _Purposed(self, purpose)
+
     def tool(self):
         from agent import control, replay
         control.check()
@@ -114,3 +117,18 @@ class Budget:
             )
             raise
         return response
+
+
+class _Purposed:
+    """A view of a Budget whose model calls carry a purpose for context assembly."""
+
+    def __init__(self, budget, purpose):
+        self._budget = budget
+        self._purpose = purpose
+
+    def create(self, **kwargs):
+        return self._budget.create(**{"purpose": self._purpose, **kwargs})
+
+    def __getattr__(self, name):
+        return getattr(self._budget, name)
+

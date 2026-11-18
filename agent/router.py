@@ -78,7 +78,8 @@ def resolve_flight(args, trace):
 
 
 def extract(text, threads, now, client, trace, trip_context=None):
-    response = client.create(
+    from agent.context import with_purpose
+    response = with_purpose(client, "routing").create(
         system=SYSTEM,
         tools=[ROUTE_TOOL],
         messages=[
