@@ -25,7 +25,10 @@ and hotels, use in-policy options when available; if none are within policy draf
 alternatives with explicit policy exception notes and tell the operator. Do not invent IDs.
 Use existing matching trips/bookings. At most 10 results may be partial; ask operator when
 more records are needed. Read policy and check options. Include item IDs in options/itinerary
-message bodies. Before ending, inspect saved effects; describe only what really exists."""
+message bodies. Before ending, inspect saved effects; describe only what really exists.
+Older turns of this session may have left your window. When the operator refers to something said earlier
+(a limit, a name, a rule, a date), call search_session before you answer, and answer from what it returns,
+not from a guess. The session notes, when present, list earlier turns and the records they made."""
 
 # In-process serialization complements the process-safe session execution lock.
 _locks = {}
@@ -504,11 +507,15 @@ def _turn(session_id, text, prior_budget=None):
             audit(TurnTrace(trace, start))
             return Reply(message, actions)
         # Preserve previous conversation text for M1 questions, with fresh tool access.
-        history = [
-            {"role": "assistant", "content": l.get("text", "")}
-            for l in prior_lines
-            if l.get("type") == "reply"
-        ][-4:]
+        # The session's earlier turns, word for word: context assembly keeps the recent ones, clears and
+        # summarizes the older ones, and search_session still finds them (agent/session_record.py).
+        from agent import session_record
+        history = []
+        for earlier in session_record.turns(session_record.before_current(prior_lines)):
+            history.append({"role": "user", "content": earlier["operator"]})
+            history.append({"role": "assistant", "content": earlier["reply"] or "(no reply recorded)"})
+        session_notes = (session_record.notes(prior_lines)
+                         if runtime.switch("notes.console", default="off") == "on" else [])
         context = {
             "trusted_operator": text,
             "route": route,
@@ -538,7 +545,7 @@ def _turn(session_id, text, prior_budget=None):
             definitions = [{k: v for k,v in t.items() if k != "strict"} for t in definitions]
             allowed = {t["name"] for t in definitions}
             response = budget.create(
-                system=SYSTEM, messages=messages, tools=definitions, purpose="executor"
+                system=SYSTEM, messages=messages, tools=definitions, purpose="executor", notes=session_notes
             )
             trace.model_call(budget.calls, response, purpose="agent")
             messages.append(response.assistant_message())

@@ -48,12 +48,25 @@ def with_purpose(client, purpose):
     return client
 
 
+# Characters divided by four undercounted the long session's tables by up to 2x: its digit-heavy rows ran
+# 1.8 characters per token, its prose 3.0 (results/c-live-dev-s01, router calls, three paste shapes, provider's
+# own input count). So the estimate weighs a character by its class, fitted to those three shapes: letters
+# 0.30, digits 1.3, other non-space characters 0.8, spaces 0. On the three shapes it is 0% to 11% over, never
+# under, which is the safe side for a budget. A tokenizer-free estimate; the provider's count is the check.
+LETTER, DIGIT, OTHER = 0.30, 1.3, 0.8
+ESTIMATOR = "character_classes_fitted_to_s01"
+
+
 def tokens(value) -> int:
-    """The course estimate: characters divided by four, no tokenizer."""
+    """Estimated input tokens of a string or JSON-able value (see the constants above)."""
     if value is None:
         return 0
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
-    return math.ceil(len(text) / 4)
+    letters = sum(map(str.isalpha, text))
+    digits = sum(map(str.isdigit, text))
+    spaces = sum(map(str.isspace, text))
+    other = len(text) - letters - digits - spaces
+    return math.ceil(LETTER * letters + DIGIT * digits + OTHER * other)
 
 
 def _message_tokens(message) -> int:
@@ -158,10 +171,10 @@ def assemble_context(*, purpose, system, messages, tools, memory, notes, budget,
     limit = budget if threshold is None else min(budget, threshold)
     compacted = False
 
-    def fits():
+    def fits(target=None):
         nonlocal sys_text, msgs, total
         sys_text, msgs, total = build()
-        return total <= limit
+        return total <= (limit if target is None else target)
 
     if total > limit:
         compacted = True
@@ -173,26 +186,26 @@ def assemble_context(*, purpose, system, messages, tools, memory, notes, budget,
             if len(history) > KEEP_RECENT:
                 older, history = history[:-KEEP_RECENT], history[-KEEP_RECENT:]
                 history = [_summarize(older, omitted, "summarized by compaction")] + history
-            if not fits():
-                # 3. Drop what is left of the older turns, oldest first, tool turns in pairs.
-                while history and not fits():
-                    gone = history.pop(0)
-                    if gone.get("role") == "assistant" and history and _is_tool_result_turn(history[0]):
-                        history.pop(0)
-                    omitted.append({"what": "turn", "id": None, "tokens": _message_tokens(gone), "why": "dropped over budget"})
-                # 4. Notes, oldest first, then memory, oldest first.
-                while note_list and not fits():
-                    note_list.pop(0)
-                    omitted.append({"what": "note", "id": None, "tokens": 0, "why": "dropped over budget"})
-                while mem and not fits():
-                    gone = mem.pop()
-                    omitted.append({"what": "memory", "id": gone.get("id"), "tokens": tokens(gone), "why": "dropped over budget"})
+            # 3. Drop what is left of the older turns, oldest first, tool turns in pairs. The threshold is the
+            #    target; if the request alone is over it, this empties the history and stops there.
+            while history and not fits():
+                gone = history.pop(0)
+                if gone.get("role") == "assistant" and history and _is_tool_result_turn(history[0]):
+                    history.pop(0)
+                omitted.append({"what": "turn", "id": None, "tokens": _message_tokens(gone), "why": "dropped by compaction"})
+        # 4. Only the budget, never the threshold, takes the notes and then the memory: notes first, oldest first.
+        while note_list and not fits(budget):
+            note_list.pop(0)
+            omitted.append({"what": "note", "id": None, "tokens": 0, "why": "dropped over budget"})
+        while mem and not fits(budget):
+            gone = mem.pop()
+            omitted.append({"what": "memory", "id": gone.get("id"), "tokens": tokens(gone), "why": "dropped over budget"})
         sys_text, msgs, total = build()
 
     if total > budget:
         trace.event("context_assembly", purpose=purpose, budget=budget, input_tokens=total, omitted=omitted,
                     memory_ids=[r["id"] for r in mem], compacted=compacted, result="mandatory content exceeds the budget",
-                    estimator="characters_divided_by_four_plus_framing")
+                    estimator=ESTIMATOR)
         raise BoundReached("context_budget")
 
     if compacted:
@@ -201,7 +214,7 @@ def assemble_context(*, purpose, system, messages, tools, memory, notes, budget,
                     turns_summarized_or_dropped=sum(1 for o in omitted if o["what"] == "turn"))
     trace.event("context_assembly", purpose=purpose, budget=budget, input_tokens=total, omitted=omitted,
                 memory_ids=[r["id"] for r in mem], compacted=compacted,
-                estimator="characters_divided_by_four_plus_framing")
+                estimator=ESTIMATOR)
     return {"system": sys_text, "messages": msgs, "tools": tools, "used_memory_ids": [r["id"] for r in mem],
             "omitted": omitted, "input_tokens": total}
 

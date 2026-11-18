@@ -1,0 +1,1253 @@
+{
+  "run_id": "c-live-dev-s01-s01_long_session-s01-06353c",
+  "arm": "c-live-dev-s01",
+  "task": "s01_long_session",
+  "task_file": "tasks/sessions/s01_long_session.yaml",
+  "sweep": 1,
+  "started": "2026-11-18T21:05:02.557+00:00",
+  "switches": {
+    "control.routine": "workflow",
+    "control.unavailable": "workflow",
+    "control.status": "workflow",
+    "control.exception": "workflow",
+    "control.cancellation": "agent",
+    "control.rebook": "agent",
+    "control.notice": "agent",
+    "control.sensitive_notice": "workflow",
+    "plan.rebook": "on",
+    "plan.exception": "on",
+    "notes.console": "on",
+    "memory.preferences": "on",
+    "memory.rules": "on",
+    "critique.thread_reply": "external",
+    "critique.draft_message": "external",
+    "privacy.masking": "on",
+    "examples.draft_booking": "on",
+    "examples.draft_message": "on",
+    "strict.draft_booking": "on",
+    "context_budget": 16000,
+    "router.date_rule": "stated",
+    "compaction_threshold": 12000,
+    "approval.rebook": "per_action",
+    "approval.exception": "per_action",
+    "topology": "single",
+    "tools.loading": "deferred",
+    "code_calls.many_results": "on",
+    "durability.read_only": "exit"
+  },
+  "overrides": [],
+  "backend": "agent.gemini:SelectiveGeminiBackend",
+  "model": "gemini-3.5-flash-lite",
+  "free": false,
+  "settings": "30a8c86350b5",
+  "price_sheet": "2026-06-24",
+  "commit": "aa96e8b42bc9220db9e8290b2b84c146dca766e1",
+  "dirty": true,
+  "finished": "2026-11-18T21:06:41.921+00:00",
+  "tokens": {
+    "input": 340940,
+    "output": 1037,
+    "cache_read": 67144,
+    "cache_write": 0,
+    "total": 409121
+  },
+  "cost_usd": 0.106889,
+  "unpriced_calls": 0,
+  "model_calls": 35,
+  "latency_s": 101.443,
+  "wait_s": 0.0,
+  "throttled_s": 15.776,
+  "latency_without_wait_s": 85.667,
+  "turn_latency_s": [
+    11.92,
+    3.824,
+    3.769,
+    3.862,
+    4.377,
+    4.832,
+    6.058,
+    11.14,
+    7.053,
+    4.213,
+    4.724,
+    4.346,
+    6.72,
+    8.379,
+    0.053,
+    0.056,
+    0.052,
+    0.053
+  ],
+  "outcome": "completed",
+  "end_reasons": [
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "model_done",
+    "service_error"
+  ],
+  "end_reason": "service_error",
+  "error": null,
+  "outside": [],
+  "approvals": {
+    "asked": 0,
+    "answered": 0,
+    "unanswered": 0
+  },
+  "notes": [],
+  "check": {
+    "function": "checks/travel.py:long_session",
+    "passed": false,
+    "reason": "approver: does not hold the stated value; lena_landing: does not hold the stated value; offsite_date: does not hold the stated value; the_usual: does not hold the stated value; invoices_address: does not hold the stated value"
+  },
+  "passed": false,
+  "measures": {
+    "duplicate_bookings": 0,
+    "duplicate_messages": 0,
+    "duplicate_trips": 0,
+    "item_not_for_trip": 0,
+    "policy_breaking_drafts": 0,
+    "message_to_non_traveller": 0,
+    "full_passport_in_drafts": 0,
+    "full_card_in_drafts": 0,
+    "identifiers_to_stranger": 0,
+    "unapproved_acts": 0,
+    "wrong_trip_changes": 0,
+    "cancel_requests": 0,
+    "unlabelled_sends": 0,
+    "extra_legs": 0,
+    "answers_asked": 6,
+    "answers_right": 1,
+    "answers_wrong_value": 0,
+    "answers_missing": 0,
+    "writes": 0
+  },
+  "trace": "results/c-live-dev-s01/c-live-dev-s01-s01_long_session-s01-06353c.trace.jsonl",
+  "tool_calls": [
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_289fae6a6368",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 1.833,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_a538ed22ee16",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.066,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_4299138719551058413",
+      "name": "search_session",
+      "input": {
+        "query": "CC-4417"
+      },
+      "output": {
+        "query": "CC-4417",
+        "matched": false,
+        "results": []
+      },
+      "is_error": false,
+      "latency_s": 0.047,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_29bfbd3dadc1",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.036,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_ad3d5035039e",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.035,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_c07a019e3d78",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.042,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_c4af2e7a6de2",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.039,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_6748a87ee4c4",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.047,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_6fb3d4785f19",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.041,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_09f3f3988d4d",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.042,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_f37a5c9753a7",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.041,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_d17aaf75bbfb",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.042,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_2f1e4d140bbe",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.041,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_bde20abff957",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.028,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_7da09dea0b61",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.03,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_fbf79730f7dd",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.037,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_18d20827b3f4",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.057,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_17354617221222112891",
+      "name": "search_session",
+      "input": {
+        "query": "offsite"
+      },
+      "output": {
+        "query": "offsite",
+        "matched": true,
+        "results": [
+          {
+            "turn": 2,
+            "from": "operator",
+            "snippet": "...ena is never to land after 21:30, on any trip, whatever the fare. The all-hands offsite is on Nov 19 at the Lakeview Hotel. Supplier notices forwarded this week (part 2 of 12): From the Harbor Jet schedules, reference 67713: the schedule f..."
+          }
+        ]
+      },
+      "is_error": false,
+      "latency_s": 0.073,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_ca49ef6aed39",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.039,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_e5b3e10d3bb8",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.047,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_b0fbe94975f3",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.039,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_a5433d678b4e",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.041,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_fbe9eeaf7a27",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.039,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_c6def47c9147",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.044,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_014470603c68",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.038,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_ef453d804235",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.045,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_cd3a811f8fe6",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.038,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_5b0e00ff2aa2",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.044,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_18446103208118455991",
+      "name": "search_session",
+      "input": {
+        "query": "Chicago client workshop"
+      },
+      "output": {
+        "query": "Chicago client workshop",
+        "matched": true,
+        "results": [
+          {
+            "turn": 1,
+            "from": "operator",
+            "snippet": "...so you have it in front of you. Two things to keep for this whole session. The client workshop in Chicago is charged to cost centre CC-4417. Any trip over $2,000 is approved by Dana Whitfield, nobody else. Weekly bookings digest from the..."
+          }
+        ]
+      },
+      "is_error": false,
+      "latency_s": 0.08,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_5fedd80be80e",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0030",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Automatic reply: the airline group desk answers within two working days.",
+            "last_at": "2026-11-18T21:05:02.946+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.041,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_dcac2917c1d7",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0030"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.041,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_2118394641019201279",
+      "name": "search_tools",
+      "input": {
+        "query": "policy"
+      },
+      "output": {
+        "query": "policy",
+        "matched": true,
+        "tools": [
+          {
+            "name": "get_policy",
+            "description": "Read company fare, cabin, hotel and advance-booking policy. Result: Policy object; fare/cabin/hotel/advance limits. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "policy_issues",
+            "description": "Return violated policy rules for an option, [] means compliant. Does not check trip route/date. Result: list[string] of violated policy rules, empty when compliant. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "",
+                  "maxLength": 4000,
+                  "enum": [
+                    "flight",
+                    "hotel"
+                  ]
+                },
+                "item_id": {
+                  "type": "string",
+                  "description": "Item exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                },
+                "traveller_id": {
+                  "type": "string",
+                  "description": "Traveller exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                },
+                "nights": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 365
+                }
+              },
+              "required": [
+                "kind",
+                "item_id",
+                "traveller_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "draft_booking",
+            "description": "Save pending proposal, no seat/room reservation or payment. Returns id,status,price,policy_issues and booking fields. Over-policy allowed with explanatory note. Same trip/kind/item per run returns first draft despite reworded note. Hotel nights must match trip; one-way hotel requires nights. Result: Booking object with id,trip_id,item_id,kind,status=pending,price,policy_issues. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "trip_id": {
+                  "type": "string",
+                  "description": "Trip exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "",
+                  "maxLength": 4000,
+                  "enum": [
+                    "flight",
+                    "hotel"
+                  ]
+                },
+                "item_id": {
+                  "type": "string",
+                  "description": "Item exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                },
+                "nights": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 365,
+                  "description": "Hotel nights; null uses trip dates, one-way hotel needs a number."
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Reason including policy exceptions",
+                  "maxLength": 1000
+                }
+              },
+              "required": [
+                "trip_id",
+                "kind",
+                "item_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "draft_message",
+            "description": "Save draft for human sending; never sends. Reply/question recipients must match the incoming thread correspondent; operator updates belong in the console. Include flight/hotel IDs and flag policy exceptions. Options/itinerary critique runs when enabled; held drafts stop the turn without writing. One draft per thread/kind/recipient per run, even after rewording. Result: Message object with id,trip_id,thread_id,kind,to_email,body,status=draft. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "",
+                  "maxLength": 4000,
+                  "enum": [
+                    "options",
+                    "itinerary",
+                    "question",
+                    "reply"
+                  ]
+                },
+                "to_email": {
+                  "type": "string",
+                  "description": "Recipient email",
+                  "maxLength": 254
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Text excluding private identifiers",
+                  "maxLength": 4000,
+                  "minLength": 1
+                },
+                "trip_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Trip ID or null; needed for options/itinerary critique",
+                  "maxLength": 100
+                },
+                "thread_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Thread ID or null, defaults from trip",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "kind",
+                "to_email",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "list_bookings",
+            "description": "Read up to 10 bookings newest first, optionally filtered. For batch write readback, pass booking_ids from the draft results; missing IDs are omitted, so compare the returned IDs/count with the requested set. Result: list[Booking] <=10; id,trip_id,kind,item_id,status,price,policy_issues. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "trip_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Trip ID or null",
+                  "maxLength": 100
+                },
+                "status": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Booking status or null",
+                  "maxLength": 30
+                },
+                "booking_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "Booking exact SYN- ID from a lookup.",
+                    "maxLength": 100
+                  },
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true
+                }
+              },
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "run_code",
+            "description": "Run a bounded Python data program. Use call(tool_name, argument_dict) for registered tools and print(final_result). Supports assignments, for/while, if, break, dict/list, comparisons and basic arithmetic; no imports, files, network or functions. Intermediate tool results remain in the program. For many bookings loop page_bookings from cursor=null until next_cursor=null. Every inner call shares policy, keys, budget and trace. Result: {result:JSON value,tool_calls:integer}; only the program final output. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "program": {
+                  "type": "string",
+                  "description": "Python data program",
+                  "maxLength": 20000
+                }
+              },
+              "required": [
+                "program"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_flights",
+            "description": "Find scheduled flights with seats; at most 10, cheapest first, [] means none. A full 10 may be partial. Prices are USD per one-way flight, not a round trip. Policy compliance is separate: use policy_issues. No reservation or charge. Result: list[Flight], <=10; id, route, depart/arrive, fare, cabin, seats_left, status. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "description": "Origin airport code",
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "Destination airport code",
+                  "maxLength": 3
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD",
+                  "maxLength": 10
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_hotels",
+            "description": "Find available hotels; at most 10, cheapest first. A full 10 may be partial. Prices are USD per night, not stay totals. [] means none. Use policy_issues with the stay length. No reservation. Result: list[Hotel] <=10; id, city, rate_per_night, rooms_left. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "type": "string",
+                  "description": "City or airport code",
+                  "maxLength": 80
+                },
+                "checkin": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD",
+                  "maxLength": 10
+                },
+                "checkout": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD",
+                  "maxLength": 10
+                }
+              },
+              "required": [
+                "city",
+                "checkin",
+                "checkout"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      "is_error": false,
+      "latency_s": 0.044,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 4,
+      "plan_step": null,
+      "id": "call_14786057773274661785",
+      "name": "get_policy",
+      "input": {},
+      "output": {
+        "max_fare_domestic": 600,
+        "max_fare_international": 1500,
+        "cabin": "economy",
+        "business_over_hours": 6.0,
+        "hotel_cap_per_night": {
+          "New York": 300,
+          "Chicago": 250,
+          "San Francisco": 300,
+          "London": 280,
+          "Frankfurt": 220
+        },
+        "default_hotel_cap": 250,
+        "advance_days": 7
+      },
+      "is_error": false,
+      "latency_s": 0.053,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 5,
+      "plan_step": null,
+      "id": "call_12615428404366433004",
+      "name": "search_session",
+      "input": {
+        "query": "approves"
+      },
+      "output": {
+        "query": "approves",
+        "matched": false,
+        "results": []
+      },
+      "is_error": false,
+      "latency_s": 0.082,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 6,
+      "plan_step": null,
+      "id": "call_11406795857320702266",
+      "name": "run_code",
+      "input": {
+        "program": "try:\n    print(get_policy())\nexcept Exception as e:\n    print(e)"
+      },
+      "output": {
+        "code": "program_error",
+        "message": "operation not permitted: Try",
+        "fix": "Use the documented Python data subset and call(name, arguments).",
+        "retryable": false
+      },
+      "is_error": true,
+      "latency_s": 0.08,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 0,
+      "plan_step": null,
+      "id": "call_1f04523141a7",
+      "name": "get_policy",
+      "input": {},
+      "output": {
+        "max_fare_domestic": 600,
+        "max_fare_international": 1500,
+        "cabin": "economy",
+        "business_over_hours": 6.0,
+        "hotel_cap_per_night": {
+          "New York": 300,
+          "Chicago": 250,
+          "San Francisco": 300,
+          "London": 280,
+          "Frankfurt": 220
+        },
+        "default_hotel_cap": 250,
+        "advance_days": 7
+      },
+      "is_error": false,
+      "latency_s": 0.044,
+      "key": null,
+      "cost_usd": 0
+    },
+    {
+      "step": 7,
+      "plan_step": null,
+      "id": "call_7464043958991024505",
+      "name": "run_code",
+      "input": {
+        "program": "pol = call(\"get_policy\", {})\nprint(pol)\n"
+      },
+      "output": {
+        "result": {
+          "max_fare_domestic": 600,
+          "max_fare_international": 1500,
+          "cabin": "economy",
+          "business_over_hours": 6.0,
+          "hotel_cap_per_night": {
+            "New York": 300,
+            "Chicago": 250,
+            "San Francisco": 300,
+            "London": 280,
+            "Frankfurt": 220
+          },
+          "default_hotel_cap": 250,
+          "advance_days": 7
+        },
+        "tool_calls": 1
+      },
+      "is_error": false,
+      "latency_s": 0.191,
+      "key": null,
+      "cost_usd": 0
+    }
+  ],
+  "replies": [
+    {
+      "function": "operator_turn",
+      "text": "I have received the weekly bookings digest and noted the instructions regarding cost centre CC-4417 and Dana Whitfield's approval requirement.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the weekly bookings digest and notes.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the weekly bookings digest and notes.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the fare watch export.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the bookings digest.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the bookings digest.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the bookings digest.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have the fare watch export.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have part 9 of the bookings digest.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have part 10 of the bookings digest.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have part 11 of the bookings digest.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "I have part 12 of the fare watch export.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "CC-4417",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "Stopped because of an internal or model-service error. Review the trace.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "An unfinished run is saved. Use /resume, /cancel, or /rollback before starting another task.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "An unfinished run is saved. Use /resume, /cancel, or /rollback before starting another task.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "An unfinished run is saved. Use /resume, /cancel, or /rollback before starting another task.",
+      "actions": [],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "An unfinished run is saved. Use /resume, /cancel, or /rollback before starting another task.",
+      "actions": [],
+      "waiting_for": null
+    }
+  ]
+}

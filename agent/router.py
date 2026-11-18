@@ -180,9 +180,23 @@ def _keep_continued_facts(args, continuing, trace):
     return {**args, **filled}
 
 
+ROUTE_HEAD, ROUTE_TAIL = 3000, 1000     # characters of a long request the routing call reads
+
+
+def _for_routing(text, trace):
+    """The routing call classifies a request: a long paste (a digest, an export) names its purpose at the start
+    and sometimes the end. It reads the first ROUTE_HEAD and last ROUTE_TAIL characters, says how many it left
+    out, and the trace records it. Every other call still carries the request whole (agent/context.py)."""
+    if len(text) <= ROUTE_HEAD + ROUTE_TAIL:
+        return text
+    left = len(text) - ROUTE_HEAD - ROUTE_TAIL
+    trace.event("route_input_shortened", characters=len(text), kept_head=ROUTE_HEAD, kept_tail=ROUTE_TAIL, omitted=left)
+    return text[:ROUTE_HEAD] + f"\n[... {left} characters of the request left out for routing ...]\n" + text[-ROUTE_TAIL:]
+
+
 def extract(text, threads, now, client, trace, trip_context=None, continuing=None):
     payload = {
-        "trusted_operator": text,
+        "trusted_operator": _for_routing(text, trace),
         "fixed_now": now,
         "untrusted_threads": threads,
         "existing_trip_context": trip_context or {},

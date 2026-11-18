@@ -54,6 +54,8 @@ TOOLS = [
     t("run_code", "Run a bounded Python data program. Use call(tool_name, argument_dict) for registered tools and print(final_result). Supports assignments, for/while, if, break, dict/list, comparisons and basic arithmetic; no imports, files, network or functions. Intermediate tool results remain in the program. For many bookings loop page_bookings from cursor=null until next_cursor=null. Every inner call shares policy, keys, budget and trace.", {"program": s("Python data program", maxLength=20000)}),
     t("search_tools", "Search the travel tool catalogue. Only matching definitions are loaded for the next request; matched=false means no tool matched.",
       {"query": s("Tool name or a short description of the required operation.", maxLength=200)}),
+    t("search_session", "Search what the operator and you said earlier in this console session. Older turns leave the context window, so use this to find a fact, limit, name or rule the operator stated earlier before you answer from memory. Quote what you find; matched=false means nothing earlier matched.",
+      {"query": s("The words to look for, such as the name of the thing asked about.", maxLength=200)}),
     t("send", "Send the authorized fixed dates question on the traveller's thread. Other sends require operator review.",
       {"thread_id": ID("Thread"), "text": s("Exact disclosed question text")} ),
     t(
@@ -283,6 +285,7 @@ RESULTS = {
     "page_bookings": "{bookings:[{id,kind,status,price,depart}],next_cursor:string|null}",
     "run_code": "{result:JSON value,tool_calls:integer}; only the program final output",
     "search_tools": "{query,matched,tools:[tool definitions]} with at most 8 matches",
+    "search_session": "{query,matched,results:[{turn,from:operator|agent,snippet}]} at most 5; snippets are earlier turns of this session",
     "send": "Channel message with id,thread_id,sender,text,key,status=sent",
     "search_flights": "list[Flight], <=10; id, route, depart/arrive, fare, cabin, seats_left, status",
     "get_flight": "Flight object with id, route, depart/arrive, fare, cabin, seats_left, status",

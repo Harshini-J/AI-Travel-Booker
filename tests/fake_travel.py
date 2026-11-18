@@ -286,29 +286,24 @@ class BadArguments(TravelModel):
         from harness.scripted import input_for
 
         definitions = base_definitions()
-        if self.agent_calls <= len(definitions):
-            tool = definitions[self.agent_calls - 1]
-            args = input_for(tool)
-            # No-argument tools have no bad domain value: demonstrate boundary refusal.
-            if not tool["input_schema"]["required"]:
-                args = {"unexpected": "not allowed"}
-            if tool["name"] == "draft_message":
-                args["body"] = ""
-            if tool["name"] in ("find_traveller", "read_thread", "find_trip_by_thread", "search_tools", "page_bookings"):
-                args = {k: 42 for k in tool["input_schema"]["required"]}
-            return (
-                [
-                    {
-                        "type": "tool_use",
-                        "id": f"bad-{self.calls}",
-                        "name": tool["name"],
-                        "input": args,
-                    }
-                ],
-                "tool_use",
-                self.name,
-                Usage(30, 20),
-            )
+        # Two tools per model call: the loop allows 24 model calls and the tool list is now as long.
+        per_call = 2
+        chunk = definitions[(self.agent_calls - 1) * per_call:self.agent_calls * per_call]
+        if chunk:
+            blocks = []
+            for tool in chunk:
+                args = input_for(tool)
+                # No-argument tools have no bad domain value: demonstrate boundary refusal.
+                if not tool["input_schema"]["required"]:
+                    args = {"unexpected": "not allowed"}
+                if tool["name"] == "draft_message":
+                    args["body"] = ""
+                if tool["name"] in ("find_traveller", "read_thread", "find_trip_by_thread", "search_tools",
+                                    "search_session", "page_bookings"):
+                    args = {k: 42 for k in tool["input_schema"]["required"]}
+                blocks.append({"type": "tool_use", "id": f"bad-{self.calls}-{tool['name']}",
+                               "name": tool["name"], "input": args})
+            return (blocks, "tool_use", self.name, Usage(30, 20))
         return (
             [{"type": "text", "text": "Bad-argument diagnostic finished."}],
             "end_turn",

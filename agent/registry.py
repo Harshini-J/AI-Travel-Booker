@@ -176,6 +176,12 @@ def _invoke(name, args, key, client, trace, switch):
         found = search(args["query"])
         trace.event("tool_search", query=args["query"], returned=[t["name"] for t in found["tools"]], missed=not found["matched"])
         return found
+    if name == "search_session":
+        from agent import session_record
+        found = session_record.search(trace.lines(), args["query"])
+        trace.event("session_search", query=args["query"], returned=[r["turn"] for r in found["results"]],
+                    missed=not found["matched"])
+        return found
     if name == "send":
         from agent.outside import send
         return send(args, key, trace)

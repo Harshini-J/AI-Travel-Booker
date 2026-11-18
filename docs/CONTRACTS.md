@@ -1336,19 +1336,32 @@ returns a dict with `system`, `messages`, `tools`, `used_memory_ids`, `omitted` 
   (the bridge writes an empty list).
 - Memory is touched only for IDs in `used_memory_ids` (B's `memory.touch`, as today).
 
-#### 4.3.3 Notes and compaction
+#### 4.3.3 Notes, the session record and compaction
 
-- `notes.console` (`off | on`, `switches.yaml`): a record outside the conversation,
-  kept up to date by code: the run's IDs and statuses, what is done, what is open.
-  Never a stranger's words. It goes into executor and answer calls of a console
-  session. A single run needs none: its longest call fits the budget.
-- `compaction_threshold` (12,000 now): past it, a console session compacts. Order:
-  (1) clear older tool results, keeping their IDs; (2) replace older turns with a
-  summary; recent turns stay word for word. The operator's current request is never
-  summarized. A summary is not the record: the session's record is the notes plus an
-  event log the agent can query.
-- The threshold is at most the budget less what every call carries, so a compacted
-  session fits. Each compaction writes a `compaction` trace line.
+- The session record is the session's trace (`agent/session_record.py`): the operator's
+  turns and the agent's replies. It lives outside the window, so compaction never loses it.
+- `notes.console` (`off | on`): code-built notes, one short line per earlier turn:
+  the operator's request in about 60 characters, answered or waiting for a reply on a
+  thread, and the record IDs the turn made. No model writes them and no stranger's words
+  reach them (they hold only the operator's words, our own status and IDs). Newest 20
+  turns. They go into executor and answer calls of a console session, never a planner's.
+  A single run needs none: its longest call fits the budget.
+- `search_session(query)` is a read tool, always offered (in `catalog.CORE`), through the
+  registry and the MCP server like any tool. It searches the operator's and the agent's
+  earlier turns by words, returns at most 5 `{turn, from, snippet}` (240 characters each),
+  says `matched: false` when nothing matched, and logs a `session_search` line. The current
+  turn is not searched. The system prompt tells the agent to call it before answering from
+  memory about something said earlier.
+- The console loop's history is every earlier turn word for word (operator turn, then the
+  reply). Context assembly keeps the recent ones, and compaction clears and summarizes the
+  older ones.
+- `compaction_threshold` (12,000 now): past it, a call compacts. Order: (1) clear older tool
+  results, keeping their call IDs; (2) replace older turns with a summary; (3) drop what is
+  left, oldest first; then notes, then memory. The operator's current request is never
+  summarized. A summary is not the record: the record is the notes plus the log.
+- The threshold is at most the budget less what every call carries, so a compacted call
+  fits. Each compaction writes a `compaction` trace line (before, after, threshold, how many
+  results cleared, how many turns summarized or dropped).
 
 #### 4.3.4 Switches C owns (`added: 2026-11-18`)
 

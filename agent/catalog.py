@@ -3,7 +3,7 @@ import re
 from agent import tools
 from harness import runtime
 
-CORE = frozenset({"search_tools", "read_thread", "get_trip"})
+CORE = frozenset({"search_tools", "search_session", "read_thread", "get_trip"})
 
 
 def search(query):
