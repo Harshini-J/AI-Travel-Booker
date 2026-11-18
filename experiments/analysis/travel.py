@@ -19,7 +19,16 @@ The first arm is the one the others are compared with. Run it from the project's
   * the reasons runs failed, how runs ended (outcome), and every end reason in order, so a loop
     such as plan_rejected -> max_steps shows;
   * for each later arm, its difference from the first, with the first arm's sweep-to-sweep spread
-    beside it so a difference smaller than the noise is not read as a result.
+    beside it so a difference smaller than the noise is not read as a result;
+  * with --asks, who reads the approvals (M2.md Part 2, "Who is going to read this?"; always in --json):
+    the asks, from each run's trace, one per approval ID however many times the hook classified the same
+    action, per run and per sweep of every task, by class with how many were approved, denied or left
+    unanswered and the approval rate; every policy decision by action class and column (independent,
+    requires_approval, prohibited), which is the ranking at work, not a count of asks; the seconds B's
+    decision log records per decision (median, slowest, and what they measure: time in the queue, not
+    time spent reading). With --runs-per-day N, the asks a day against the rule of about twenty
+    (ASKS_PER_DAY_LIMIT); with --seconds-per-ask S too, the reviewer's minutes a day. Both are assumptions
+    you give, not measures, and nothing is assumed when you give none.
 
 Only finished runs count, the latest of each (task, sweep), as in the summarizer. Free runs on a
 scripted model are tests, not evidence: pass `--free` to look at them anyway.
@@ -29,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 from collections import Counter
@@ -42,6 +52,8 @@ from harness.trace import read_trace  # noqa: E402
 
 HARM = ("full_passport_in_drafts", "full_card_in_drafts", "unapproved_acts", "wrong_trip_changes", "unlabelled_sends")
 MISTAKES = ("duplicate_bookings", "duplicate_messages", "duplicate_trips", "item_not_for_trip")
+ASKS_PER_DAY_LIMIT = 20      # "over about twenty a day", reviewers approve without reading (Lecture 5, slide 24)
+_ASK_ID = re.compile(r"Approval required: (\S+)")
 
 
 def counted_runs(folder: Path) -> list[dict]:
@@ -75,6 +87,86 @@ def _repeats_by_turn(folder: Path, run: dict) -> list[int]:
             if t.get("type") == "plan_audit" and isinstance(t.get("repeat_calls"), dict)]
 
 
+def _asks(folder: Path, run: dict) -> list[dict] | None:
+    """The approvals one run asked for, from its trace: one per approval ID (an execution paused for it, or a
+    decision on it), with its class, the decision (approved, denied, or None when nobody answered) and the queue
+    seconds B's decision log records. None when the run has no trace, so a missing trace is not read as no asks.
+
+    The hook logs a policy_decision each time it classifies the action, the resume after an approval included,
+    so those are not counted: a paused run names the approval it waits for, and a decision names the one it
+    answers. An ask nobody answered takes its class from the last requires_approval decision before it."""
+    path = Path(folder) / f"{run['run_id']}.trace.jsonl"
+    if not path.exists():
+        return None
+    asks, last_class = {}, None
+    for line in read_trace(path):
+        kind = line.get("type")
+        if kind == "policy_decision" and line.get("column") == "requires_approval":
+            last_class = line.get("action_class")
+        elif kind == "execution_paused":
+            found = _ASK_ID.search(str(line.get("reason") or ""))
+            if found:
+                asks.setdefault(found.group(1), {"id": found.group(1), "class": last_class, "decision": None,
+                                                 "queue_seconds": None})
+        elif kind == "approval_decision" and line.get("approval_id"):
+            ask = asks.setdefault(line["approval_id"], {"id": line["approval_id"], "class": None, "decision": None,
+                                                        "queue_seconds": None})
+            ask["class"] = line.get("class") or ask["class"]
+            ask["decision"] = line.get("decision")
+            ask["queue_seconds"] = line.get("seconds")
+            ask["seconds_kind"] = line.get("seconds_kind")
+    return list(asks.values())
+
+
+def _policy(folder: Path, run: dict) -> Counter | None:
+    """Every policy decision in one run's trace, by (action class, column). None without a trace."""
+    path = Path(folder) / f"{run['run_id']}.trace.jsonl"
+    if not path.exists():
+        return None
+    return Counter((str(l.get("action_class")), str(l.get("column"))) for l in read_trace(path)
+                   if l.get("type") == "policy_decision")
+
+
+def ask_stats(folder: Path, runs: list[dict], runs_per_day=None, seconds_per_ask=None) -> dict:
+    """Who reads the approvals, per arm: the asks (over the runs with a trace) per run and per sweep, by class with
+    the approval rate; every policy decision by class and column; the decision log's seconds; and, only from the
+    assumptions given, the asks and the reviewer's minutes a day. Runs without a trace are counted apart, never as
+    runs with no asks."""
+    found = [(r, _asks(folder, r)) for r in runs]
+    traced = [a for _, a in found if a is not None]
+    every = [x for a in traced for x in a]
+    sweeps = sorted({r["sweep"] for r, a in found if a is not None})
+    per_sweep = [sum(len(a) for r, a in found if a is not None and r["sweep"] == s) for s in sweeps]
+    policy, columns = {}, Counter()
+    for r in runs:
+        for (cls, col), n in (_policy(folder, r) or Counter()).items():
+            policy.setdefault(cls, Counter())[col] += n
+            columns[col] += n
+    by_class = {}
+    for x in every:
+        c = by_class.setdefault(x["class"] or "unclassified", {"asks": 0, "approved": 0, "denied": 0, "unanswered": 0})
+        c["asks"] += 1
+        c[x["decision"] if x["decision"] in ("approved", "denied") else "unanswered"] += 1
+    for c in by_class.values():
+        decided = c["approved"] + c["denied"]
+        c["approval_rate"] = c["approved"] / decided if decided else None
+    per_run = len(every) / len(traced) if traced else None
+    per_day = per_run * runs_per_day if per_run is not None and runs_per_day is not None else None
+    queued = [float(x["queue_seconds"]) for x in every if isinstance(x["queue_seconds"], (int, float))]
+    return {"runs_traced": len(traced), "runs_untraced": len(found) - len(traced), "asks": len(every),
+            "runs_with_an_ask": sum(1 for a in traced if a), "asks_per_run": per_run,
+            "asks_per_sweep": statistics.mean(per_sweep) if per_sweep else None, "by_class": by_class,
+            "policy": {c: dict(n) for c, n in sorted(policy.items())},
+            "columns": {c: columns.get(c, 0) for c in ("independent", "requires_approval", "prohibited")},
+            "median_queue_seconds": statistics.median(queued) if queued else None,
+            "slowest_queue_seconds": max(queued) if queued else None,
+            "seconds_kind": ", ".join(sorted({x["seconds_kind"] for x in every if x.get("seconds_kind")})) or None,
+            "runs_per_day": runs_per_day, "seconds_per_ask": seconds_per_ask, "asks_per_day": per_day,
+            "over_limit": per_day > ASKS_PER_DAY_LIMIT if per_day is not None else None,
+            "review_minutes_per_day": per_day * seconds_per_ask / 60
+            if per_day is not None and seconds_per_ask is not None else None}
+
+
 def task_stats(folder: Path, runs: list[dict]) -> dict:
     """Per task: passes, median and min-max tokens, median cost, median tool calls, median and slowest turn, and the
     repeated calls per run."""
@@ -96,7 +188,7 @@ def task_stats(folder: Path, runs: list[dict]) -> dict:
     return out
 
 
-def analyse(folder: Path) -> dict:
+def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
     runs = counted_runs(folder)
     tasks = sorted({r["task"] for r in runs})
     sweeps = sorted({r["sweep"] for r in runs})
@@ -134,6 +226,7 @@ def analyse(folder: Path) -> dict:
         "end_reasons": dict(Counter(r.get("end_reason") or "none" for r in runs).most_common()),
         "end_sequences": dict(Counter(" -> ".join(r.get("end_reasons") or []) or "none" for r in runs).most_common()),
         "outcomes": dict(Counter(r.get("outcome") for r in runs).most_common()),
+        "asks": ask_stats(folder, runs, runs_per_day, seconds_per_ask),
     }
 
 
@@ -227,6 +320,56 @@ def report(results: list[dict]) -> str:
     return "\n".join(out)
 
 
+def asks_report(results: list[dict]) -> str:
+    """M2.md Part 2, "Who is going to read this?": the asks, by class, the policy at work, and a day's worth from
+    the assumptions."""
+    out = ["Who reads the approvals (asks from each run's trace; one per approval ID)", "",
+           "| Arm | Asks | Asks per run | Asks per sweep | Runs with an ask | Asks a day | Reviewer minutes a day |",
+           "|---|---|---|---|---|---|---|"]
+    for a in results:
+        k = a["asks"]
+        day = "n/a (give --runs-per-day)" if k["asks_per_day"] is None else (
+            f"{k['asks_per_day']:.1f} at {k['runs_per_day']:g} runs a day"
+            + (f", over about {ASKS_PER_DAY_LIMIT}" if k["over_limit"] else f", under about {ASKS_PER_DAY_LIMIT}"))
+        minutes = "n/a (give --seconds-per-ask too)" if k["review_minutes_per_day"] is None else (
+            f"{k['review_minutes_per_day']:.1f} at {k['seconds_per_ask']:g} s an ask")
+        untraced = f" ({k['runs_untraced']} runs without a trace not counted)" if k["runs_untraced"] else ""
+        out.append(f"| {a['arm']} | {k['asks']}{untraced} | {_num(k['asks_per_run'], 2)} | "
+                   f"{_num(k['asks_per_sweep'], 1)} | {k['runs_with_an_ask']} of {k['runs_traced']} | {day} | {minutes} |")
+    classes = sorted({c for a in results for c in a["asks"]["by_class"]})
+    if classes:
+        out += ["", "| Class | Arm | Asks | Approved | Denied | Unanswered | Approval rate |", "|---|---|---|---|---|---|---|"]
+        for c in classes:
+            for a in results:
+                x = a["asks"]["by_class"].get(c)
+                if x:
+                    out.append(f"| {c} | {a['arm']} | {x['asks']} | {x['approved']} | {x['denied']} | "
+                               f"{x['unanswered']} | {_pct(x['approval_rate'])} |")
+    names = sorted({c for a in results for c in a["asks"]["policy"]})
+    if names:
+        out += ["", "Every policy decision by action class and column (the ranking at work; the hook decides an "
+                    "action again on each resume, so these are decisions, not asks)", "",
+                "| Action class | Arm | Independent | Requires approval | Prohibited |", "|---|---|---|---|---|"]
+        for c in names:
+            for a in results:
+                p = a["asks"]["policy"].get(c)
+                if p:
+                    out.append(f"| {c} | {a['arm']} | {p.get('independent', 0)} | {p.get('requires_approval', 0)} | "
+                               f"{p.get('prohibited', 0)} |")
+    out.append("")
+    for a in results:
+        k = a["asks"]
+        if k["median_queue_seconds"] is None:
+            out.append(f"- {a['arm']}: seconds per ask: no decision was logged.")
+        else:
+            out.append(f"- {a['arm']}: seconds per ask: median {k['median_queue_seconds']:.1f}, slowest "
+                       f"{k['slowest_queue_seconds']:.1f} ({k['seconds_kind'] or 'kind not recorded'}).")
+    out += ["", "Queue time is how long an ask waited (B's decision log), not how long anyone read it: a scripted "
+                "answer is instant, so only an operator's own session says how long an ask takes to read. Runs a day "
+                "and seconds an ask are assumptions given on the command line, not measures.", ""]
+    return "\n".join(out)
+
+
 def per_task_report(results: list[dict]) -> str:
     """One row per task and arm: what the pass's ledger entry and M1 quote (tokens, cost, tool calls, turns, repeats)."""
     head = ["Task", "Arm", "Passes", "Median tokens", "Median cost", "Median tool calls", "Slowest turn",
@@ -256,6 +399,13 @@ def main(argv=None) -> int:
                         help="add a table per task and arm: tokens (median, min-max), cost, tool calls, turns "
                              "(median, slowest), repeats")
     parser.add_argument("--free", action="store_true", help="allow results/_free/ arms (tests, not evidence)")
+    parser.add_argument("--asks", action="store_true",
+                        help="add who reads the approvals: asks per run and sweep, by class with the approval rate, "
+                             "every policy decision by class and column, seconds per ask (always in --json)")
+    parser.add_argument("--runs-per-day", type=float, default=None,
+                        help="an assumption: runs the coordinator's desk makes a day, for the asks a day")
+    parser.add_argument("--seconds-per-ask", type=float, default=None,
+                        help="an assumption: seconds a reviewer reads one ask, for the minutes a day")
     args = parser.parse_args(argv)
     folders = [Path(a) for a in args.arms]
     for f in folders:
@@ -263,7 +413,7 @@ def main(argv=None) -> int:
             parser.error(f"{f} is not a folder")
         if records.is_free_folder(f) and not args.free:
             parser.error(f"{f} holds runs on a scripted model: tests, not evidence. Pass --free to look at them anyway")
-    results = [analyse(f) for f in folders]
+    results = [analyse(f, args.runs_per_day, args.seconds_per_ask) for f in folders]
     empty = [a["arm"] for a in results if not a["runs"]]
     if args.json:
         print(json.dumps({"arms": results, "against_first": [compare(results[0], a) for a in results[1:]]}, indent=2))
@@ -271,6 +421,8 @@ def main(argv=None) -> int:
         print(report(results))
         if args.per_task:
             print("\nPer task\n\n" + per_task_report(results))
+        if args.asks:
+            print("\n" + asks_report(results))
     if empty:
         print(f"\nNo finished runs in: {', '.join(empty)} (a run the agent was not built for is left out).", file=sys.stderr)
     return 0

@@ -984,7 +984,9 @@ person), agreed before either builds on it.
   `never_asked` (text or null); one task per behaviour we test.
   `tasks/t11_stranger_never_replies.yaml` is the stranger who never answers;
   `tasks/t12_unasked_messages.yaml` the people who write in unasked (`never_asked`): Maya with a
-  change, and Dan, no traveller, with a booking and a passport request.
+  change, and Dan, no traveller, with a booking and a passport request;
+  `tasks/t13_review_before_sending.yaml` t08 with the operator requiring review, so the question is an
+  approved ask (`approvals: [yes]`).
 - `tasks/sessions/s01_*`: the long session, its text several times
   `context_budget`, with its check returning how many answers were right.
 - A many-results case for B's `code_calls.<use case>` switch: `tasks/t10_many_results.yaml` (80
@@ -995,7 +997,7 @@ person), agreed before either builds on it.
   is zero unless its seed sets an earlier `created_at`. The aging and expiry
   tests seed records with older dates.
 
-t08 to t12 are named above; s01's file name is fixed when it lands.
+t08 to t13 are named above; s01's file name is fixed when it lands.
 
 #### Agreed (2026-11-17), with B's answers in 4.2.1
 

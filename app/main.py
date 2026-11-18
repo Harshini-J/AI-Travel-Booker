@@ -199,7 +199,43 @@ def _approvals_page(request: Request, notice: str | None):
         items = turns.pending_approvals()
     except Exception as exc:
         error = _agent_error(exc)
-    return page(request, "approvals.html", items=items, error=error, notice=notice)
+    return page(request, "approvals.html", items=[_screen(i) for i in items], error=error, notice=notice)
+
+
+# What an approval screen leads with and what it keeps for last (M2.md, "The shortcuts reviewers take"; Lecture 5,
+# slides 19, 24 and 27): the facts our code computed (sandbox/facts.py), then the checks, the record the write
+# would store and the rest, and last the model's rationale, labelled as generated.
+_SCREEN_KEYS = ("id", "session_id", "tool", "class", "preview", "facts", "checks", "rationale")
+_DETAIL_KEYS = ("arguments", "run_key", "switch_setting", "policy_digest", "operator_limits")
+
+
+def _flag(label: str, value) -> bool:
+    """A computed fact the reviewer should not pass over: private data carried, no agent line, a recipient who is
+    not the trip's traveller, a message from outside, a booking outside the policy."""
+    text = str(value)
+    return ((label == "Private records carried" and text != "none")
+            or (label == "Carries the agent line" and text == "no")
+            or (label == "Reaches the trip's own traveller" and text.startswith("no:"))   # not "no trip is on..."
+            or (label == "Reaches" and "outside the company" in text)
+            or (label == "Policy result" and not text.startswith("within")))
+
+
+def _screen(item: dict) -> dict:
+    """One pending approval in screen order. An item without B's computed facts is shown as it came, in full."""
+    if not isinstance(item.get("facts"), list):
+        return {"id": item.get("id"), "raw": {k: v for k, v in item.items() if k != "id"}}
+    preview = item.get("preview") or {}
+    facts = [{"label": f.get("label"), "value": f.get("value"),
+              "theirs": str(f.get("value", "")).startswith("[theirs]"), "flag": _flag(f.get("label"), f.get("value"))}
+             for f in item["facts"] if isinstance(f, dict)]
+    facts.sort(key=lambda f: f["theirs"])          # the stranger's own words after every computed fact
+    rest = {k: v for k, v in item.items() if k not in _SCREEN_KEYS and k not in _DETAIL_KEYS}
+    return {"id": item.get("id"), "session_id": item.get("session_id"), "tool": item.get("tool"),
+            "action_class": item.get("class"),
+            "effect": preview.get("effect"), "facts": facts, "checks": item.get("checks") or {},
+            "record": preview.get("record") or {},
+            "details": {k: item[k] for k in _DETAIL_KEYS if k in item} | rest,
+            "rationale": item.get("rationale")}
 
 
 # -- traces -----------------------------------------------------------------------------------

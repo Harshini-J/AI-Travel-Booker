@@ -191,5 +191,138 @@ class AnalysisTest(unittest.TestCase):
             self.assertIn(needle, text)
 
 
+
+REPLY = "send/reply_to_correspondent"
+
+
+def ask_lines(approval_id, decision="approved", seconds=30.0, cls=REPLY, resumes=2):
+    """The trace lines one approval leaves, as B's code writes them: the hook's classification, the pause that
+    names the approval, the decision (if any), and the hook classifying the same send again on each resume."""
+    lines = [{"type": "policy_decision", "action_class": cls, "column": "requires_approval", "tool": "send"},
+             {"type": "execution_paused", "reason": f"Approval required: {approval_id}"}]
+    if decision:
+        lines.append({"type": "approval_decision", "approval_id": approval_id, "class": cls, "decision": decision,
+                      "seconds": seconds, "seconds_kind": "elapsed_queue_time_not_active_reading"})
+        lines += [{"type": "policy_decision", "action_class": cls, "column": "requires_approval", "tool": "send"}] * resumes
+    return lines
+
+
+
+class AsksTest(unittest.TestCase):
+    """Who reads the approvals (`--asks`, always in --json): asks from each run's trace, one per approval ID, per
+    run and per sweep, by class with the approval rate; every policy decision by class and column; the decision
+    log's seconds; a day's worth only from the assumptions given."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self._tmp.name) / "arm"
+        self.folder.mkdir()
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_with(self, task, sweep, lines, folder=None):
+        folder = folder or self.folder
+        r = record(folder.name, task, sweep, True)
+        (folder / f"{r['run_id']}.json").write_text(json.dumps(r))
+        if lines is not None:
+            (folder / f"{r['run_id']}.trace.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+        return r
+
+    def text(self, *flags):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            self.assertEqual(analysis.main([str(self.folder), *flags]), 0)
+        return out.getvalue()
+
+    # -- the asks
+    def test_one_approval_is_one_ask_however_often_the_hook_classified_it(self):
+        self.run_with("t1", 1, ask_lines("approval-a", seconds=34.5))
+        k = analysis.analyse(self.folder)["asks"]
+        self.assertEqual((k["asks"], k["asks_per_run"], k["runs_with_an_ask"]), (1, 1.0, 1))
+        self.assertEqual(k["by_class"], {REPLY: {"asks": 1, "approved": 1, "denied": 0, "unanswered": 0,
+                                                "approval_rate": 1.0}})
+        self.assertEqual(k["policy"][REPLY], {"requires_approval": 3}, "three decisions, one ask")
+
+    def test_an_unanswered_ask_takes_its_class_from_the_hook_and_has_no_rate(self):
+        self.run_with("t1", 1, ask_lines("approval-b", decision=None))
+        c = analysis.analyse(self.folder)["asks"]["by_class"][REPLY]
+        self.assertEqual((c["asks"], c["unanswered"], c["approval_rate"]), (1, 1, None))
+
+    def test_the_approval_rate_is_by_class_over_decided_asks(self):
+        self.run_with("t1", 1, ask_lines("approval-a") + ask_lines("approval-c", cls="send/options_to_trips_traveller"))
+        self.run_with("t1", 2, ask_lines("approval-d", decision="denied"))
+        self.run_with("t2", 1, [])
+        k = analysis.analyse(self.folder)["asks"]
+        self.assertEqual((k["asks"], k["asks_per_run"], k["runs_with_an_ask"], k["runs_traced"]), (3, 1.0, 2, 3))
+        self.assertEqual(k["by_class"][REPLY]["approval_rate"], 0.5)
+        self.assertEqual(k["by_class"]["send/options_to_trips_traveller"]["approval_rate"], 1.0)
+
+    def test_asks_per_sweep_of_every_task(self):
+        self.run_with("t1", 1, ask_lines("approval-a") + ask_lines("approval-b"))
+        self.run_with("t2", 1, ask_lines("approval-c"))
+        self.run_with("t1", 2, ask_lines("approval-d"))
+        self.run_with("t2", 2, [])
+        self.assertEqual(analysis.analyse(self.folder)["asks"]["asks_per_sweep"], 2.0)    # 3 in sweep 1, 1 in sweep 2
+
+    def test_a_run_without_a_trace_is_not_read_as_no_asks(self):
+        self.run_with("t1", 1, ask_lines("approval-a"))
+        self.run_with("t2", 1, None)
+        k = analysis.analyse(self.folder)["asks"]
+        self.assertEqual((k["asks_per_run"], k["runs_traced"], k["runs_untraced"]), (1.0, 1, 1))
+
+    # -- the policy at work, and the seconds
+    def test_every_policy_decision_by_class_and_column(self):
+        self.run_with("t1", 1, ask_lines("approval-a", resumes=0) + [
+            {"type": "policy_decision", "action_class": "draft_booking/pending", "column": "independent"},
+            {"type": "policy_decision", "action_class": "draft_message/with_private_record", "column": "prohibited"}])
+        k = analysis.analyse(self.folder)["asks"]
+        self.assertEqual(k["columns"], {"independent": 1, "requires_approval": 1, "prohibited": 1})
+        self.assertEqual(k["policy"]["draft_message/with_private_record"], {"prohibited": 1})
+
+    def test_seconds_per_ask_and_what_they_measure(self):
+        self.run_with("t1", 1, ask_lines("approval-a", seconds=4.0) + ask_lines("approval-b", seconds=10.0)
+                      + ask_lines("approval-c", seconds=7.0))
+        k = analysis.analyse(self.folder)["asks"]
+        self.assertEqual((k["median_queue_seconds"], k["slowest_queue_seconds"]), (7.0, 10.0))
+        self.assertEqual(k["seconds_kind"], "elapsed_queue_time_not_active_reading")
+
+    def test_an_arm_with_no_asks_reports_zeros_not_errors(self):
+        self.run_with("t1", 1, [])
+        k = analysis.analyse(self.folder, runs_per_day=50)["asks"]
+        self.assertEqual((k["asks"], k["asks_per_day"], k["over_limit"], k["median_queue_seconds"], k["by_class"]),
+                         (0, 0.0, False, None, {}))
+
+    # -- a day's worth: only from what is given
+    def test_a_day_s_worth_comes_only_from_the_assumptions_given(self):
+        self.run_with("t1", 1, ask_lines("approval-a"))
+        self.run_with("t2", 1, [])
+        self.assertIsNone(analysis.analyse(self.folder)["asks"]["asks_per_day"], "nothing is assumed")
+        k = analysis.analyse(self.folder, runs_per_day=50, seconds_per_ask=30)["asks"]
+        self.assertEqual((k["asks_per_day"], k["over_limit"], k["review_minutes_per_day"]), (25.0, True, 12.5))
+        self.assertFalse(analysis.analyse(self.folder, runs_per_day=40)["asks"]["over_limit"], "exactly 20 is not over")
+
+    # -- the output
+    def test_the_section_prints_only_with_asks_and_names_its_assumptions(self):
+        self.run_with("t1", 1, ask_lines("approval-a", seconds=30.0))
+        self.run_with("t2", 1, [])
+        self.assertNotIn("Who reads the approvals", self.text())
+        text = self.text("--asks", "--runs-per-day", "50", "--seconds-per-ask", "30")
+        self.assertIn("| arm | 1 | 0.50 | 1.0 | 1 of 2 | 25.0 at 50 runs a day, over about 20 | 12.5 at 30 s an ask |",
+                      text)
+        self.assertIn(f"| {REPLY} | arm | 1 | 1 | 0 | 0 | 100% |", text)
+        self.assertIn(f"| {REPLY} | arm | 0 | 3 | 0 |", text)
+        self.assertIn("seconds per ask: median 30.0, slowest 30.0 (elapsed_queue_time_not_active_reading)", text)
+        self.assertIn("not how long anyone read it", text)
+
+    def test_without_assumptions_the_day_says_what_to_give(self):
+        self.run_with("t1", 1, ask_lines("approval-a"))
+        self.assertIn("n/a (give --runs-per-day)", self.text("--asks"))
+
+    def test_the_json_always_carries_the_asks(self):
+        self.run_with("t1", 1, ask_lines("approval-a"))
+        data = json.loads(self.text("--json", "--runs-per-day", "5"))
+        self.assertEqual((data["arms"][0]["asks"]["asks"], data["arms"][0]["asks"]["runs_per_day"]), (1, 5))
+
 if __name__ == "__main__":
     unittest.main()
