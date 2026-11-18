@@ -1,0 +1,32 @@
+{
+  "pass": "Pass 4 \u00b7 The router turns \"next month\" into a day",
+  "prediction_commit": "cc7eb9d",
+  "prediction_committed_utc": "2026-11-18T19:57:38Z",
+  "prediction_pushed_utc": "2026-11-18T19:57:40Z",
+  "push_source": "git reflog of refs/remotes/origin/harshini/m2-trace-lines: 'update by push' at 2026-11-18 13:57:40 -0600",
+  "first_run_started": "2026-11-18T19:57:54.260+00:00",
+  "last_run_started": "2026-11-18T20:01:32.323+00:00",
+  "run_commits": [
+    "cc7eb9d0ce684ed66bb219bc3313f93ba10190c5"
+  ],
+  "all_clean": true,
+  "all_real_model": true,
+  "arms": {
+    "date-rule-model-2": {
+      "runs": 9,
+      "passed": 4,
+      "router.date_rule": [
+        "model"
+      ]
+    },
+    "date-rule-stated-2": {
+      "runs": 9,
+      "passed": 8,
+      "router.date_rule": [
+        "stated"
+      ]
+    }
+  },
+  "provider_errors": 0,
+  "note": "The pilot pair (results/date-rule-model, results/date-rule-stated) ran before the prediction and is not the pass's evidence."
+}

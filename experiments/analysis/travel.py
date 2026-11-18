@@ -20,6 +20,9 @@ The first arm is the one the others are compared with. Run it from the project's
     such as plan_rejected -> max_steps shows;
   * for each later arm, its difference from the first, with the first arm's sweep-to-sweep spread
     beside it so a difference smaller than the noise is not read as a result;
+  * the router's rules at work, from each run's trace: the runs where `router.date_rule` set a guessed date to null
+    (`route_dates`, nulled) and where a continuation took the facts of the request it continues (`route_continued`),
+    so Pass 4's numbers come from here and not from a hand count;
   * with --asks, who reads the approvals (M2.md Part 2, "Who is going to read this?"; always in --json):
     the asks, from each run's trace, one per approval ID however many times the hook classified the same
     action, per run and per sweep of every task, by class with how many were approved, denied or left
@@ -127,6 +130,25 @@ def _policy(folder: Path, run: dict) -> Counter | None:
                    if l.get("type") == "policy_decision")
 
 
+def router_stats(folder: Path, runs: list[dict]) -> dict:
+    """The router's rules at work (agent/router.py): per arm, the runs with a trace, the runs where the date rule
+    nulled a guessed date and how many times, and the runs where a continuation filled in the facts of the request it
+    continues. A run without a trace is counted apart, never as a run where nothing fired."""
+    traced = nulled_runs = nulled = continued_runs = 0
+    for r in runs:
+        path = Path(folder) / f"{r['run_id']}.trace.jsonl"
+        if not path.exists():
+            continue
+        traced += 1
+        lines = list(read_trace(path))
+        n = sum(1 for l in lines if l.get("type") == "route_dates" and l.get("nulled"))
+        nulled += n
+        nulled_runs += bool(n)
+        continued_runs += any(l.get("type") == "route_continued" for l in lines)
+    return {"runs_traced": traced, "runs_untraced": len(runs) - traced, "runs_with_dates_nulled": nulled_runs,
+            "dates_nulled": nulled, "runs_continued": continued_runs}
+
+
 def ask_stats(folder: Path, runs: list[dict], runs_per_day=None, seconds_per_ask=None) -> dict:
     """Who reads the approvals, per arm: the asks (over the runs with a trace) per run and per sweep, by class with
     the approval rate; every policy decision by class and column; the decision log's seconds; and, only from the
@@ -227,6 +249,7 @@ def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
         "end_sequences": dict(Counter(" -> ".join(r.get("end_reasons") or []) or "none" for r in runs).most_common()),
         "outcomes": dict(Counter(r.get("outcome") for r in runs).most_common()),
         "asks": ask_stats(folder, runs, runs_per_day, seconds_per_ask),
+        "router": router_stats(folder, runs),
     }
 
 
@@ -294,6 +317,10 @@ def report(results: list[dict]) -> str:
         out.append(f"- Outcomes: {', '.join(f'{k} {v}' for k, v in a['outcomes'].items()) or 'none'}.")
         out.append(f"- Last end reason: {', '.join(f'{k} {v}' for k, v in a['end_reasons'].items()) or 'none'}.")
         out.append(f"- End reasons in order: {'; '.join(f'{k} x{v}' for k, v in a['end_sequences'].items()) or 'none'}.")
+        r = a["router"]
+        if r["runs_with_dates_nulled"] or r["runs_continued"]:
+            out.append(f"- Router rules: a guessed date nulled in {r['runs_with_dates_nulled']} of {r['runs_traced']} "
+                       f"traced runs ({r['dates_nulled']} times); a continuation filled in in {r['runs_continued']}.")
         for t, reasons in a["failures"].items():
             for reason, n in reasons:
                 out.append(f"- Failed {t} x{n}: {reason}")

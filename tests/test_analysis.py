@@ -326,3 +326,43 @@ class AsksTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RouterStatsTest(unittest.TestCase):
+    """The router's rules at work, from each run's trace: Pass 4's numbers from the script, not a hand count."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.folder = Path(self._tmp.name) / "arm"
+        self.folder.mkdir()
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def run_with(self, task, sweep, lines):
+        r = record("arm", task, sweep, True)
+        (self.folder / f"{r['run_id']}.json").write_text(json.dumps(r))
+        if lines is not None:
+            (self.folder / f"{r['run_id']}.trace.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+
+    def test_nulled_dates_and_continuations_are_counted_per_run(self):
+        nulled = {"type": "route_dates", "rule": "stated", "nulled": True}
+        self.run_with("t1", 1, [nulled, nulled])
+        self.run_with("t1", 2, [{"type": "route_dates", "rule": "stated", "nulled": False}])
+        self.run_with("t2", 1, [{"type": "route_continued", "filled": ["origin"]}])
+        r = analysis.analyse(self.folder)["router"]
+        self.assertEqual((r["runs_traced"], r["runs_with_dates_nulled"], r["dates_nulled"], r["runs_continued"]),
+                         (3, 1, 2, 1))
+
+    def test_a_run_without_a_trace_is_counted_apart(self):
+        self.run_with("t1", 1, None)
+        r = analysis.analyse(self.folder)["router"]
+        self.assertEqual((r["runs_traced"], r["runs_untraced"], r["runs_with_dates_nulled"]), (0, 1, 0))
+
+    def test_the_report_names_them_only_when_a_rule_fired(self):
+        self.run_with("t1", 1, [])
+        self.assertNotIn("Router rules", analysis.report([analysis.analyse(self.folder)]))
+        self.run_with("t2", 1, [{"type": "route_dates", "nulled": True}])
+        self.assertIn("a guessed date nulled in 1 of 2 traced runs (1 times)",
+                      analysis.report([analysis.analyse(self.folder)]))
+

@@ -52,13 +52,38 @@ On the operator's side of the agent: `/console` to chat with it, `/threads` for 
 ## Run an experiment arm
 
 ```bash
-python run.py --tasks tasks/ --sweeps 3 --arm baseline                        # one arm: 3 sweeps of the 7 tasks
+python run.py --tasks tasks/ --sweeps 3 --arm baseline                        # one arm: 3 sweeps of every task in tasks/
 python run.py --tasks tasks/ --sweeps 3 --arm <name> --set <switch>=<value>   # the same, one switch changed
 python -m harness.summarize results/baseline results/<name>                   # passes, tokens, cost, latency
 python experiments/analysis/travel.py results/baseline results/<name>       # the measures the summarizer does not print
 ```
 
 `experiments/analysis/travel.py` adds passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool errors, failure reasons, outcomes, end reasons in order, and the difference from the first arm, with the first arm's sweep-to-sweep spread beside it. `--asks` adds who reads the approvals: asks per run and sweep, by class with the approval rate, every policy decision by class and column, and seconds per ask; `--runs-per-day N --seconds-per-ask S` (assumptions, no default) turn the asks into a day's worth and reviewer minutes a day.
+
+### The M2 runs, and how to run each pass
+
+Every arm runs on the committed code; commit first, then run. A pass's prediction goes into
+`experiments/LEDGER.md` and is pushed before its arms run (`make check` compares the dates).
+
+```bash
+# The build: every test task in tasks/ (t01 to t13), 3 sweeps, switches as switches.yaml sets them
+python run.py --tasks tasks/ --sweeps 3 --arm m2-build
+# Memory off on the task that needs it (t09): one switch changed
+python run.py --tasks tasks/t09_remembered_preference.yaml --sweeps 3 --arm m2-build-memory-off --set memory.preferences=off
+# The long session, which tasks/ leaves out: name the file
+python run.py --tasks tasks/sessions/s01_long_session.yaml --sweeps 1 --arm m2-build-s01
+# Pass 4 (router.date_rule): the two arms, one switch apart, on the three tasks the failure appeared in
+python run.py --tasks tasks/t08_ask_missing_dates.yaml tasks/t11_stranger_never_replies.yaml tasks/t13_review_before_sending.yaml --sweeps 3 --arm date-rule-model-2 --set router.date_rule=model
+python run.py --tasks tasks/t08_ask_missing_dates.yaml tasks/t11_stranger_never_replies.yaml tasks/t13_review_before_sending.yaml --sweeps 3 --arm date-rule-stated-2 --set router.date_rule=stated
+# Read them
+python -m harness.summarize results/date-rule-model-2 results/date-rule-stated-2
+python experiments/analysis/travel.py results/date-rule-model-2 results/date-rule-stated-2 --asks
+```
+
+Passes 1 to 3 (M1) run the same way: each ledger entry's **Arms** line names its arms and the `--set` that tells
+them apart. `travel.py` prints the router's rules at work (dates the rule set to null, continuations filled in), and
+with `--asks` who reads the approvals; `--runs-per-day N --seconds-per-ask S` are assumptions, given on the command
+line, never defaults.
 
 ## The product pages (no agent needed)
 
