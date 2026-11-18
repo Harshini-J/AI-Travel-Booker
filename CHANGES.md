@@ -350,6 +350,17 @@ no agent, model or tokens:
   them; what approving does (the dry run's effect and record); the checks; the
   arguments and run folded away; and last the model's rationale, labelled as generated.
   An item without computed facts is shown in full as before; `base.html` is unchanged.
+- `router.date_rule` (switch, added 2026-11-18; `model`, the default, until the pass
+  measures `stated`): with `stated`, a trip's dates from the routing call stand only if
+  the operator's text, a message on the routed thread or the thread's trip states that
+  day (ranges such as "Nov 12 to 14" included; a weekday or "today" only for its own
+  day); if either is not, both go to null and the agent asks (`agent/router.py`). A's
+  pass for the first build's cause 1. 21 cases in `tests/test_router_dates.py`, among
+  them a scripted model that guesses 2026-12-01 like Gemini did: t08 fails under `model`
+  and passes under `stated`, and every task passes under `stated`.
+- M2.md Part 4: the first build (`m2-build`, 27 of 39), its four causes of failure, the
+  memory-off result (t09 3 of 3 to 0 of 3), the first failures run by run with their
+  trace lines, and A's pass.
 - The long session, s01 (`tasks/sessions/s01_long_session.yaml`, written by
   `tasks/sessions/build_s01.py`, which a test checks the file against) and its check
   `long_session`: twelve pasted pieces of working material (about 62,000 tokens, 3.9 times
@@ -403,7 +414,7 @@ Limited:
 Not built yet: nothing of A's. s01's real score needs a paid run, and C's assembler and notes to
 improve on it. No paid run has been made for M2.
 
-Validation: 739 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
+Validation: 760 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
 commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
