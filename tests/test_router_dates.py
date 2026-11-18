@@ -136,10 +136,14 @@ class ExtractTest(ScratchTest):
         self.assertEqual(out["depart_date"], None)
         self.assertNotIn("route_dates", self.events(trace))
 
-    def test_the_default_is_the_model_rule(self):
+    def test_the_default_is_the_verdict_stated(self):
+        """Pass 4 set router.date_rule to stated in switches.yaml: with no override, a guessed date is nulled."""
+        import yaml
+        from harness import ROOT
+        self.assertEqual(yaml.safe_load((ROOT / "switches.yaml").read_text())["router"]["date_rule"]["setting"], "stated")
         out = extract("Handle it.", [{"thread_id": "T1", "last_text": "next month"}], "2026-11-02T09:00:00",
                       route(), Mock())
-        self.assertEqual(out["depart_date"], "2026-12-01")
+        self.assertIsNone(out["depart_date"])
 
 
 class Overconfident(TravelModel):

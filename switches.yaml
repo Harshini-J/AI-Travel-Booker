@@ -83,10 +83,10 @@ context_budget:
 
 router:
   date_rule:
-    setting: model
+    setting: stated
     values: [model, stated]
     added: 2026-11-18
-    about: Whether a trip's dates stand on the routing model's word (model) or only if the operator's text, the routed thread's messages or the thread's existing trip states them (stated); with stated, "next month" leaves both dates empty and the agent asks. In m2-build, t08, t11 and t13 never asked because the router turned "next month" into 2026-12-01. Model until A's pass measures it (agent/router.py).
+    about: Whether a trip's dates stand on the routing model's word (model) or only if the operator's text, the routed thread's messages or the thread's existing trip states them (stated); with stated, "next month" leaves both dates empty and the agent asks. In m2-build, t08, t11 and t13 never asked because the router turned "next month" into 2026-12-01. Set to stated by Pass 4 (experiments/LEDGER.md), 8 of 9 against 4 of 9 on t08, t11 and t13 (agent/router.py).
 
 tools:
   loading:

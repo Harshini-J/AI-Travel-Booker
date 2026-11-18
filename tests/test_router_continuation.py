@@ -25,9 +25,13 @@ def model(**args):
 
 
 def run(client, continuing=SAVED, threads=None):
+    """The continuation alone: router.date_rule is held at model here (the date rule has its own tests), so the dates
+    the stub returns stand whatever the channel holds."""
+    from unittest.mock import patch
     trace = Mock()
-    out = extract("Handle it.", threads or [{"thread_id": "T1", "last_text": "Nov 12 to Nov 14, JFK and back"}],
-                  "2026-11-02", client, trace, continuing=continuing)
+    with patch("agent.router.runtime.switch", lambda name, default=None: "model" if name == "router.date_rule" else default):
+        out = extract("Handle it.", threads or [{"thread_id": "T1", "last_text": "Nov 12 to Nov 14, JFK and back"}],
+                      "2026-11-02", client, trace, continuing=continuing)
     return out, trace
 
 

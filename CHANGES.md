@@ -365,7 +365,8 @@ no agent, model or tokens:
   back to JFK" was read as JFK both ways and rejected. 11 cases in
   `tests/test_router_continuation.py`, one of them the fix removed.
 - `experiments/LEDGER.md` Pass 4 (`router.date_rule`), its prediction committed before
-  its arms; a pilot pair run before it is named as a pilot, not as evidence.
+  its arms; a pilot pair run before it is named as a pilot, not as evidence. Result: 8
+  of 9 against 4 of 9 on t08, t11 and t13; `router.date_rule` is now `stated`.
 - M2.md Part 4: the first build (`m2-build`, 27 of 39), its four causes of failure, the
   memory-off result (t09 3 of 3 to 0 of 3), the first failures run by run with their
   trace lines, and A's pass.
