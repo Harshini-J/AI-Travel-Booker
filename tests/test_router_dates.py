@@ -136,10 +136,14 @@ class ExtractTest(ScratchTest):
         self.assertEqual(out["depart_date"], None)
         self.assertNotIn("route_dates", self.events(trace))
 
-    def test_the_default_is_the_model_rule(self):
+    def test_the_default_is_the_verdict_stated(self):
+        """Pass 4 set router.date_rule to stated in switches.yaml: with no override, a guessed date is nulled."""
+        import yaml
+        from harness import ROOT
+        self.assertEqual(yaml.safe_load((ROOT / "switches.yaml").read_text())["router"]["date_rule"]["setting"], "stated")
         out = extract("Handle it.", [{"thread_id": "T1", "last_text": "next month"}], "2026-11-02T09:00:00",
                       route(), Mock())
-        self.assertEqual(out["depart_date"], "2026-12-01")
+        self.assertIsNone(out["depart_date"])
 
 
 class Overconfident(TravelModel):
@@ -158,6 +162,11 @@ class Overconfident(TravelModel):
 class TasksTest(ScratchTest):
     """End to end on the free model: the build run's failure, and the rule fixing it."""
     BACKEND = "tests.test_router_dates:Overconfident"
+
+    def setUp(self):
+        super().setUp()
+        from harness import runtime
+        self.addCleanup(runtime.configure)      # run_task sets the switches for the whole process: put them back
 
     def test_with_the_model_rule_t08_fails_as_in_m2_build(self):
         r = self.run_task("tasks/t08_ask_missing_dates.yaml", "model-rule", backend=self.BACKEND,

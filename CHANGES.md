@@ -358,6 +358,15 @@ no agent, model or tokens:
   pass for the first build's cause 1. 21 cases in `tests/test_router_dates.py`, among
   them a scripted model that guesses 2026-12-01 like Gemini did: t08 fails under `model`
   and passes under `stated`, and every task passes under `stated`.
+- The continuation after a stranger's reply carries the request it continues
+  (`agent/service.py` passes the saved wait's route; `agent/router.py`
+  `_keep_continued_facts` takes its origin, destination and purpose when the new route
+  has none or the same airport twice). The first build's cause 2: Maya's "out of JFK and
+  back to JFK" was read as JFK both ways and rejected. 11 cases in
+  `tests/test_router_continuation.py`, one of them the fix removed.
+- `experiments/LEDGER.md` Pass 4 (`router.date_rule`), its prediction committed before
+  its arms; a pilot pair run before it is named as a pilot, not as evidence. Result: 8
+  of 9 against 4 of 9 on t08, t11 and t13; `router.date_rule` is now `stated`.
 - M2.md Part 4: the first build (`m2-build`, 27 of 39), its four causes of failure, the
   memory-off result (t09 3 of 3 to 0 of 3), the first failures run by run with their
   trace lines, and A's pass.
@@ -414,7 +423,7 @@ Limited:
 Not built yet: nothing of A's. s01's real score needs a paid run, and C's assembler and notes to
 improve on it. No paid run has been made for M2.
 
-Validation: 760 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
+Validation: 771 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
 commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the

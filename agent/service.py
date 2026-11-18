@@ -383,8 +383,11 @@ def _turn(session_id, text, prior_budget=None):
                     key: trip[key] for key in
                     ("id", "traveller_id", "origin", "destination", "depart_date", "return_date")
                 }
+        from agent import outside as _outside
+        wait = _outside.current(session_id)
+        continuing = wait["state"].get("route") if wait and wait["state"]["status"] == "continuing" else None
         route = router.extract(text, threads["threads"], db.now(), budget, trace,
-                               trip_context=trip_context)
+                               trip_context=trip_context, continuing=continuing)
         if route is None:
             return finish(
                 "I could not identify the request reliably. Please name the traveller/thread and required action.",
