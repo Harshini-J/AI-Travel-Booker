@@ -1365,12 +1365,33 @@ returns a dict with `system`, `messages`, `tools`, `used_memory_ids`, `omitted` 
 
 #### 4.3.4 Switches C owns (`added: 2026-11-18`)
 
-`notes.console`, `compaction_threshold`, `approval.rebook` and `approval.exception`
-(`per_action | plan`, not built until Part 2 task 4), `topology` (`single` only on
-main; the split branch widens it). `context_budget` is B's entry, owned by C.
+`notes.console`, `compaction_threshold`, `approval.rebook` (plan) and `approval.exception` (per_action),
+`escalation.memory_contradiction` and `escalation.daily_cap`, and `topology` (`single` only on main; the split branch
+widens it). `context_budget` is B's entry, owned by C.
 
-#### 4.3.5 Still to write here
+#### 4.3.5 Approval at the plan, the escalation and mid-task messages (C)
 
-The plan review item (what `pending_approvals` returns for a plan), the escalation
-signal names and the daily cap, and the split's return contract. Each is added before
-its code is merged.
+- `approval.<use case>` (`per_action | plan`). With `plan`, `agent/plan_review.py:ask(plan, use_case, trace)` runs once
+  after the plan validates and before step 1, only if the plan lists a gated step whose arguments it fixes (no `$fill`).
+  It puts one item on the approvals page (`approvals.plan_item`: `tool` "plan_review", `class` "plan_review",
+  `switch_setting` "plan", facts first, each listed action's `screen_facts` labelled "Step n: ..."). Approval writes
+  `state["plan_approved"] = {plan_hash, actions, approval}` into the checkpoint. `policy/hook.authorize` asks
+  `plan_review.covers(name, args)` before it asks per action: true only if the plan is still the approved one (its hash
+  covers each step's tool, arguments and dependencies, not its status) and the call matches a listed action (the send's
+  text with the agent line added). Anything else asks per action. A denial raises `plan_review.Denied`, and
+  `planned.run` ends `plan_not_approved`. Trace line `plan_review` (use case, asked, listed, status).
+- Escalation (`agent/escalation.py`). `escalation.check(name, args, trace)` is called by `registry._dispatch` after the
+  hook allowed a call and before it runs; it never runs inside the hook, which does not read memory. It raises
+  `escalation.Escalate` (a `replay.Paused` with `.packet` and `.over_cap`). The service's pause handler holds the run
+  (`queue.hold`, reason `escalation`, `over_cap` marks `held_over_cap`), stores the packet in the checkpoint
+  (`escalation_packet`: signal, signal_id, attempted, why_stopped, needs_from_human) and shows it on the console unless
+  over the cap. `/resume` calls `escalation.acknowledge`, which records `escalation_ack` in the operator's controls and
+  traces `escalation_answer`; the check then lets that one signal pass. Switches `escalation.memory_contradiction` and
+  `escalation.daily_cap` (5, by the sandbox's clock). Signal: a `draft_booking` of a flight before the traveller's
+  confirmed `earliest_departure` in `memory.preferences`.
+- `control.kind_of(text)` is the one place a mid-task message is classified `add`, `replace` or `queue`. A slash command is
+  what it says; a message ending in `?` queues; the lexical rules follow. The inbox bound (20) and the rest are B's.
+
+#### 4.3.6 Still to write here
+
+The split's return contract (Part 3), added before its code is merged.

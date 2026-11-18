@@ -60,13 +60,30 @@ def operator_limits(text):
     return limits
 
 
+_REPLACE = re.compile(r"\s*(/replace\b|instead\b|actually\b|replace\b)", re.I)
+_ADD = re.compile(r"\s*(/add\b|also\b|add\b)", re.I)
+
+
+def kind_of(text):
+    """How a message the operator sends mid-task is taken (Lecture 4, slide 39): `replace` (it replaces the task),
+    `add` (it adds to it) or `queue` (it waits for the run to end). A slash command is always what it says. Otherwise
+    a question is queued whatever word starts it: "Actually, what is the status?" asks about the work, it does not
+    replace it. No model decides, so nothing here needs the operator to confirm it."""
+    text = str(text or "")
+    command = re.match(r"\s*/(add|replace)\b", text, re.I)
+    if command:
+        return command.group(1).lower()
+    if text.strip().endswith("?"):
+        return "queue"
+    if _REPLACE.match(text):
+        return "replace"
+    if _ADD.match(text) or operator_limits(text):
+        return "add"
+    return "queue"
+
+
 def enqueue(session, text):
-    if re.match(r"\s*(/replace\b|instead\b|actually\b|replace\b)", text, re.I):
-        kind = "replace"
-    elif re.match(r"\s*(/add\b|also\b|add\b)", text, re.I) or operator_limits(text):
-        kind = "add"
-    else:
-        kind = "queue"
+    kind = kind_of(text)
     with _connect() as conn:
         initialize(conn)
         conn.execute("BEGIN IMMEDIATE")

@@ -496,3 +496,41 @@ structure checks passed. No paid M2 experiment or new vendor probe was run.
 AI-assistance input for A's single merged line: Codex implemented and tested Jess's
 state, service, MCP and policy integration, helped audit evidence and draft the B
 sections; free scripted checks and real subprocess kills verified behavior.
+
+## Milestone 2 — Mulhim (Person C), 2026-11-18
+
+**Added**
+- `agent/context.py`: every model call is assembled within `context_budget` (16,000), tool definitions included, by one
+  rule; past `compaction_threshold` (12,000) it clears old tool results, summarizes older turns, then drops them; the
+  operator's current request is never cut. The estimate weighs characters by class (letters, digits, other), fitted on
+  the first paid s01 run because characters divided by four undercounted its tables by up to 2x. Each call writes a
+  `context_assembly` line and each compaction a `compaction` line. `agent/context_bridge.py` calls it; every call site
+  says its purpose (`Budget.as_purpose`, `with_purpose`).
+- `agent/session_record.py` and the read tool `search_session`: code-built notes of the console session (`notes.console`)
+  and a query over the session's earlier turns. The console loop's history is now every earlier turn, where it was the
+  last four agent replies. The routing call reads a long request's first 3,000 and last 1,000 characters.
+- `agent/plan_review.py` and `approvals.plan_item`: approval at the plan (`approval.<use case>`, `per_action | plan`); the
+  policy hook lets a gated action the approved plan listed run unasked and asks for anything else.
+- `agent/escalation.py`: one named signal (a flight draft that contradicts the traveller's stored earliest departure),
+  with its packet, hold, resume answer and a daily cap (`escalation.daily_cap`, 5).
+- Switches, all with `added: 2026-11-18`: `notes.console`, `compaction_threshold`, `approval.rebook`,
+  `approval.exception`, `topology`, `escalation.memory_contradiction`, `escalation.daily_cap`.
+- The agent line's wording in `sandbox/disclosure.py` (an AI wrote it, not a person, and how to reach one).
+- CONTRACTS 4.3; my sections of `docs/milestones/M2.md`; tests: `test_context`, `test_context_wiring`,
+  `test_session_record`, `test_plan_review`, `test_escalation`.
+
+**Removed**
+- The flat `notes` switch (replaced by the `notes` group). Nothing read it.
+
+**Limited**
+- Touched B's files: `agent/registry.py` (the escalation check and the `search_session` tool), `agent/service.py` (history,
+  notes, purposes, the pause handler and `/resume`), `agent/tools.py`, `catalog.py`, `result_schemas.py` (the tool),
+  `policy/hook.py` (a plan-covered action), `agent/approvals.py` (`plan_item`), `tests/fake_travel.py` (`BadArguments`
+  tests two tools a call: 24 tools equals the loop's 24-call cap).
+- `approval.rebook=plan` changes nothing on a real run, because no plan has a gated step today.
+- One escalation signal is built; the others are named for a later pass.
+- s01's scores are one-sweep dev runs on an uncommitted tree, not a measured arm.
+
+**Reused:** no Assignment or course code was copied. The escalation's signal, packet fields and cap of 5 follow the design
+in my Assignment 5 (`Da7mMulhim/Agentic-AI-Assignment5`, commit df785cc); the notes-against-compaction reading follows
+Assignment 2 (`Da7mMulhim/Agentic-AI-Assignment2`, commit 02e5e2a).

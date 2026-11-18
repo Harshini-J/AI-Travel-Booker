@@ -97,21 +97,32 @@ compaction_threshold:
 
 approval:
   rebook:
-    setting: per_action
+    setting: plan
     values: [per_action, plan]
     added: 2026-11-18
-    about: Whether the operator approves the rebooking plan once (plan) or each gated action as it comes (per_action). Not built until Part 2 task 4 lands; per_action is today's behaviour. Lecture 5, slide 18.
+    about: Whether the operator approves the rebooking plan once, listing every gated action it fixes (plan), or each gated action as it comes (per_action). Set to plan because what a rebook could gate, a notice to each affected passenger, has its recipient and text fixed by the plan; no rebook plan has a gated step today, so it asks nothing on a real run (agent/plan_review.py, M2.md Part 2). Lecture 5, slide 18.
   exception:
     setting: per_action
     values: [per_action, plan]
     added: 2026-11-18
-    about: The same switch for the exception plan (use case 2). Not built until Part 2 task 4 lands; per_action is today's behaviour. Lecture 5, slide 18.
+    about: The same switch for the exception plan (use case 2). Per action, because its options message is written from the search results and its text exists only when the step runs. Lecture 5, slide 18.
 
 topology:
   setting: single
   values: [single]
   added: 2026-11-18
   about: One agent. The split is built on the branch m2-split (the same switch there takes single | split); this value changes only if a matched-budget pass favours the split. Lecture 6, slide 49.
+
+escalation:
+  memory_contradiction:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-11-18
+    about: Whether a booking draft for a flight that leaves before the traveller's stored earliest_departure holds the run for the operator (packet, hold, /resume or /cancel) instead of drafting it. Covers draft_booking on every path; a read-only, status or message-only use case has no such write and needs none. Lecture 5, slides 34 to 38.
+  daily_cap:
+    setting: 5
+    added: 2026-11-18
+    about: Escalation packets a day (by the sandbox's clock). Past it a signal still holds its run but sends no packet; the run waits in the queue, marked over the cap. Under about five a day a person can still read each one (slide 62).
 
 tools:
   loading:

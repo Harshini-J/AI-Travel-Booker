@@ -83,6 +83,11 @@ def authorize(name, args, trace=None):
     if trace:
         trace.event("policy_decision", action_class=action_class, column=verdict, tool=name)
     if verdict == "requires_approval":
+        from agent import plan_review
+        if plan_review.covers(name, args):          # the operator approved a plan that lists this exact action
+            if trace:
+                trace.event("policy_decision", action_class=action_class, column="approved_at_plan", tool=name)
+            return True
         return approvals.require(name, args, action_class, digest)
     return verdict == "independent"
 

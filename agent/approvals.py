@@ -105,3 +105,41 @@ def decision_log():
     with Store().connect() as conn:
         _initialize(conn)
         return [json.loads(r[0]) for r in conn.execute("SELECT body FROM approval_decisions ORDER BY id")]
+
+
+def plan_item(plan_hash, actions, use_case, run_time_gated=0):
+    """One item for approving a plan once: every gated action it lists, with what each does. Decided like any
+    item (`decide`), so it is logged with its switch setting, "plan"."""
+    execution = replay.current()
+    session = runtime.current_session() or replay.scope()
+    run_id = replay.scope()
+    shown, computed = [], []
+    for action in actions:
+        preview = facts.preview(action["tool"], action["arguments"])
+        shown.append({"step": action["step"], "tool": action["tool"], "class": action["class"],
+                      "effect": preview["effect"], "record": preview["record"]})
+        for fact in facts.screen_facts(action["tool"], action["arguments"], run_id):
+            computed.append({**fact, "label": f"Step {action['step']}: {fact['label']}"})
+    computed.insert(0, {"label": "Gated actions this plan lists", "value": str(len(actions)), "computed": True})
+    computed.insert(1, {"label": "Gated steps that ask when they run instead (content known only then)",
+                        "value": str(run_time_gated), "computed": True})
+    computed.insert(2, {"label": "Plan", "value": plan_hash, "computed": True})
+    body = {"tool": "plan_review", "arguments": {"plan_hash": plan_hash, "use_case": use_case,
+                                                 "actions": [{k: a[k] for k in ("step", "tool", "arguments")} for a in actions]},
+            "class": "plan_review",
+            "preview": {"tool": "plan_review",
+                        "effect": (f"approves the {len(actions)} gated action(s) this plan lists; each runs without asking. "
+                                   "An action the plan does not list, or any revision of the plan, asks again"),
+                        "record": {"actions": shown}},
+            "facts": computed,
+            "checks": {"schema": "passed", "prohibitions": "passed"},
+            "rationale": "Generated rationale: none supplied; review the computed facts.",
+            "session_id": session, "run_key": execution.state["run_key"] if execution else run_id,
+            "policy_digest": "plan", "operator_limits": control.read()["limits"], "switch_setting": "plan"}
+    ident = "approval-plan-" + hashlib.sha256(json.dumps([plan_hash, use_case], sort_keys=True).encode()).hexdigest()[:20]
+    with Store().connect() as conn:
+        _initialize(conn)
+        conn.execute("INSERT OR IGNORE INTO approval_items VALUES (?,?,?,?, 'pending',?)",
+                     (ident, replay.scope(), session, json.dumps(body), time.time()))
+        row = conn.execute("SELECT status FROM approval_items WHERE id=?", (ident,)).fetchone()
+    return ident, row["status"]

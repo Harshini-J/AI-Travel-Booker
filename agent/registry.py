@@ -326,6 +326,8 @@ def _dispatch(
                 "denied", "Policy hook denied this call.", "Ask the operator to review."
             )
         else:
+            from agent import escalation
+            escalation.check(name, args, trace)         # a named signal stops the run here (agent/escalation.py)
             for attempt in range(1, MAX_ATTEMPTS + 1):
                 try:
                     if budget:

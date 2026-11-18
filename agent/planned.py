@@ -184,6 +184,12 @@ def run(request, facts, call, client, trace, use_case="rebook"):
     obtained = plan.obtain_plan(propose, validate, trace)
     if not obtained.ok:
         return "Plan rejected before execution: " + "; ".join(obtained.problems)
+    from agent import plan_review
+    try:
+        plan_review.ask(obtained.plan, use_case, trace)     # approval.<use case> = plan: one review, before step 1
+    except plan_review.Denied as exc:
+        trace.end("plan_not_approved")
+        return "Plan not approved: " + str(exc) + ". Nothing was run."
     ex = None
 
     def dispatch(name, args):

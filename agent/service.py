@@ -73,17 +73,26 @@ def _execute(session_id, text, prior=None, resume=False):
             execution.state["status"] = "cancelled" if status in {"cancelled", "rollback"} else "paused"
             execution.state["pause_reason"] = exc.reason
             execution.flush(force=True)
-            packet = {"attempted": execution.state["current_step"], "why_stopped": exc.reason,
-                      "needs_from_human": "Inspect the saved call and authoritative effect; resume only after the outcome or approval is settled.",
-                      "run_key": execution.state["run_key"]}
+            from agent import escalation
+            escalated = isinstance(exc, escalation.Escalate)
+            capped = escalated and exc.over_cap
+            packet = (dict(exc.packet, run_key=execution.state["run_key"]) if escalated else
+                      {"attempted": execution.state["current_step"], "why_stopped": exc.reason,
+                       "needs_from_human": "Inspect the saved call and authoritative effect; resume only after the outcome or approval is settled.",
+                       "run_key": execution.state["run_key"]})
             execution.state["escalation_packet"] = packet
             execution.flush(force=True)
-            runtime.trace(session_id).progress("Run " + execution.state["run_key"] + " is held: " + exc.reason + " " + packet["needs_from_human"])
+            if not capped:        # past the day's cap the run is held with no packet: it waits in the queue
+                runtime.trace(session_id).progress(
+                    "Run " + execution.state["run_key"] + " is held. Attempted: " + str(packet["attempted"])
+                    + ". Why: " + packet["why_stopped"] + ". Needs: " + packet["needs_from_human"])
             if status not in {"cancelled", "rollback"}:
                 queue.hold(session_id, execution.state["run_no"], replay.scope(session_id),
-                           "execution_paused", exc.reason)
+                           escalation.REASON if escalated else "execution_paused", exc.reason, over_cap=capped)
             runtime.trace(session_id).event("execution_paused", reason=exc.reason)
-            return Reply("Paused: " + exc.reason)
+            if capped:
+                return Reply("Held, over today's escalation cap: no packet sent. Open it from the queue.")
+            return Reply("Paused: " + exc.reason + (" " + packet["needs_from_human"] if escalated else ""))
         finally:
             if control.read(session_id)["status"] == "rollback":
                 _rollback(session_id)
@@ -206,6 +215,9 @@ def operator_turn(session_id: str, text: str) -> Reply:
                     if control.read(session_id)["status"] == "cancelled":
                         return Reply("This run was cancelled. Start a new request instead of resuming it.")
                     control.update(session_id, status="running", clear_notice=True)
+                    if record:
+                        from agent import escalation
+                        escalation.acknowledge(session_id, record["state"])    # /resume answers an escalation
                     _release_hold(session_id, "resumed")
                     from agent import approvals
                     approvals.reopen(session_id)
@@ -221,9 +233,9 @@ def operator_turn(session_id: str, text: str) -> Reply:
                 elif record and record["state"]["status"] in {"running", "paused"}:
                     if control.read(session_id)["status"] == "cancelled":
                         record["state"]["status"] = "cancelled"
-                    elif re.match(r"\s*(/replace\b|instead\b|actually\b|replace\b)", text, re.I):
+                    elif control.kind_of(text) == "replace":
                         return _replace_run(session_id, text)
-                    elif re.match(r"\s*(/add\b|also\b|add\b)", text, re.I):
+                    elif control.kind_of(text) == "add":
                         control.enqueue(session_id, text)
                         return _execute(session_id, record["state"]["request"], resume=True)
                     waiting = outside.current(session_id)
@@ -238,9 +250,9 @@ def operator_turn(session_id: str, text: str) -> Reply:
                     return Reply("Memory saved with operator provenance." if remembered else "No memory was saved; check the memory switch and command format.")
                 wait = outside.current(session_id)
                 if wait and wait["state"]["status"] != "completed":
-                    if re.match(r"\s*(/replace\b|instead\b|actually\b|replace\b)", text, re.I):
+                    if control.kind_of(text) == "replace":
                         return _replace_run(session_id, text)
-                    if re.match(r"\s*(/add\b|also\b|add\b)", text, re.I):
+                    if control.kind_of(text) == "add":
                         control.enqueue(session_id, text)
                     if wait["state"]["status"] == "waiting":
                         return outside.receive(wait["state"]["thread_id"], _execute)
