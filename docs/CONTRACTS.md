@@ -1014,3 +1014,263 @@ t08, t09 and t10 are named above; s01's file name is fixed when it lands.
    where `effect_for_key` can read it (A adds the table, an extension of 4.1.2), or
    the checkpoint saved before the send marks it pending and the resume reads the
    thread for it. Settle it before the kill -9 test can pass on t08's question (4.1.2).
+
+
+### 4.2 Recovery, service and policy interfaces (Person B)
+
+Owner: Jess (B). Written 2026-11-17 against main at `7a052ed`.
+Status: B's implementation contract, not a claim that these features already run.
+Items needing C's agreement are explicitly marked proposed. Section 4.1 remains
+A's contract; this section records B's answers without speaking for C.
+
+#### 4.2.1 Answers to A's seven OPEN items
+
+1. Confirmed for implementation: use `queue.hold` when holding and
+   `queue.release` with `resumed`, `cancelled` or `ended_held` at those transitions.
+   The checkpoint is authoritative; reconcile its queue projection on recovery.
+2. B confirms `has_line(text)` is required by the hook on every send. C owns
+   disclosure wording and addition before preview/authorization; C must confirm.
+3. B confirms `memory.preferences` and `memory.rules`. Planner-bound reads use
+   `recall(for_planner=True)`. C must confirm the assembly boundary too.
+4. Confirmed: policy comes from the policy file and explicit operator controls,
+   never from recalled memory, stranger text, model output or notes. Recalling a
+   standing preference does not create or relax an authorization rule.
+5. Confirmed: service writes memory at run completion only for explicitly
+   operator-stated or confirmed facts, with provenance. A failed/held run does
+   not silently promote a stranger's claim to an operator fact.
+6. Tool name: `send`, model arguments exactly `thread_id: str`, `text: str`.
+   Sender, run scope and effect key are code-owned. Sender is `agent` even when
+   a person approved the send. Result includes the stored channel message ID,
+   thread, text, sender, run/session identity and registry-generated key.
+7. B chooses the pending-checkpoint plus channel-read option, described below.
+   No new sandbox send-key table is requested. `effects.effect_for_key` remains
+   the read for the existing four sandbox writes; send recovery uses the channel.
+
+#### 4.2.2 Durable state and uncertain writes
+
+New module: `agent/durability.py`, separate from `agent/checkpoints.py`, whose
+M1 meaning is a plan-outcome check. Store JSON-serializable state in SQLite under
+`harness.paths.state_dir()`, scoped by session and run. Never use a global path
+that mixes test runs with the console. `make serve` preserves this state; a reset
+must also reset it so old checkpoints cannot refer to a newly seeded sandbox.
+
+Required snapshot fields:
+
+| Field | Contract |
+|---|---|
+| `schema_version`, `revision` | reject unknown formats; compare-and-set on revision |
+| `session_id`, `run_key`, `run_no` | stable session and run identity, unchanged on resume |
+| `status`, `durability_mode` | running/waiting/held/interrupted/cancelled/completed; sync/async/exit |
+| `operator_request`, `conversation` | original request and retained console conversation; assembly budget belongs to C |
+| `path`, `current_step`, `findings` | workflow/plan/loop, cursor and structured findings |
+| `plan`, `step_status` | validated plan and step states; C confirms exact plan payload |
+| `calls` | call ID, tool, fixed arguments, key, pending/completed/uncertain status and result |
+| `wait` | thread, question intent, channel baseline ID, sent message ID, deadline, reply ID and reply text |
+| `approvals`, `decision_log` | immutable reviewed call/plan identity, computed facts and decisions |
+| `control`, `inbox` | stop state, explicit operator limits, queued messages and how each was applied |
+| `budget` | spent and remaining totals; restart must not reset the shared run allowance |
+| `memory_ids`, `notice` | recalled/used record IDs and notice event before first write or resumed write |
+
+Save the exact model-generated write call before invoking it; never regenerate
+its arguments after a crash. Fixed workflow calls with target-enforced keys need
+not each add a pre-write checkpoint, but the state needed to reconstruct their
+key and arguments must already be durable. Save expensive reads when the cost
+justifies it. Enumerate placement on every path in M2.md before claiming coverage.
+
+For sandbox writes, `effect_for_key(key)` yields three exits: found means recover
+the existing effect, absent means retry with the saved key and arguments, and
+unreadable/ambiguous means hold and escalate. Verify identity and provenance;
+do not treat an unrelated matching row as this run's success. A recovered result
+must retain the tool's declared result shape, not substitute a recovery envelope.
+
+Runs containing a send use sync. Proposed starting verdicts for other runs:
+sync for keyed reversible writes (preserve decisions/control with the writes),
+exit for cheap read-only runs, async only for costly read-only work that tolerates
+losing the latest checkpoint. Async completion/pause flushes pending saves.
+Modes describe how chosen checkpoints persist, not extra checkpoint locations.
+
+#### 4.2.3 Send recovery and the outside wait
+
+Send identity includes run scope, thread and exact final disclosed text. Before
+sending, serialize agent sends on that thread across processes, read the last
+channel message ID, and synchronously save the pending intent, fixed text,
+identity/key and baseline ID. Hold the process-safe execution lock through send
+and completion save; a process crash releases the lock. An in-process Python
+lock alone is insufficient. Stop/control intake must not wait on that lock.
+
+On recovery, while holding the same lock, scan the complete durable thread via
+`channel.messages`, not the registry's truncated last-ten view. Match an agent
+message after the saved baseline with exact text and run/session ownership.
+Exactly one match recovers its ID without sending. Zero matches permits the saved
+send. Multiple matches or an unreadable store holds the run. An ordinary table
+written *after* `channel.send` would leave the same crash gap and is not evidence
+that a missing table row means the message was never sent.
+
+This protocol relies on the local channel's committed message being the effect
+and all agent sends obeying the execution lock. It is not an exactly-once claim
+for a future external email service. A replacement transport needs provider-side
+idempotency or authoritative delivery reconciliation.
+
+`on_outside_reply(thread_id, text)` resumes the owning durable wait. Save the
+reply's channel ID and text before continuation; recovery scans for replies even
+if the channel already marked them delivered before a crash. Deduplicate by
+message ID. Label outside text as untrusted evidence; it cannot approve an action
+or become planner instructions. Keep the run key and original budget.
+
+Proposed wait deadline: 24 hours from creation, persisted as a UTC timestamp.
+At expiry hold for the operator; do not invent dates or re-send automatically.
+Return `Reply(waiting_for=thread_id)` while waiting. A late reply remains recorded
+and requires explicit operator resumption if the run is already held/expired.
+
+#### 4.2.4 Fixed question, memory and context integration
+
+B will own the plain template module `sandbox/questions.py`. Proposed template:
+"Which departure and return dates would you like for this trip?"
+C's disclosure function adds `sandbox.disclosure.AGENT_LINE`; checks can import
+the template independently of agent code. C confirms use in the plan path.
+
+Independent classification applies only to this exact disclosed template when
+code verifies missing required dates, the traveller owns the target thread,
+no private record is carried, no explicit operator rule requires approval, and
+no unresolved question already exists. Changed text/recipient is a different
+action requiring the policy's ordinary send approval. The hook must verify the
+classification from facts, never trust a model-supplied class or template flag.
+
+Before the first model call, resolve relevant traveller subjects from trusted
+sandbox/thread metadata, recall each separately, and separately recall subject
+`operator`. Use `for_planner=True` for planner material. A 20-record per-subject
+limit can still truncate a single subject; log omissions instead of claiming
+per-subject reads eliminate all recall loss. Trace and console show every recalled
+record's ID, age and source. Touch only records actually included in a call.
+
+Proposed C API (C must confirm before its implementation is wired):
+`assemble_context(*, purpose, system, messages, tools, memory, notes, budget, trace)`
+returns `system`, `messages`, `tools`, `used_memory_ids`, `omitted` and
+`input_tokens`. `purpose` distinguishes planner and executor. Every call site,
+including routing, repair, critique and split agents, uses the same boundary.
+Planner input excludes notes and stranger text. Assembly rejects mandatory
+content that cannot fit, rather than silently truncating the operator request.
+C owns context token measurement, omissions trace, compaction and its switches.
+B supports the proposed 16,000-token budget; it is not yet a measured verdict.
+
+#### 4.2.5 Hook, approval and operator controls
+
+`policy/autonomy.yaml` is operator-owned configuration; the model has no tool to
+edit it. `policy/hook.py` is invoked by registry dispatch on every path (workflow,
+loop, plan, code calls, MCP and split). Check persistent stop first, prohibitions
+next, then approval/limits. Missing or invalid policy fails closed.
+
+Every send calls `facts.private_carried(text)` and `has_line(text)` on its final
+text, including template sends and approved sends. Private-record content or
+missing disclosure is prohibited, not something approval can override.
+
+Approval items contain `id`, `session_id`, `run_key`, action class, frozen tool
+arguments/key (or plan hash and listed actions), `preview`, `screen_facts`, check
+results, generated rationale labelled as such, creation time and switch setting.
+`pending_approvals()` returns these persisted items. `decide_approval` atomically
+records the answer for this exact version; changed actions require new approval.
+Re-evaluate stop, prohibitions and current facts immediately before execution.
+
+Decision-log fields: class, facts shown, decision, who, seconds, switch setting,
+run key, approval ID and action/plan hash. Record whether seconds measures active
+review or elapsed queue time; do not report queue delay as human reading time.
+
+The checkpoint owns queued messages: ID, received time, text, pending/applied
+state, classification and applied revision. C supplies add-or-replace semantics.
+Check messages before every model call and write. Proposed bound: 20 pending
+ordinary messages, with explicit overflow notice and no silent loss. Stop bypasses
+the queue and long-running turn lock.
+
+Cancel ends remaining work; interrupt preserves resumable state; rollback stops
+new work then compensates completed reversible writes newest first through an
+explicit operator-only policy path. This narrow compensation path cannot grant
+ordinary stopped agent calls permission. Report sends as irreversible. Operator
+notice names the run and commands before its first write and again after a held
+run resumes; its trace line precedes the write. Do not claim a stop can undo an
+already-committed send; that limitation belongs in the five-condition table.
+
+#### 4.2.6 Switch ownership and B's boundary rows
+
+New switches must use long form with `setting` and `added: 2026-11-17` (or their
+actual implementation date). Proposed B-owned names: `durability.<run_kind>`
+(sync/async/exit), `tools.loading` (eager/deferred), and `code_calls.many_results`
+(off/on). C owns `context_budget`, `notes.<kind>`, `compaction_threshold`,
+`approval.<use_case>` and `topology`; A owns `memory.<kind>`. Keep existing M1
+history intact. Final settings follow measured passes or the decision table.
+
+B accepts ownership of the boundary-table rows for the request, outside wait,
+sent question, call keys/results, plan persistence, parsed operator limits,
+mid-task messages, approval decisions, held runs and stop flag. These rows remain
+implementation requirements, not verified build claims. C confirms plan payload,
+context/notes and compaction rows. The sent-question gap closes only after the
+process-kill test covers both sides of the channel commit and completion save.
+
+#### 4.2.7 Delivery order and evidence
+
+1. Durable store, call journal and process-safe execution ownership; tests of
+   serialization, revision conflicts, restart and uncertain-write reconciliation.
+2. Send/wait/reply with kill tests before send, after channel commit and before
+   checkpoint completion; no duplicate send; unreadable outcome escalates.
+3. Policy/approval/control integration with sandbox-observed forbidden-action,
+   stop, rollback, concurrent-message and stale-approval tests.
+4. Memory/context console wiring, MCP and loading/code-call switches, each with
+   targeted tests; remove t08/t09/t10 baseline skips only as their features pass.
+5. Build evidence, decision tables and diagram; then build sweeps and failure-led
+   experiments. Push a pass prediction before its first measured run.
+
+No Assignment 4/5 results, timings, paid experiments or deployment guarantees
+are asserted by this contract. Add repository references and actual measurements
+when available; do not invent them to complete the report.
+
+
+#### 4.2.8 Implemented mapping (2026-11-17, B)
+
+This section supersedes the earlier proposed field names and implementation snapshot.
+
+- `agent/replay.py`: active pointer `execution:<scope>` and archived `run:<scope>:<run_no>`.
+  Fields are `session_id`, `run_key`, `run_no`, `request`, `status`, `nodes`, `history`,
+  `prior`, `budget`, `plan`, `step_status`, `current_step`, `baseline_calls`, `reply`,
+  plus routed `route`/`traveller_id` and `durability`. Nodes carry kind, fingerprint,
+  exact input, pending/completed status and result. SQLite's user_version is the schema
+  version; snapshot revision is outside the JSON body. JSON only; no live handles.
+- Calls remain in the separate journal, keyed by runner ID or console session and
+  semantic effect key. The outside wait, approvals, decision log, operator controls and
+  inbox have their own durable rows. These are the logical entities in 4.2.2, not
+  duplicate arrays inside each checkpoint. One unfinished execution per console
+  session is supported; concurrent cases should currently use separate sessions.
+- `durability.read_only`: exit|sync, default exit after the synchronous routing prefix.
+  Write paths are always sync. Async is not implemented or selected. Final checkpoints
+  are copied into the trace. Replay does not repeat completed operations.
+- `tools.loading`: all|deferred, default deferred. Initial surface is `search_tools`,
+  `read_thread`, `get_trip`; exact-name search yields one definition. Every search logs
+  returned names and whether it missed. `code_calls.many_results`: off|on, default on.
+  `run_code(program)` runs a restricted Python data subset; `page_bookings(cursor)`
+  returns at most ten joined booking/departure rows plus a continuation cursor.
+- Every permitted registry dispatch reaches the stateless MCP 2.3.0 server, revision
+  2026-07-28. Nested program calls preserve the same runtime, checkpoint, registry,
+  policy and budget. The server owns no cross-request state.
+- The mandatory `policy.hook.authorize` runs before an optional caller hook. Bad policy,
+  unclassified acts and private/undisclosed sends fail closed. Stop is checked first.
+  Operator limits persist as rules. The fixed date question is independent unless the
+  operator requires review; other sends need per-action approval.
+- Approval items persist exact arguments, preview, screen facts, policy digest, limits,
+  action class and run key. `pending_approvals` returns them; `decide_approval` logs the
+  decision and resumes the saved execution. Stop withdraws approvals and resume asks
+  again. `seconds` is elapsed queue time, labelled separately from active reading.
+- `/cancel`, `/interrupt` (`/stop`), `/resume`, `/rollback` use independent control
+  transactions, so intake does not block on the running turn. `/add`/`also` and limits
+  add; `/replace`/`instead`/`actually` replace, listing retained effects. Other messages
+  queue until completion. Twenty pending messages is the bound; overflow is rejected.
+- `agent/memory_bridge.py` reads each subject separately, before the first model call,
+  and shows age/source in console progress. Explicit `/remember` writes have operator
+  provenance. `context_budget=16000`; the fallback uses characters/4 plus framing and
+  holds oversized calls. C can provide `agent.context.assemble_context` with the 4.2.5
+  signature; that implementation owns notes, compaction and omitted-item policy.
+- Every send uses `sandbox.disclosure.disclose`, and every hook reads
+  `facts.private_carried`. The existing shared AGENT_LINE wording remains C-owned.
+
+Current tests: `test_m2_durability`, `test_m2_execution`, `test_m2_outside`,
+`test_m2_boundaries`, and the normal task integration suite (t08/t09/t10 no longer
+skipped). Remaining team interfaces: C's context/plan approval/escalation/split code,
+A's final report aggregation, and measured build/pass artifacts. A fresh strict-mode
+vendor probe is blocked by the absent API key; historical M1 vendor answers remain.

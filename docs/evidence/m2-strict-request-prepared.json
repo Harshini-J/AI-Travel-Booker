@@ -1,0 +1,90 @@
+{
+  "status": "prepared_not_sent",
+  "prepared_on": "2026-11-17",
+  "model": "gemini-3.5-flash-lite",
+  "request": {
+    "systemInstruction": {
+      "parts": [
+        {
+          "text": "Synthetic schema probe. No function is executed."
+        }
+      ]
+    },
+    "contents": [
+      {
+        "role": "user",
+        "parts": [
+          {
+            "text": "Generate a flight draft for trip SYN-TRIP-0003, item SYN-FL-LH433-20261110. Optional fields unused."
+          }
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "functionDeclarations": [
+          {
+            "name": "draft_booking",
+            "description": "Save pending proposal, no seat/room reservation or payment. Returns id,status,price,policy_issues and booking fields. Over-policy allowed with explanatory note. Same trip/kind/item per run returns first draft despite reworded note. Hotel nights must match trip; one-way hotel requires nights. Result: Booking object with id,trip_id,item_id,kind,status=pending,price,policy_issues. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded. Typical then special case: [{\"trip_id\": \"SYN-TRIP-0002\", \"kind\": \"flight\", \"item_id\": \"SYN-FL-UA200-20261112\"}, {\"trip_id\": \"SYN-TRIP-0002\", \"kind\": \"hotel\", \"item_id\": \"SYN-HTL-0004\", \"nights\": 2, \"note\": \"Two nights; awaiting coordinator.\"}]",
+            "parametersJsonSchema": {
+              "type": "object",
+              "properties": {
+                "trip_id": {
+                  "type": "string",
+                  "description": "Trip exact SYN- ID from a lookup."
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "",
+                  "enum": [
+                    "flight",
+                    "hotel"
+                  ]
+                },
+                "item_id": {
+                  "type": "string",
+                  "description": "Item exact SYN- ID from a lookup."
+                },
+                "nights": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "Hotel nights; null uses trip dates, one-way hotel needs a number."
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Reason including policy exceptions"
+                }
+              },
+              "required": [
+                "trip_id",
+                "kind",
+                "item_id",
+                "nights",
+                "note"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    ],
+    "toolConfig": {
+      "functionCallingConfig": {
+        "mode": "ANY",
+        "allowedFunctionNames": [
+          "draft_booking"
+        ]
+      }
+    },
+    "generationConfig": {
+      "maxOutputTokens": 512
+    }
+  },
+  "vendor_response": null,
+  "blocker": "No API key available in this environment. This is not vendor acceptance evidence."
+}

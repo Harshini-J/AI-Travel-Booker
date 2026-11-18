@@ -102,8 +102,12 @@ class RegistryWritesTest(ScratchTest):
         ):
             r = self.call()
         self.assertFalse(r.is_error)
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(calls[0], calls[1])
+        # M2 reads the committed effect and carries on without another write.
+        self.assertEqual(len(calls), 1)
+        recovered = [line for line in self.trace.lines()
+                     if line.get("type") == "write_recovery" and line.get("exit") == "carry_on"]
+        self.assertEqual(len(recovered), 1)
+        self.assertEqual(recovered[0]["key"], calls[0])
         self.assertEqual(len(bookings.list_bookings(trip_id="SYN-TRIP-0002")), 1)
 
     def test_temporary_failures_have_a_cap(self):
@@ -149,7 +153,7 @@ class RegistryWritesTest(ScratchTest):
                 again = self.call(name, args)
                 self.assertFalse(first.is_error, str(first))
                 self.assertEqual(first.content["id"], again.content["id"])
-                lines = self.trace.lines()
+                lines = [line for line in self.trace.lines() if line.get("type") == "tool_call"]
                 self.assertEqual(lines[-1]["key"], lines[-2]["key"])
 
     def test_held_critique_writes_nothing(self):
@@ -223,7 +227,8 @@ class RegistryWritesTest(ScratchTest):
         self.assertEqual(self.trace.lines()[-1]["input"]["kind"], "FLIGHT")
         again = self.call()
         self.assertEqual(first.content["id"], again.content["id"])
-        self.assertEqual(self.trace.lines()[-2]["key"], self.trace.lines()[-1]["key"])
+        calls = [line for line in self.trace.lines() if line.get("type") == "tool_call"]
+        self.assertEqual(calls[-2]["key"], calls[-1]["key"])
 
     def test_invalid_enum_still_cannot_write(self):
         with mock.patch.object(registry, "_invoke") as invoke:

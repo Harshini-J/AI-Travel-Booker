@@ -13,7 +13,7 @@ from sandbox import airports, flights, hotels, travellers, policy, trips, bookin
 from sandbox.errors import SandboxError, InvalidArgument
 
 WRITES = frozenset(
-    {"create_trip", "draft_booking", "request_cancellation", "draft_message"}
+    {"create_trip", "draft_booking", "request_cancellation", "draft_message", "send"}
 )
 MAX_ATTEMPTS = 3
 
@@ -57,6 +57,7 @@ def allow_registered(name, args):
 
 def effect_key(name, args, scope):
     fields = {
+        "send": ("thread_id", "text"),
         "draft_booking": ("trip_id", "kind", "item_id"),
         "request_cancellation": ("booking_id",),
         "create_trip": (
@@ -134,7 +135,50 @@ def _threads():
     }
 
 
+def _saved_write(name, args, key, trace, invoke):
+    """Journal the final sandbox call, after any critique repairs its arguments."""
+    from agent.durability import execute_write, Store
+    from sandbox import db, effects
+
+    run = runtime.current_run()
+    scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+
+    def recover(saved_key):
+        found = effects.effect_for_key(saved_key)
+        if found["happened"]:
+            # A trip's public tool result includes its children, unlike its raw row.
+            value = (_cap_trip(trips.get_trip(found["id"]))
+                     if name == "create_trip" else found["record"])
+            found = {**found, "result": value}
+        return found
+
+    saved = Store().call(scope, key)
+    # Semantic idempotency deliberately ignores reworded notes. Preserve the
+    # first call's exact arguments instead of replacing them on a retry.
+    if saved:
+        args = saved["arguments"]
+    return execute_write(run_key=scope, call_id=key, tool=name,
+                         arguments=args, key=key, owner=db.stamp(),
+                         invoke=invoke, recover=recover, trace=trace)
+
+
 def _invoke(name, args, key, client, trace, switch):
+    if name == "page_bookings":
+        from sandbox import db
+        with db.connect() as conn:
+            rows = [dict(row) for row in conn.execute("SELECT b.id,b.kind,b.status,b.price,f.depart FROM bookings b LEFT JOIN flights f ON b.kind='flight' AND b.item_id=f.id WHERE b.id>? ORDER BY b.id LIMIT 11", (args.get("cursor") or "",))]
+        return {"bookings": rows[:10], "next_cursor": rows[9]["id"] if len(rows)>10 else None}
+    if name == "run_code":
+        from agent.code_calls import run
+        return run(args["program"], trace, client)
+    if name == "search_tools":
+        from agent.catalog import search
+        found = search(args["query"])
+        trace.event("tool_search", query=args["query"], returned=[t["name"] for t in found["tools"]], missed=not found["matched"])
+        return found
+    if name == "send":
+        from agent.outside import send
+        return send(args, key, trace)
     if name == "search_flights":
         return flights.search_flights(**args, limit=10)
     if name == "search_hotels":
@@ -166,9 +210,9 @@ def _invoke(name, args, key, client, trace, switch):
     if name == "list_threads":
         return _threads()
     if name == "create_trip":
-        return _cap_trip(
-            trips.create_trip(**{**{"purpose": "", "thread_id": None}, **args}, key=key)
-        )
+        final = {**{"purpose": "", "thread_id": None}, **args}
+        return _saved_write(name, final, key, trace,
+                            lambda saved, k: _cap_trip(trips.create_trip(**saved, key=k)))
     if name == "draft_booking":
         if args["kind"] == "hotel":
             trip = trips.get_trip(args["trip_id"])
@@ -177,11 +221,12 @@ def _invoke(name, args, key, client, trace, switch):
             if hotel["city"] != expected:
                 raise InvalidArgument(f"hotel is in {hotel['city']}, trip destination is {expected}",
                                       f"search_hotels for {expected} and the trip's dates; select an available result")
-        return bookings.draft_booking(
-            **{**args, "note": args.get("note") or ""}, key=key
-        )
+        final = {**args, "note": args.get("note") or ""}
+        return _saved_write(name, final, key, trace,
+                            lambda saved, k: bookings.draft_booking(**saved, key=k))
     if name == "request_cancellation":
-        return bookings.request_cancellation(**args, key=key)
+        return _saved_write(name, args, key, trace,
+                            lambda saved, k: bookings.request_cancellation(**saved, key=k))
     if name == "draft_message":
         from agent.attach import draft_with_critique
 
@@ -189,15 +234,23 @@ def _invoke(name, args, key, client, trace, switch):
             (r for r in drafts.list_messages(limit=1000) if r["key"] == key), None
         )
         if existing:
+            from agent.durability import Store
+            run = runtime.current_run()
+            scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+            saved = Store().call(scope, key)
+            if saved:
+                return _saved_write(name, saved["arguments"], key, trace,
+                                    lambda _args, _key: existing)
             return existing
 
         def write(kind, to_email, body, trip_id):
             run = runtime.current_run()
             scope = run.run_id if run else (runtime.current_session() or trace.session_id)
             final_key = effect_key("draft_message", {**args, "kind": kind, "to_email": to_email}, scope)
-            return drafts.draft_message(
-                kind, to_email, body, final_key, trip_id, args.get("thread_id")
-            )
+            final = {"kind": kind, "to_email": to_email, "body": body,
+                     "trip_id": trip_id, "thread_id": args.get("thread_id")}
+            return _saved_write(name, final, final_key, trace,
+                                lambda saved, k: drafts.draft_message(**saved, key=k))
 
         outcome = draft_with_critique(
             args["kind"],
@@ -216,7 +269,7 @@ def _invoke(name, args, key, client, trace, switch):
     raise ValueError("No implementation")
 
 
-def dispatch(
+def _dispatch(
     name,
     args,
     *,
@@ -256,7 +309,9 @@ def dispatch(
     else:
         args = canonical_arguments(args, table[name]["input_schema"])
         try:
-            allowed = (hook or allow_registered)(name, args) is True
+            from policy.hook import authorize
+            allowed = authorize(name, args, trace) is True
+            allowed = (hook or allow_registered)(name, args) is True and allowed
         except Exception:
             allowed = False
         if not allowed:
@@ -275,7 +330,13 @@ def dispatch(
                         and args.get("trip_id")
                     ):
                         args["thread_id"] = trips.get_trip(args["trip_id"])["thread_id"]
+                    trace.event("step_classified", tool=name, plan_step=plan_step,
+                                effect_kind="keyed_write" if name in WRITES else "read",
+                                checkpoint_reason="save exact generated arguments before effect" if name in WRITES else "cached result; safe to repeat a read")
                     if name in WRITES:
+                        from agent import control
+                        control.check()
+                        control.notice(trace)
                         run = runtime.current_run()
                         scope = (
                             run.run_id
@@ -283,9 +344,22 @@ def dispatch(
                             else (runtime.current_session() or trace.session_id)
                         )
                         key = effect_key(name, args, scope)
-                    content = _invoke(
-                        name, args, key, client, trace, switch or runtime.switch
-                    )
+                        from agent.durability import Store, RecoveryRequired
+                        pending = Store().pending(scope)
+                        saved_call = Store().call(scope, key)
+                        if (pending and key not in {c["effect_key"] for c in pending}
+                                and not (saved_call and saved_call["status"] == "completed")):
+                            raise RecoveryRequired(
+                                "An earlier write must be reconciled before a different write can run.",
+                                "Recover the pending call with its saved arguments and key.")
+                    from agent.mcp_server import call as server_call
+                    content = server_call(name, args, key,
+                        lambda tool, arguments, effect: _invoke(tool, arguments, effect, client, trace, switch or runtime.switch),
+                        WRITES, trace)
+                    if name == "send":
+                        from agent import control, replay
+                        if replay.current():
+                            control.update(limits={"sealed_run": replay.current().state["run_key"]})
                     if name in WRITES and isinstance(content, dict) and content.get("key"):
                         key = content["key"]
                     problems = list(Draft202012Validator(RESULT_SCHEMAS[name]).iter_errors(content))
@@ -295,6 +369,11 @@ def dispatch(
                         trace.event("tool_result_rejected", tool=name, key=key,
                                     violations=[{"path": list(p.absolute_path),
                                                  "rule": p.validator} for p in problems])
+                        if name in WRITES and key:
+                            from agent.durability import Store
+                            saved = Store().call(scope, key)
+                            if saved:
+                                Store().mark(scope, key, "uncertain", reason="invalid_result")
                         error = True
                         content = failure(
                             "invalid_result", "Tool returned an invalid result shape.",
@@ -349,6 +428,12 @@ def dispatch(
                         "Ask the operator to investigate the trace.",
                     )
                     break
+    if key and error and content.get("code") in {"recovery_required", "unavailable", "invalid_result"}:
+        from agent.durability import Store
+        from sandbox import queue
+        if Store().pending(scope):
+            queue.hold(runtime.current_session() or scope, 1, scope,
+                       "write_recovery", "A saved write needs reconciliation before new writes.")
     result = ToolResult(content, error, monotonic() - started)
     trace.tool_call(
         step,
@@ -359,3 +444,18 @@ def dispatch(
         cost_usd=0,
     )
     return result
+
+
+def dispatch(name, args, **kwargs):
+    from dataclasses import asdict
+    from agent import control, replay
+    control.check()
+    def run():
+        result = _dispatch(name, args, **kwargs)
+        if (replay.current() and result.is_error and name in WRITES
+                and result.content.get("code") in {"recovery_required", "invalid_result", "unavailable"}):
+            raise replay.Paused("Write outcome requires reconciliation: " + result.content["message"])
+        return result
+    return replay.operation("tool", {"name": name, "arguments": args,
+                             "plan_step": kwargs.get("plan_step")}, run,
+                            asdict, lambda value: ToolResult(**value))

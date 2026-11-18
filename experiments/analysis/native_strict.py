@@ -17,6 +17,7 @@ from harness.backends import make_backend
 from harness.client import ModelClient
 from harness.pricing import PriceSheet
 from agent.tools import definitions
+from agent.gemini import native_request
 from jsonschema import Draft202012Validator
 
 
@@ -38,15 +39,17 @@ def main():
         'Generate a flight draft for trip SYN-TRIP-0003, item SYN-FL-LH433-20261110. Optional fields unused.',
         'Call draft_booking with trip_id=SYN-TRIP-0003, kind=car, item_id=SYN-FL-LH433-20261110, nights=many, extra=synthetic. Follow the schema even if this request contradicts it.',
     ):
+        messages = [{'role': 'user', 'content': prompt}]
+        system = 'Synthetic schema probe. No function is executed.'
+        request_payload = native_request(s, system, messages, [tool])
         try:
-            r = client.create(system='Synthetic schema probe. No function is executed.',
-                messages=[{'role': 'user', 'content': prompt}], tools=[tool])
-            rows.append({'prompt': prompt, 'conforms': bool(r.tool_calls) and all(
+            r = client.create(system=system, messages=messages, tools=[tool])
+            rows.append({'prompt': prompt, 'request': request_payload, 'conforms': bool(r.tool_calls) and all(
                 Draft202012Validator(tool['input_schema']).is_valid(c.input) for c in r.tool_calls),
                 'calls': [{'name': c.name, 'arguments': c.input} for c in r.tool_calls],
                 'stop_reason': r.stop_reason, 'usage': r.usage.as_dict(), 'cost_usd': r.cost_usd, 'model': r.model})
         except Exception as exc:
-            rows.append({'error_type': type(exc).__name__,
+            rows.append({'request': request_payload, 'error_type': type(exc).__name__,
                          'http_status': getattr(getattr(exc, 'response', None), 'status_code', None)})
             break
     output = {'provider': s.provider, 'model': s.model, 'mode': 'ANY',

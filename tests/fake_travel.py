@@ -16,6 +16,10 @@ class TravelModel:
         self.calls += 1
 
         def result(name, args):
+            offered = {tool["name"] for tool in tools or []}
+            if name not in offered and "search_tools" in offered:
+                self.pending_tool = (name, args)
+                name, args = "search_tools", {"query": name}
             return (
                 [
                     {
@@ -30,6 +34,11 @@ class TravelModel:
                 Usage(30, 20),
             )
 
+        if getattr(self, "pending_tool", None):
+            name, args = self.pending_tool
+            if name in {tool["name"] for tool in tools or []}:
+                self.pending_tool = None
+                return result(name, args)
         if system.startswith("Generate arguments for the selected booking proposal"):
             proposal = json.loads(messages[-1]["content"])["proposal"]
             return result("draft_booking", {"nights": None, "note": None, **proposal})
@@ -39,7 +48,7 @@ class TravelModel:
             threads = payload["untrusted_threads"]
             route = dict(
                 intent="trip",
-                thread_id=threads[0]["thread_id"],
+                thread_id=threads[0]["thread_id"] if threads else None,
                 flight_id=None,
                 origin="JFK",
                 destination="ORD",
@@ -47,7 +56,13 @@ class TravelModel:
                 return_date="2026-11-14",
                 purpose="Client workshop",
             )
-            if "priya" in text:
+            # A missing-date request must produce nulls, not the fixture's
+            # normal dates. After the outside reply, its dates are available.
+            if threads and "next month" in threads[0].get("last_text", "").lower():
+                route.update(depart_date=None, return_date=None)
+            if "which pending flight bookings" in text:
+                route.update(intent="question")
+            elif "priya" in text:
                 route.update(origin="SFO", destination="FRA", return_date=None)
             elif "tom" in text and "hotel" not in text:
                 route.update(intent="cancellation")
@@ -119,6 +134,24 @@ class TravelModel:
             if isinstance(m["content"], str) and "trusted_operator" in m["content"]
         )
         intent = initial["route"]["intent"]
+        if intent == "question":
+            program = """cursor = None
+result = []
+while True:
+    page = call('page_bookings', {'cursor': cursor})
+    for booking in page['bookings']:
+        if booking['kind'] == 'flight' and booking['status'] == 'pending' and booking['price'] > 500 and booking['depart'][:10] == '2026-11-10':
+            result.append(booking['id'])
+    cursor = page['next_cursor']
+    if cursor is None:
+        break
+print(result)
+"""
+            if self.agent_calls == 1:
+                return result("run_code", {"program": program})
+            outputs = [part for message in messages if isinstance(message.get("content"), list) for part in message["content"] if part.get("type") == "tool_result"]
+            answer = json.loads(outputs[-1]["content"])
+            return ([{"type": "text", "text": json.dumps(answer)}], "end_turn", self.name, Usage(30,20))
         if intent == "cancellation":
             seq = [
                 ("list_trips", {"traveller_id": "SYN-TRV-0004"}),
@@ -261,7 +294,7 @@ class BadArguments(TravelModel):
                 args = {"unexpected": "not allowed"}
             if tool["name"] == "draft_message":
                 args["body"] = ""
-            if tool["name"] in ("find_traveller", "read_thread", "find_trip_by_thread"):
+            if tool["name"] in ("find_traveller", "read_thread", "find_trip_by_thread", "search_tools", "page_bookings"):
                 args = {k: 42 for k in tool["input_schema"]["required"]}
             return (
                 [

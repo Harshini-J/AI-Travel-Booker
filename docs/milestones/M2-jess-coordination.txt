@@ -1,0 +1,30 @@
+UNSENT team handoff — Jess (B), 2026-11-17
+
+B's checkpoint/resume, outside reply, policy, approvals, stop/rollback, memory read,
+MCP, deferred loading and code calls are implemented on jessica/m2-recovery-interfaces.
+The contracts mapping is docs/CONTRACTS.md 4.2.8. t08/t09/t10 now pass the real task
+checks with the free model and are enabled in integration tests.
+
+Harshini's questions: send(thread_id,text); code supplies the key. Recovery reads the
+complete channel after the saved baseline, so no new send-key table is needed.
+The fixed dates template is sandbox/questions.py. It runs independently on a verified
+correspondent's thread unless the operator requires review. Per-subject memory recall
+includes traveller and operator; console progress shows every record's age/source.
+The hook checks facts.private_carried on every send, including birth dates.
+
+Mulhim: existing routine choices have been resolved in code; no new questions needed.
+Your remaining integration points are the assembler signature in 4.2.5, plan approval,
+escalation signals/cap and split roles using the shared registry/budget. Shared
+AGENT_LINE still uses your existing wording. B added context_budget=16000 with added.
+
+Report: B's build rows, step/lifetime diagram, stop table, Assignment 4/5 numerical
+citations and AI-assistance input are in M2.md/CHANGES.md. Free test results must not
+be reported as paid build or pass results. The current tool surface needs fresh
+measured bills. There is no API key in this environment for a new strict vendor probe.
+
+Known service limitation: one unfinished execution per console session. Archived
+run snapshots are retained; simultaneous waiting cases currently use separate sessions.
+Prepared for pull-request review on jessica/m2-recovery-interfaces; this note has not been sent separately.
+
+Verification: make test passed 641 tests; after final recovery-hold cleanup, all 32
+recovery/control tests passed. make check passed all four; git diff --check is clean.

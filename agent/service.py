@@ -1,4 +1,4 @@
-"""Single app/runner entry point. M1: tasks and questions, pending records only."""
+"""Single app/runner entry point, including the durable outside-date exchange."""
 
 from __future__ import annotations
 import json
@@ -27,7 +27,7 @@ Use existing matching trips/bookings. At most 10 results may be partial; ask ope
 more records are needed. Read policy and check options. Include item IDs in options/itinerary
 message bodies. Before ending, inspect saved effects; describe only what really exists."""
 
-# Serialize turns per session. Cross-session persistence is M2, not this memory.
+# In-process serialization complements the process-safe session execution lock.
 _locks = {}
 _guard = threading.Lock()
 
@@ -44,9 +44,210 @@ def _lock(session_id):
         )
 
 
+def _execute(session_id, text, prior=None, resume=False):
+    from agent import control, replay
+    from sandbox import queue
+    execution = replay.Execution(session_id, text, runtime.trace(session_id), prior, resume)
+    with execution:
+        try:
+            result = _turn(session_id, execution.state["request"], execution.state["prior"])
+            incomplete = any(node["status"] != "completed" for node in execution.state["nodes"].values())
+            execution.state.update(status="paused" if incomplete else "completed", reply=result.as_dict())
+            execution.flush(force=True)
+            runtime.trace(session_id).event("final_checkpoint", checkpoint=execution.state)
+            queued = control.pop_queued(session_id) if not incomplete and not result.waiting_for else None
+            if queued:
+                following = _execute(session_id, queued)
+                return Reply(result.text + "\nQueued request: " + following.text,
+                             actions=result.actions + following.actions, waiting_for=following.waiting_for)
+            return result
+        except replay.Replacement as exc:
+            execution.state["status"] = "replaced"
+            execution.flush(force=True)
+            return _replace_run(session_id, exc.text)
+        except replay.Paused as exc:
+            status = control.read(session_id)["status"]
+            execution.state["status"] = "cancelled" if status in {"cancelled", "rollback"} else "paused"
+            execution.state["pause_reason"] = exc.reason
+            execution.flush(force=True)
+            packet = {"attempted": execution.state["current_step"], "why_stopped": exc.reason,
+                      "needs_from_human": "Inspect the saved call and authoritative effect; resume only after the outcome or approval is settled.",
+                      "run_key": execution.state["run_key"]}
+            execution.state["escalation_packet"] = packet
+            execution.flush(force=True)
+            runtime.trace(session_id).progress("Run " + execution.state["run_key"] + " is held: " + exc.reason + " " + packet["needs_from_human"])
+            if status not in {"cancelled", "rollback"}:
+                queue.hold(session_id, execution.state["run_no"], replay.scope(session_id),
+                           "execution_paused", exc.reason)
+            runtime.trace(session_id).event("execution_paused", reason=exc.reason)
+            return Reply("Paused: " + exc.reason)
+        finally:
+            if control.read(session_id)["status"] == "rollback":
+                _rollback(session_id)
+
+
+def _release_hold(session_id, how):
+    from agent import replay
+    from sandbox import queue
+    key = replay.scope(session_id)
+    if queue.held(key):
+        queue.release(key, how)
+
+
+def _replace_run(session_id, text):
+    from agent import approvals, outside, control, replay
+    old = replay.saved(session_id)
+    old_key = old["state"]["run_key"] if old else "unknown"
+    lines = runtime.trace(session_id).lines()
+    effects = [f"{line['name']}: {line['output'].get('id', 'sent')}" for line in lines
+               if line.get("type") == "tool_call" and line.get("name") in registry.WRITES
+               and not line.get("is_error") and isinstance(line.get("output"), dict)]
+    wait = outside.current(session_id)
+    if wait:
+        state = wait["state"]
+        state["status"] = "completed"
+        outside._save(wait, state)
+    approvals.withdraw(session_id)
+    _release_hold(session_id, "cancelled")
+    control.update(session_id, status="running", clear_notice=True)
+    request = re.sub(r"^\s*(/replace|instead|actually|replace)\b[:,]?\s*", "", text, flags=re.I)
+    runtime.trace(session_id).event("run_replaced", old_run=old_key, retained_effects=effects)
+    reply = _execute(session_id, request)
+    return Reply("Replaced " + old_key + ". Earlier effects remain: " + ("; ".join(dict.fromkeys(effects)) or "none") + ". " + reply.text,
+                 actions=reply.actions, waiting_for=reply.waiting_for)
+
+
+def _rollback(session_id):
+    from agent import control, replay
+    from agent.durability import Store
+    from sandbox import effects
+    record = replay.saved(session_id)
+    excluded = set(record["state"].get("baseline_calls", [])) if record else set()
+    store = Store()
+    outcomes = []
+    # The last call may have committed before its result was saved. Reconcile
+    # that call too; rollback never silently omits the crash-boundary effect.
+    for pending in store.pending(replay.scope(session_id)):
+        try:
+            if pending["tool"] == "send":
+                import channel
+                args = pending["arguments"]
+                found = [m for m in channel.messages(args["thread_id"])
+                         if m.id > args["baseline"] and m.text == args["text"]
+                         and m.sender == channel.AGENT and (m.run_id or m.session_id) == pending["owner"]]
+                if len(found)>1:
+                    raise ValueError("ambiguous send outcome")
+                effect = {"happened": bool(found), "record": found[0].as_dict() if found else None}
+            else:
+                effect = effects.effect_for_key(pending["effect_key"])
+            if effect["happened"]:
+                store.mark(pending["run_key"],pending["call_id"],"completed",result=effect["record"])
+            else:
+                store.mark(pending["run_key"],pending["call_id"],"rejected",reason="authoritatively absent at rollback")
+        except Exception:
+            outcomes.append(pending["tool"] + ": none (outcome still unknown; operator review required)")
+    with store.connect() as conn:
+        calls = [dict(row) for row in conn.execute("SELECT * FROM calls WHERE run_key=? AND status='completed' ORDER BY rowid DESC",
+                                                   (replay.scope(session_id),))]
+    for call in calls:
+        if call["call_id"] in excluded:
+            continue
+        result = json.loads(call["result"])
+        # This operator-only path is never exposed as an agent tool. Verify that
+        # the journal records this session's effect before compensating it.
+        from policy.hook import compensation_allowed
+        if not compensation_allowed(call, session_id):
+            outcomes.append("Skipped an effect owned by another session.")
+            continue
+        outcome = effects.compensate(call["tool"], result["id"])
+        runtime.trace(session_id).event("operator_compensation", tool=call["tool"], key=call["effect_key"], outcome=outcome)
+        outcomes.append(call["tool"] + ": " + outcome["compensation"])
+    control.update(session_id, status="cancelled")
+    return Reply("Rollback finished. " + "; ".join(outcomes))
+
+
 def operator_turn(session_id: str, text: str) -> Reply:
-    with _lock(session_id):
-        return _turn(session_id, text)
+    from agent import outside, control, replay
+    from agent.durability import execution_lock
+    command = text.strip().lower()
+    if command in {"/stop", "/cancel", "/interrupt", "/rollback"}:
+        status = control.stop(session_id, command)
+        from agent import approvals
+        approvals.withdraw(session_id)
+        if command in {"/cancel", "/rollback"}:
+            _release_hold(session_id, "cancelled")
+        record = outside.current(session_id)
+        if record and record["state"]["status"] != "completed":
+            state = record["state"]
+            state["status"] = "completed" if command in {"/cancel", "/rollback"} else "held"
+            try:
+                outside._save(record, state)
+            except Exception:
+                pass  # the independently committed control flag is authoritative
+        if command == "/rollback":
+            try:
+                with execution_lock("session:" + outside.scope(session_id), blocking=False):
+                    return _rollback(session_id)
+            except BlockingIOError:
+                return Reply("Rollback requested. New work is stopped; reversible effects will be undone after the in-flight operation returns.")
+        return Reply("Run " + status + ". An in-flight operation may finish; no subsequent action is authorized.")
+    lock = _lock(session_id)
+    if not lock.acquire(blocking=False):
+        accepted = control.enqueue(session_id, text)
+        return Reply("Your message is queued for the next safe boundary." if accepted else "The 20-message queue is full. Your message was not queued; stop commands remain available.")
+    try:
+        try:
+            with execution_lock("session:" + outside.scope(session_id), blocking=False):
+                record = replay.saved(session_id)
+                if command == "/resume":
+                    if control.read(session_id)["status"] == "cancelled":
+                        return Reply("This run was cancelled. Start a new request instead of resuming it.")
+                    control.update(session_id, status="running", clear_notice=True)
+                    _release_hold(session_id, "resumed")
+                    from agent import approvals
+                    approvals.reopen(session_id)
+                    wait = outside.current(session_id)
+                    if wait and wait["state"]["status"] == "held":
+                        from datetime import datetime, timedelta, timezone
+                        state = wait["state"]
+                        state["status"] = "waiting" if state.get("message_id") else "sending"
+                        state["deadline"] = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+                        outside._save(wait, state)
+                    if record and record["state"]["status"] != "completed":
+                        return _execute(session_id, record["state"]["request"], resume=True)
+                elif record and record["state"]["status"] in {"running", "paused"}:
+                    if control.read(session_id)["status"] == "cancelled":
+                        record["state"]["status"] = "cancelled"
+                    elif re.match(r"\s*(/replace\b|instead\b|actually\b|replace\b)", text, re.I):
+                        return _replace_run(session_id, text)
+                    elif re.match(r"\s*(/add\b|also\b|add\b)", text, re.I):
+                        control.enqueue(session_id, text)
+                        return _execute(session_id, record["state"]["request"], resume=True)
+                    waiting = outside.current(session_id)
+                    if waiting and waiting["state"]["status"] in {"sending", "waiting"} and control.read(session_id)["status"] == "running":
+                        return _execute(session_id, record["state"]["request"], resume=True)
+                    if control.read(session_id)["status"] != "cancelled":
+                        return Reply("An unfinished run is saved. Use /resume, /cancel, or /rollback before starting another task.")
+                control.update(session_id, status="running", limits=control.operator_limits(text))
+                if text.strip().startswith("/remember "):
+                    from agent.memory_bridge import remember_operator
+                    remembered = remember_operator(text, runtime.trace(session_id))
+                    return Reply("Memory saved with operator provenance." if remembered else "No memory was saved; check the memory switch and command format.")
+                wait = outside.current(session_id)
+                if wait and wait["state"]["status"] != "completed":
+                    if re.match(r"\s*(/replace\b|instead\b|actually\b|replace\b)", text, re.I):
+                        return _replace_run(session_id, text)
+                    if re.match(r"\s*(/add\b|also\b|add\b)", text, re.I):
+                        control.enqueue(session_id, text)
+                    if wait["state"]["status"] == "waiting":
+                        return outside.receive(wait["state"]["thread_id"], _execute)
+                    return outside.pending(session_id)
+                return _execute(session_id, text)
+        except BlockingIOError:
+            accepted = control.enqueue(session_id, text)
+            return Reply("Your message is queued." if accepted else "The message queue is full; your message was not queued.")
+    finally:
+        lock.release()
 
 
 class TurnTrace:
@@ -95,16 +296,21 @@ def limit_summary(lines, reason):
     return "\n".join(parts)
 
 
-def _turn(session_id, text):
-    trace = runtime.trace(session_id)
+def _turn(session_id, text, prior_budget=None):
+    from agent import replay
+    trace = replay.Trace(runtime.trace(session_id))
     raw = runtime.client(session_id)
-    budget = Budget(raw, trace)
+    budget = Budget(raw, trace, prior=prior_budget)
     actions = []
     count = 0
     start = len(trace.lines())
+    prior_lines = replay.current().state["history"] if replay.current() else trace.lines()[:start]
 
     def call(name, args, plan_step=None):
         nonlocal count
+        if name == "send":
+            from sandbox.disclosure import disclose
+            args = {**args, "text": disclose(args["text"])}
         budget.tool()
         count += 1
         result = registry.dispatch(
@@ -134,14 +340,14 @@ def _turn(session_id, text):
         if re.search(r"what did you do|anything waiting for me", text, re.I):
             previous = [
                 l
-                for l in trace.lines()[:start]
+                for l in prior_lines
                 if l.get("type") == "tool_call"
                 and not l.get("is_error")
                 and l.get("name") in registry.WRITES
             ]
             prior_replies = [
                 l.get("text", "")
-                for l in trace.lines()[:start]
+                for l in prior_lines
                 if l.get("type") == "reply"
             ]
             records = []
@@ -160,12 +366,15 @@ def _turn(session_id, text):
                     prior
                     + "\nCurrent records: "
                     + summary
-                    + " Pending drafts need your review; no automated confirmations or sends."
+                    + " Pending drafts need your review."
                 ).strip(),
                 "workflow_complete",
             )
         trace.progress("Reading the request and checking the travel records.")
         threads = call("list_threads", {})
+        from agent import memory_bridge
+        budget.memory_records = replay.operation("memory_read", {},
+                    lambda: memory_bridge.recall(threads["threads"], trace))
         trip_context = {}
         for thread in threads["threads"]:
             trip = call("find_trip_by_thread", {"thread_id": thread["thread_id"]})
@@ -181,6 +390,14 @@ def _turn(session_id, text):
                 "I could not identify the request reliably. Please name the traveller/thread and required action.",
                 "route_rejected",
             )
+        if replay.current():
+            replay.current().state["route"] = route
+            from agent.outside import verified_traveller
+            traveller = verified_traveller(route["thread_id"]) if route.get("thread_id") else None
+            replay.current().state["traveller_id"] = traveller["id"] if traveller else None
+            replay.current().flush()
+            read_only = route["intent"] in {"question", "passengers"}
+            replay.current().set_mode(runtime.switch("durability.read_only", default="exit") if read_only else "sync")
         case = {
             "trip": "routine",
             "passengers": "status",
@@ -195,9 +412,13 @@ def _turn(session_id, text):
             notice_thread = call("read_thread", {"thread_id": route["thread_id"]})
             if workflows.sensitive_correspondent(notice_thread):
                 case = "sensitive_notice"
+        if route["intent"] == "trip" and not route.get("depart_date"):
+            from agent import outside
+            return outside.ask(session_id, text, route, budget)
         if route["intent"] == "trip":
             prepared = workflows.trip_preflight(route, call,
-                allow_exception=runtime.switch("control.exception") == "workflow")
+                allow_exception=runtime.switch("control.exception") == "workflow",
+                memory_records=budget.memory_records)
             case = prepared["case"]
         path = runtime.switch("control." + case)
         trace.event("route", use_case=case, path=path, thread_id=route.get("thread_id"))
@@ -282,7 +503,7 @@ def _turn(session_id, text):
         # Preserve previous conversation text for M1 questions, with fresh tool access.
         history = [
             {"role": "assistant", "content": l.get("text", "")}
-            for l in trace.lines()[:start]
+            for l in prior_lines
             if l.get("type") == "reply"
         ][-4:]
         context = {
@@ -296,7 +517,9 @@ def _turn(session_id, text):
                 "read_thread", {"thread_id": route["thread_id"]}
             )
         messages = history + [{"role": "user", "content": json.dumps(context)}]
-        definitions = tools.definitions()
+        from agent.catalog import Catalog
+        catalog = Catalog(tools.definitions())
+        definitions = catalog.offered()
         strict_tools = {t["name"]: t for t in definitions if t.get("strict")}
         # The loop chooses a tool. Strict writes generate their executable arguments
         # in a separately metered single-tool request before registry dispatch.
@@ -305,6 +528,12 @@ def _turn(session_id, text):
             definitions = [t for t in definitions if t["name"] not in registry.WRITES]
         allowed = {t["name"] for t in definitions}
         while True:
+            definitions = catalog.offered()
+            if route["intent"] == "question":
+                definitions = [t for t in definitions if t["name"] not in registry.WRITES]
+            strict_tools = {t["name"]: t for t in definitions if t.get("strict")}
+            definitions = [{k: v for k,v in t.items() if k != "strict"} for t in definitions]
+            allowed = {t["name"] for t in definitions}
             response = budget.create(
                 system=SYSTEM, messages=messages, tools=definitions
             )
@@ -331,6 +560,9 @@ def _turn(session_id, text):
                     # Schema enforcement must never silently change effect identity.
                     if any(arguments.get(k) != c.input.get(k) for k in ("trip_id", "kind", "item_id")):
                         raise workflows.ToolFailure("Strict argument generation changed booking identity")
+                if c.name == "send":
+                    from sandbox.disclosure import disclose
+                    arguments = {**arguments, "text": disclose(arguments["text"])}
                 budget.tool()
                 count += 1
                 result = registry.dispatch(
@@ -343,6 +575,8 @@ def _turn(session_id, text):
                     budget=budget,
                     hook=lambda name, args: name in allowed,
                 )
+                if c.name == "search_tools" and not result.is_error:
+                    catalog.include(result.content)
                 results.append(
                     tool_result(c, json.dumps(result.content), result.is_error)
                 )
@@ -374,14 +608,29 @@ def _turn(session_id, text):
 
 
 def on_outside_reply(thread_id: str, text: str) -> Reply:
-    return Reply()  # M2 adds asking and waiting.
+    from agent import outside
+    from agent.durability import execution_lock
+    session_id = runtime.current_session() or outside.scope()
+    with _lock(session_id), execution_lock("session:" + outside.scope(session_id)):
+        return outside.receive(thread_id, _execute)
 
 
 def pending_approvals() -> list[dict]:
-    return []
+    from agent.approvals import pending
+    return pending()
 
 
 def decide_approval(approval_id: str, approved: bool, note: str = "") -> Reply | None:
-    return Reply(
-        "M1 uses manual product-page confirmation; automated approvals arrive in M2."
-    )
+    from agent import approvals, control, replay
+    from agent.durability import execution_lock
+    body = approvals.decide(approval_id, approved, note)
+    session = body["session_id"]
+    with runtime.in_session(session):
+        with _lock(session), execution_lock("session:" + replay.scope(session)):
+            control.check(session)
+            saved = replay.saved(session)
+            if saved and saved["state"]["status"] in {"paused", "running"}:
+                control.update(session, clear_notice=True)
+                _release_hold(session, "resumed")
+                return _execute(session, saved["state"]["request"], resume=True)
+    return Reply("Approval decision recorded.")
