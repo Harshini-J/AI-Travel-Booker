@@ -369,6 +369,11 @@ no agent, model or tokens:
   where a continuation filled in the request's facts, so Pass 4's numbers come from the
   script (3 cases, `RouterStatsTest`). The README's "Run an experiment arm" names every
   M2 run and Pass 4's two arms, and says a prediction is pushed before its arms.
+- `docs/evidence/console/`: the four `make serve` sessions checked by hand (approval,
+  reply and trip; `/remember`; a later session reading it; the approval screen), on the
+  free model and labelled so, with an index of what each shows and the lines to read.
+  M2.md ends with an empty "Team and AI assistance" section, one heading per person,
+  for each to write their own lines.
 - `experiments/LEDGER.md` Pass 4 (`router.date_rule`), its prediction committed before
   its arms; a pilot pair run before it is named as a pilot, not as evidence. Result: 8
   of 9 against 4 of 9 on t08, t11 and t13; `router.date_rule` is now `stated`. Its
