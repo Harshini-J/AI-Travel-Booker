@@ -364,9 +364,21 @@ no agent, model or tokens:
   has none or the same airport twice). The first build's cause 2: Maya's "out of JFK and
   back to JFK" was read as JFK both ways and rejected. 11 cases in
   `tests/test_router_continuation.py`, one of them the fix removed.
+- `experiments/analysis/travel.py` prints the router's rules at work, from each run's
+  trace: runs where `router.date_rule` nulled a guessed date (and how often) and runs
+  where a continuation filled in the request's facts, so Pass 4's numbers come from the
+  script (3 cases, `RouterStatsTest`). The README's "Run an experiment arm" names every
+  M2 run and Pass 4's two arms, and says a prediction is pushed before its arms.
+- `docs/evidence/console/`: the four `make serve` sessions checked by hand (approval,
+  reply and trip; `/remember`; a later session reading it; the approval screen), on the
+  free model and labelled so, with an index of what each shows and the lines to read.
+  M2.md ends with an empty "Team and AI assistance" section, one heading per person,
+  for each to write their own lines.
 - `experiments/LEDGER.md` Pass 4 (`router.date_rule`), its prediction committed before
   its arms; a pilot pair run before it is named as a pilot, not as evidence. Result: 8
-  of 9 against 4 of 9 on t08, t11 and t13; `router.date_rule` is now `stated`.
+  of 9 against 4 of 9 on t08, t11 and t13; `router.date_rule` is now `stated`. Its
+  prediction's push time and first run time are in `docs/evidence/pass4-validation.json`;
+  the one failure is the router choosing MDW from the first message, a separate bug.
 - M2.md Part 4: the first build (`m2-build`, 27 of 39), its four causes of failure, the
   memory-off result (t09 3 of 3 to 0 of 3), the first failures run by run with their
   trace lines, and A's pass.
@@ -423,7 +435,7 @@ Limited:
 Not built yet: nothing of A's. s01's real score needs a paid run, and C's assembler and notes to
 improve on it. No paid run has been made for M2.
 
-Validation: 771 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
+Validation: 774 tests pass with B's merge, t11, t12, the recovery tests and the memory test (612 at A's first M2
 commit); `make check` passes all four.
 
 Reuse: no assignment code. Everything above was written for this project on the
