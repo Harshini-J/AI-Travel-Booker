@@ -53,7 +53,8 @@ def run(program, trace, budget=None):
                 if item["name"]=="send":
                     from sandbox.disclosure import disclose
                     args={**args,"text":disclose(args["text"])}
-                answer=registry.dispatch(item["name"],args,trace=trace,client=budget)
+                from agent import split as _split
+                answer=registry.dispatch(item["name"],args,trace=trace,client=budget,hook=_split.nested_hook())
                 packet={"error":answer.content} if answer.is_error else {"result":answer.content}
                 process.stdin.write(json.dumps(packet)+"\n");process.stdin.flush()
         finally:

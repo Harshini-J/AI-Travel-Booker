@@ -538,6 +538,10 @@ def _turn(session_id, text, prior_budget=None):
             context["untrusted_thread"] = notice_thread or call(
                 "read_thread", {"thread_id": route["thread_id"]}
             )
+        if runtime.switch("topology", default="single") == "split":
+            from agent import split
+            return split.run(text=text, route=route, context=context, budget=budget, trace=trace,
+                             finish=finish, actions=actions, count=[count])
         messages = history + [{"role": "user", "content": json.dumps(context)}]
         from agent.catalog import Catalog
         catalog = Catalog(tools.definitions())
