@@ -111,7 +111,7 @@ topology:
   setting: single
   values: [single]
   added: 2026-11-18
-  about: One agent. The split is built on the branch m2-split (the same switch there takes single | split); this value changes only if a matched-budget pass favours the split. Lecture 6, slide 49.
+  about: One agent. The split, a coordinator with a reader and a drafter divided by tool surface, is unmerged on the branch m2-split, last commit tagged m2-split-final; there the same switch takes single | split. The gates say one agent (decisions/0006-topology.md), so this changes only if a matched-budget pass measured from that tag favours the split. Lecture 6, slide 49.
 
 escalation:
   memory_contradiction:

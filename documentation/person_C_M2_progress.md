@@ -2,7 +2,7 @@
 
 Tracks each step of `person_C_M2.md`. Update it with every change. The M1 log is `person_C_progress.md` and stays as it was.
 
-Last updated: 2026-11-18 (steps 2 to 16 done; 371 related tests, 2 known failures; phase 3 not committed yet)
+Last updated: 2026-11-18 (steps 2 to 21 done; split on m2-split tagged and pushed; Part 4 (the pass, the final steps) open)
 
 **Status values:** Done, Partial, In progress, Not started, Blocked.
 **Depends on:** who must deliver first. **Needed by:** who is waiting on this step.
@@ -60,11 +60,11 @@ Last updated: 2026-11-18 (steps 2 to 16 done; 371 related tests, 2 known failure
 
 | # | Step | Description | Status | Depends on | Needed by |
 |---|---|---|---|---|---|
-| 17 | Inventory and sketch | "Would these ever need to talk mid-task?", a row per pair of components, Mermaid sketch. Written first. | Not started | C | Step 18 |
-| 18 | Four gates per component | In order, evidence per gate, a decision-table row per component; Assignment 6 multiplier. | Not started | Step 17 | Steps 19, 20 |
-| 19 | Build `m2-split` | Coordinator and at least two roles by tool surface; JSON-schema return contract; end-state check; one trace with parent IDs; shared budget; `topology` switch; tests. | Not started | Part 2 on main (Steps 12, 13) | Part 4 |
-| 20 | `decisions/0006-topology.md` | Verdicts, tests, decision, reopening condition, rejected alternative, spend check. | Not started | Steps 18, 19 | Write-up |
-| 21 | Merge or tag | Merge only on a favourable matched-budget pass; otherwise tag `m2-split-final` and add `topology` (single) to `switches.yaml` on main. | Not started | Steps 19, 20, Part 4 | Final |
+| 17 | Inventory and sketch | Written in M2.md Part 3 (inventory of seven pairs, Mermaid sketch). The critique pair is full (a round per draft): it stays with the executor. | Done | C | Step 18 |
+| 18 | Four gates per component | Written in M2.md Part 3 and `decisions/0006-topology.md`: every component fails a gate (gate 3 for all but the critique, which fails gate 1). Assignment 6 cited (0.50x single, 0.30x batch; matched budget 12 of 18 against 12 of 18). Tool bill: reader 19 definitions 5,011 tokens, drafter 9 definitions 3,515, one agent's deferred ten 2,917 (class-weighted estimates). | Done | Step 17 | Steps 19, 20 |
+| 19 | Build `m2-split` | Built on `m2-split` (from main at 5f448b7, commit 55ddb78): `agent/split.py`, `tests/fake_split.py`, `tests/test_split.py` (15 pass). Coordinator is code; reader read-only, drafter writes (never send); same registry, hook, keys and one shared budget; JSON-schema return contract; end-state check from the sandbox; one trace with parent IDs and tokens per agent. Every task file runs end to end under split on the free model. Limits: the roles skip strict argument generation for draft_booking; free scripted model only, no paid split run. | Done | Part 2 on main (Steps 12, 13) | Part 4 |
+| 20 | `decisions/0006-topology.md` | `decisions/0006-topology.md` written and on main (gates, Assignment 6, tests, reopening condition, rejected alternative, losses, spend check): decision one agent. | Done | Steps 18, 19 | Write-up |
+| 21 | Merge or tag | Not merged: `m2-split-final` tagged at 55ddb78 and pushed with the branch; `switches.yaml` on main has `topology: {setting: single, values: [single]}` with `about:` naming the tag. | Done | Steps 19, 20, Part 4 | Final |
 
 ---
 
@@ -119,3 +119,4 @@ Last updated: 2026-11-18 (steps 2 to 16 done; 371 related tests, 2 known failure
 - 2026-11-18 (work, night): steps 10 and 11 written in `M2.md`. Facts checked in code: `WRITES` = create_trip, draft_booking, request_cancellation, draft_message, send; the rebook plan's surface has no request_cancellation or send; the exception plan runs only under `control.exception=agent` (the default is workflow since Pass 2); nothing resumes a run at start-up. Open with the team: the question is not a plan step (see step 10).
 - 2026-11-18 (work, late): phase 3. Built `agent/escalation.py`, `agent/plan_review.py`, tests (6 + 9, all pass), wrote the Part 2 section and C's decision-table block in M2.md and my CHANGES.md entry. Found while checking my own claims: a draft holds no seat, so the escalation is justified as a contradiction with a stated fact, not as an irreversible write. Still to do: the classifier fix (step 14), `approval.rebook=plan` in switches.yaml, the regression run's result, and a note to Jess about the touched files.
 - 2026-11-18 (work, night): phase 3 finished. Classifier fix coded (`control.kind_of`), `approval.rebook=plan` set, CONTRACTS 4.3.4 to 4.3.5 updated. Regression run, 23 test files, 371 tests, 23.6 minutes: all pass except the two `test_m2_execution` mid-task add and replace cases, which fail identically on clean main (`entered.wait(5)` at line 146, before any message is sent). Consequence to remember: the service-level mid-task add/replace path is not covered by a passing test in this environment; my classifier change is covered by `test_message_kinds` only. `make check` passes. Not committed. Open: the split (Part 3, steps 17 to 21), the pass (Part 4), and telling Jess which of her files I touched.
+- 2026-11-18 (work, late night): Part 3. Built the split on `m2-split` (15 tests), wrote the inventory, gates and record, tagged `m2-split-final` and pushed (user). Main: spliced Part 3 and the C build table into M2.md, CONTRACTS 4.3.6, my team lines, CHANGES.md, and named the tag in `topology`'s about. Caught my own mistake: my first topology edit deleted the escalation switches (make check counted 28 not 30); restored before the commit. Finding for the record: each role's static tool surface costs more definitions than one agent's deferred surface. Open: Part 4 (a pass, the first-failures rows, the final steps), AI-assistance line (the user's), telling Jess.

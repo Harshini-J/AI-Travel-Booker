@@ -1392,6 +1392,14 @@ widens it). `context_budget` is B's entry, owned by C.
 - `control.kind_of(text)` is the one place a mid-task message is classified `add`, `replace` or `queue`. A slash command is
   what it says; a message ending in `?` queues; the lexical rules follow. The inbox bound (20) and the rest are B's.
 
-#### 4.3.6 Still to write here
+#### 4.3.6 The split's return contract (C; code on `m2-split`, tag `m2-split-final`, unmerged)
 
-The split's return contract (Part 3), added before its code is merged.
+A coordinator (code) briefs a `reader` (read tools only, 19 definitions) and a `drafter` (write tools, never `send`, 9
+definitions) in turn. Each role ends by calling `return_result(status, result, not_searched, could_not_determine)`.
+Code builds the recorded return and validates it against `RETURN_SCHEMA` (`agent/split.py`): `role` (reader or
+drafter), `status` (`found`, `candidate`, `out_of_budget`), `result` (object), `searched` and `wrote` (from the
+role's own tool calls), `not_searched`, `spent` (`model_calls`, `tool_calls`, `tokens`, from the meter) and
+`could_not_determine`. A return that breaks the schema is rejected, traced as `return_rejected`, and the run ends
+`return_rejected`; a role that never returns is recorded `out_of_budget` by the coordinator. Trace lines: `agent_span`
+(`agent`, `parent`, `role`, `phase`, `tools`, `definition_tokens`), `agent_return`, `return_rejected`,
+`end_state_check`. `topology: single | split` on the branch; `single` on `main`.

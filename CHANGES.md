@@ -516,6 +516,10 @@ sections; free scripted checks and real subprocess kills verified behavior.
 - Switches, all with `added: 2026-11-18`: `notes.console`, `compaction_threshold`, `approval.rebook`,
   `approval.exception`, `topology`, `escalation.memory_contradiction`, `escalation.daily_cap`.
 - The agent line's wording in `sandbox/disclosure.py` (an AI wrote it, not a person, and how to reach one).
+- The split, on the branch `m2-split` (last commit tagged `m2-split-final`, unmerged): `agent/split.py`, a coordinator in
+  code and a reader and a drafter divided by tool surface, a validated return contract, an end-state check, one trace
+  with parent IDs, `topology: single | split`; `tests/test_split.py`, `tests/fake_split.py`. The gates say one agent
+  (`decisions/0006-topology.md`), so `main` keeps `topology: single` only.
 - CONTRACTS 4.3; my sections of `docs/milestones/M2.md`; tests: `test_context`, `test_context_wiring`,
   `test_session_record`, `test_plan_review`, `test_escalation`.
 
