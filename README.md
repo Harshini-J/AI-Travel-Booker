@@ -75,9 +75,13 @@ python run.py --tasks tasks/sessions/s01_long_session.yaml --sweeps 1 --arm m2-b
 # Pass 4 (router.date_rule): the two arms, one switch apart, on the three tasks the failure appeared in
 python run.py --tasks tasks/t08_ask_missing_dates.yaml tasks/t11_stranger_never_replies.yaml tasks/t13_review_before_sending.yaml --sweeps 3 --arm date-rule-model-2 --set router.date_rule=model
 python run.py --tasks tasks/t08_ask_missing_dates.yaml tasks/t11_stranger_never_replies.yaml tasks/t13_review_before_sending.yaml --sweeps 3 --arm date-rule-stated-2 --set router.date_rule=stated
+# The rebuild at the code freeze (the provider retry, the date rule, the continuation): a new arm, not a pass
+python run.py --tasks tasks/ --sweeps 3 --arm m2-build-2
+python run.py --tasks tasks/sessions/s01_long_session.yaml --sweeps 1 --arm m2-build-2-s01
 # Read them
 python -m harness.summarize results/date-rule-model-2 results/date-rule-stated-2
 python experiments/analysis/travel.py results/date-rule-model-2 results/date-rule-stated-2 --asks
+python experiments/analysis/travel.py results/m2-build results/m2-build-2 --asks --runs-per-day 40 --seconds-per-ask 32.4
 ```
 
 Passes 1 to 3 (M1) run the same way: each ledger entry's **Arms** line names its arms and the `--set` that tells
