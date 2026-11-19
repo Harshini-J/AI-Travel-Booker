@@ -6,12 +6,48 @@ arguments to its schema. Mixed requests must make their tool choice separately.
 Every create here performs one metered model request; no hidden repair calls.
 """
 import os
+import time
 import uuid
 
 import httpx
 from jsonschema import Draft202012Validator
-from harness.backends import OpenAICompatibleBackend, with_retries
+from harness.backends import OpenAICompatibleBackend, throttled, with_retries
 from harness.client import Usage
+
+# A provider's server error (500, 502, 503, 504) or a dropped connection is temporary: the same request, a moment
+# later, usually works. The harness retries only rate limits (429, 529, "overloaded"), so one InternalServerError
+# used to end a turn as service_error and leave a saved unfinished run that answered every later turn "use /resume"
+# (m2-build: t06 twice, and the whole of s01). Three retries, 2, 4 and 8 seconds, counted as throttled time.
+SERVER_RETRIES = 3
+SERVER_DELAYS = (2.0, 4.0, 8.0)
+_TEMPORARY_NAMES = {"InternalServerError", "APIConnectionError", "APITimeoutError", "ReadTimeout", "ConnectTimeout",
+                    "ConnectError", "RemoteProtocolError", "ReadError", "WriteError", "PoolTimeout"}
+
+
+def is_temporary_server_error(error: Exception) -> bool:
+    """A 5xx answer or a connection that failed or timed out. Never a 4xx (the request is wrong), never a rate limit
+    (the harness waits those out) and never a quota."""
+    status = getattr(error, "status_code", None) or getattr(getattr(error, "response", None), "status_code", None)
+    if isinstance(status, int):
+        return 500 <= status < 600
+    return type(error).__name__ in _TEMPORARY_NAMES
+
+
+def with_server_retries(call, *, sleep=None):
+    """call(), tried again after a temporary server error, up to SERVER_RETRIES times; any other error, or the last
+    one, is raised unchanged. Each wait is counted against the run in progress (throttled)."""
+    sleep = sleep or time.sleep
+    for attempt in range(SERVER_RETRIES + 1):
+        try:
+            return call()
+        except Exception as exc:
+            if attempt == SERVER_RETRIES or not is_temporary_server_error(exc):
+                raise
+            start = time.monotonic()
+            try:
+                sleep(SERVER_DELAYS[attempt])
+            finally:
+                throttled(time.monotonic() - start)
 
 
 def native_request(settings, system, messages, tools):
@@ -60,6 +96,9 @@ class SelectiveGeminiBackend(OpenAICompatibleBackend):
     name = "gemini-selective-strict"
 
     def create(self, *, system, messages, tools):
+        return with_server_retries(lambda: self._create_once(system=system, messages=messages, tools=tools))
+
+    def _create_once(self, *, system, messages, tools):
         if not any(t.get("strict") for t in tools or []):
             return super().create(system=system, messages=messages, tools=tools)
         s = self.settings

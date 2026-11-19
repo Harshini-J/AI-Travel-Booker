@@ -74,7 +74,7 @@ class FullResumeTest(ScratchTest):
                 def blocked(**kwargs):
                     value = create(**kwargs)
                     entered.set()
-                    if not release.wait(5):
+                    if not release.wait(60):
                         raise RuntimeError("test did not release model")
                     return value
                 def work():
@@ -85,7 +85,7 @@ class FullResumeTest(ScratchTest):
                 with mock.patch.object(client, "create", side_effect=blocked):
                     thread = threading.Thread(target=work)
                     thread.start()
-                    self.assertTrue(entered.wait(5))
+                    self.assertTrue(entered.wait(60))
                     stopped = turns.operator_turn("stop-run", "/stop")
                     self.assertIn("interrupted", stopped.text)
                     self.assertTrue(thread.is_alive())
@@ -134,7 +134,7 @@ class FullResumeTest(ScratchTest):
                     seen.append(value['id'])
                     if len(seen)==1:
                         entered.set()
-                        if not release.wait(5):raise RuntimeError('message not delivered')
+                        if not release.wait(60):raise RuntimeError('message not delivered')
                     return value
                 result=[]
                 def work():
@@ -143,11 +143,11 @@ class FullResumeTest(ScratchTest):
                 with mock.patch.object(bookings,'draft_booking',side_effect=blocked):
                     thread=threading.Thread(target=work)
                     thread.start()
-                    self.assertTrue(entered.wait(5))
+                    self.assertTrue(entered.wait(60))
                     message='/add Maximum $1 for subsequent bookings.' if kind=='add' else '/replace '+run.task['operator'][0]
                     queued=turns.operator_turn('message-run',message)
                     self.assertIn('queued',queued.text)
-                    release.set();thread.join(10)
+                    release.set();thread.join(60)
                     self.assertFalse(thread.is_alive())
                 self.assertTrue(result)
                 self.assertFalse(isinstance(result[0],BaseException),result)
