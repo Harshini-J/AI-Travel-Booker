@@ -110,6 +110,28 @@ class CompactionTests(unittest.TestCase):
                  for b in m["content"] if b.get("type") == "tool_result"]
         self.assertEqual(pairs, ["c1", "c2", "c3"])                  # every call still has its result
 
+    def test_the_current_runs_tool_results_survive_the_threshold(self):
+        # t10: a turn adding up page after page must not lose the pages it already read.
+        msgs = [{"role": "user", "content": "List every booking."}]
+        for i in range(1, 6):
+            msgs += tool_turn(i, 2000)
+        result, trace = run(messages=msgs, budget=16000, threshold=1500)
+        kept = [b["content"] for m in result["messages"] if isinstance(m["content"], list)
+                for b in m["content"] if b.get("type") == "tool_result"]
+        self.assertEqual(kept, ["x" * 2000] * 5)
+        self.assertFalse([o for o in result["omitted"] if o["what"] == "tool_result"])
+
+    def test_only_the_budget_clears_the_current_runs_results_and_never_the_latest(self):
+        msgs = [{"role": "user", "content": "List every booking."}]
+        for i in range(1, 6):
+            msgs += tool_turn(i, 8000)
+        result, _ = run(messages=msgs, budget=8000, threshold=1500)
+        results = [b["content"] for m in result["messages"] if isinstance(m["content"], list)
+                   for b in m["content"] if b.get("type") == "tool_result"]
+        self.assertEqual(results[-1], "x" * 8000)
+        self.assertTrue(results[0].startswith("[cleared"))
+        self.assertTrue(all(o["why"] == "cleared over budget" for o in result["omitted"] if o["what"] == "tool_result"))
+
     def test_the_notes_come_through_compaction_unchanged(self):
         notes = ["run 1: waiting for Maya (thread SYN-thread-0004)", "run 2: done, 3 bookings pending"]
         result, trace = run(messages=self.long_session(), notes=notes, threshold=500)

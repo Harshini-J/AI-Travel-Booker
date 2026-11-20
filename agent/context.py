@@ -13,7 +13,7 @@ The rule, first kept to last dropped:
     4. Older turns, newest kept longest.
 
 When the call is over `compaction_threshold`, or over the budget, shorten in this order, and
-stop as soon as it fits: clear older tool results (their call IDs stay, no model call); replace
+stop as soon as it fits: clear tool results from earlier turns (their call IDs stay, no model call); replace
 the older turns with a one-line-per-turn summary; drop what is left of the older turns; drop
 notes, oldest first; drop memory records, oldest first. A tool call and its results go in
 together or not at all. If the mandatory pieces alone exceed the budget, raise
@@ -178,9 +178,10 @@ def assemble_context(*, purpose, system, messages, tools, memory, notes, budget,
 
     if total > limit:
         compacted = True
-        # 1. Clear older tool results: no model call, rewrites no wording.
+        # 1. Clear tool results from earlier turns: no model call, rewrites no wording. The current run's own
+        #    results are not touched here: a turn that is still adding them up (t10's page_bookings) would lose
+        #    them and start again.
         history = _clear_tool_results(history, len(history), omitted, "cleared by compaction")
-        current = _clear_tool_results(current, latest, omitted, "cleared by compaction")
         if not fits():
             # 2. Summarize the older turns, keep the recent ones word for word.
             if len(history) > KEEP_RECENT:
@@ -200,6 +201,9 @@ def assemble_context(*, purpose, system, messages, tools, memory, notes, budget,
         while mem and not fits(budget):
             gone = mem.pop()
             omitted.append({"what": "memory", "id": gone.get("id"), "tokens": tokens(gone), "why": "dropped over budget"})
+        # 5. Last resort, the budget only: the current run's older tool results, before the latest exchange.
+        if not fits(budget):
+            current = _clear_tool_results(current, latest, omitted, "cleared over budget")
         sys_text, msgs, total = build()
 
     if total > budget:
