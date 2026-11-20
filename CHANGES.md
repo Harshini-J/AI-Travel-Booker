@@ -590,3 +590,13 @@ date right after the schema check, under either `router.date_rule`, and traces `
 `tests/test_router_dates.py`. Agreed by the group after the freeze; no switch, task or measured result
 changed. No paid runs. No Assignment/course code copied. Claude Code wrote the fix and tests at Harshini's
 direction.
+
+
+## M2 Pass 5 results (2026-11-20, Jess)
+
+Ran deferred then all on exactly 35c5c88, t04/t06, three sweeps per arm, all records dirty=false.
+Saved twelve records and traces, reproducible validation, the completed ledger and M2.md table/discussion.
+Deferred passed 5/6, all 6/6; the original two-pass threshold was not met, so deferred remains the default.
+Total measured cost $0.080008. No runtime or switch changes; the team's later compaction fix and final
+build remain separate. No Assignment/course code copied. Codex ran and analysed the comparison and
+drafted the report at Jess's request; no separate manual test or final-build run is claimed.

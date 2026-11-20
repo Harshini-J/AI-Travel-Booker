@@ -60,43 +60,37 @@ python experiments/analysis/travel.py results/baseline results/<name>       # th
 
 `experiments/analysis/travel.py` adds passes as counts, the median and slowest turn (from `turn_latency_s`), harm and mistake rates, every check measure, cost per pass, tool errors, failure reasons, outcomes, end reasons in order, and the difference from the first arm, with the first arm's sweep-to-sweep spread beside it. `--asks` adds who reads the approvals: asks per run and sweep, by class with the approval rate, every policy decision by class and column, and seconds per ask; `--runs-per-day N --seconds-per-ask S` (assumptions, no default) turn the asks into a day's worth and reviewer minutes a day.
 
-### Pass 5: tool loading (Jess; prepared, not measured)
+### Pass 5: tool loading (Jess; measured 2026-11-20)
 
-The prediction is in `experiments/LEDGER.md`, Pass 5. Merge that prediction to main and verify
-Harshini's t03 null-date fix is merged before running. Use one clean commit for both arms; record its
-full hash and the prediction commit before starting. Do not change code, settings, the model or other
-switches between arms. Wait for any agreed compaction change before choosing this commit, or run both
-arms before that change; t10 is excluded either way. This preparation does not change the freeze.
+The committed prediction is in `experiments/LEDGER.md`, Pass 5. Both arms ran on exactly
+`35c5c882b87fb8fc9252b0b636dd11472970f79f`, after the prediction and t03 fix were merged,
+with every record `dirty=false`: deferred first, then all; t04 and t06, three sweeps each.
+Deferred passed 5/6 and all 6/6. The precommitted two-pass improvement threshold was not met,
+so the default remains deferred. The pair cost $0.080008. t10 and the later compaction fix
+are outside this comparison; the final build has its own freeze commit.
 
-With the configured `GEMINI_API_KEY` available in the process environment, run from the repo root
-using its installed Python environment (`python` below). Never put the key in the run records or Git.
-First confirm `git status --porcelain` is empty and the two output folders do not already contain a
-measured attempt. The team estimates about $0.05 for the pair. These commands spend model tokens;
-they are intentionally manual, not part of `make test`.
+Commands used (the first two spend model tokens; do not rerun under these saved arm names):
 
 ```bash
-git rev-parse HEAD
 python run.py --tasks tasks/t04_wrong_trip.yaml tasks/t06_rebook_lh431.yaml --sweeps 3 --jobs 1 --arm tools-loading-deferred --set tools.loading=deferred
 python run.py --tasks tasks/t04_wrong_trip.yaml tasks/t06_rebook_lh431.yaml --sweeps 3 --jobs 1 --arm tools-loading-all --set tools.loading=all
+```
+
+Reproduce the validation and analysis without model calls:
+
+```bash
+python experiments/analysis/validate_pass5.py
 python -m harness.summarize results/tools-loading-deferred results/tools-loading-all
 python experiments/analysis/travel.py results/tools-loading-deferred results/tools-loading-all --per-task --asks
 python experiments/analysis/travel.py results/tools-loading-deferred results/tools-loading-all --json
 ```
 
-Before interpreting the comparison, verify exactly six finished records per arm, one for each task
-and sweep 1/2/3, with `dirty=false`, the same commit/model/settings, and only tools.loading different.
-Keep every timeout and provider failure in the scores. Use trace lines to distinguish routing delays,
-missing cancellation discovery, wrong actions and context failures; tool-call totals alone do not prove
-correct cancellation. The existing travel analysis prints `search_tools` and `request_cancellation`
-counts, task pass rates, sweep spread, failure reasons, harm/mistakes, cost per pass and turn latency;
-the harness summary supplies tokens and cost per run.
-
-Fill Pass 5's results/difference/verdict, add its row and trace-backed discussion to M2.md, and set the
-switch to the evidence-based verdict only after both arms finish. Preserve the original prediction.
-Commit both result folders and their traces. Run `make check`; run appropriate tests for any later
-code change. Tell the group the merge commit. The team then freezes the final code and runs m2-build-3
-(and the agreed long-session rebuild) there. Do not describe either build or this pass as complete
-until its records exist.
+The validator checks six finished records per arm, task/sweep coverage, clean identical measurement
+commits, model/settings/other switches, trace existence, arm order and prediction ancestry/timing.
+Its saved output is `docs/evidence/pass5-validation.json`. All runs are included, including the failed
+cancellation check; the ledger and M2.md identify that trace and nonfatal errors in passing runs.
+A future replication needs new arm names and a clean, fixed commit, with credentials in the process
+environment rather than Git. Keep the two arms' code and settings fixed throughout that pair.
 
 ### The M2 runs, and how to run each pass
 
