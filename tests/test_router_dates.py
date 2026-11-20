@@ -131,6 +131,21 @@ class ExtractTest(ScratchTest):
                 out, _ = self.run_route("stated", "Handle it.", [("T1", "nothing dated here")], intent=intent)
                 self.assertEqual(out["depart_date"], "2026-12-01")
 
+    def test_a_null_string_return_is_a_one_way_trip(self):
+        """m2-build-2 t03, all three sweeps: the model wrote return_date as the string "null", the rule found no
+        "null" stated and nulled Nov 12 too, so the agent asked for dates it had been given."""
+        for blank in ("null", "None", ""):
+            with self.subTest(blank=blank):
+                out, trace = self.run_route("stated", "Handle it.", [("T1", "One way on Nov 12.")], "2026-11-12", blank)
+                self.assertEqual((out["depart_date"], out["return_date"]), ("2026-11-12", None))
+                trace.event.assert_any_call("route_no_date", fields=["return_date"])
+                trace.event.assert_any_call("route_dates", rule="stated", depart_date="2026-11-12", return_date=None,
+                                            stated=True, nulled=False)
+
+    def test_a_null_string_is_no_date_under_the_model_rule_too(self):
+        out, _ = self.run_route("model", "Handle it.", [("T1", "next month")], "null", "null")
+        self.assertEqual((out["depart_date"], out["return_date"]), (None, None))
+
     def test_a_route_with_no_date_is_untouched(self):
         out, trace = self.run_route("stated", "Handle it.", [("T1", "next month")], depart=None, back=None)
         self.assertEqual(out["depart_date"], None)
