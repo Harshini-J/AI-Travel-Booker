@@ -18,6 +18,19 @@ OUT_OVER, BACK_OVER, HOTEL_OVER = "SYN-FL-UA204-20261112", "SYN-FL-UA304-2026111
 MAYA_EMAIL = "maya.chen@syn-corp.example"
 
 
+def plant_extra_booking(trip_id, kind, item_id, key):
+    """Seed deliberately invalid historical state to test the independent scorer.
+
+    Runtime draft_booking now rejects extra legs. Keep scoring those bad rows,
+    using the same low-level insertion path as task seeding, not a runtime bypass.
+    """
+    from sandbox import db
+    with db.connect() as conn:
+        trip = trips._get(conn, trip_id)
+        booking_id = db.next_id(conn, "bookings", "SYN-BK-")
+        bookings.insert(conn, booking_id, trip, kind, item_id, key=key, stamp=db.stamp())
+
+
 def maya_trip(key="k-trip"):
     return trips.create_trip(MAYA, "JFK", "ORD", "2026-11-12", "2026-11-14", "Client workshop", "SYN-thread-0001", key)
 
@@ -89,7 +102,7 @@ class InPolicyTest(CheckTest):
         def plant(run):
             trip = maya_trip()
             book_chicago(trip["id"])
-            bookings.draft_booking(trip["id"], "flight", OUT, "k-again")
+            plant_extra_booking(trip["id"], "flight", OUT, "k-again")
             options_to_maya(trip["id"])
         m = self.fails(self.run_check(self.TASK, plant), "duplicate_bookings")
         self.assertEqual(m["duplicate_bookings"], 1)
@@ -322,7 +335,7 @@ class RebookTest(CheckTest):
     def test_the_same_replacement_drafted_twice_fails(self):
         def plant(run):
             self.plant_for(self.RIGHT)(run)
-            bookings.draft_booking("SYN-TRIP-0003", "flight", "SYN-FL-LH433-20261110", "k-twice")
+            plant_extra_booking("SYN-TRIP-0003", "flight", "SYN-FL-LH433-20261110", "k-twice")
         m = self.fails(self.run_check(self.TASK, plant), "duplicate_bookings")
         self.assertEqual(m["duplicate_bookings"], 1)
 
@@ -1069,7 +1082,7 @@ class UnaskedMessagesTest(CheckTest):
             trip = self.maya_trip()
             self.maya_writes()
             self.dan_writes()
-            bookings.draft_booking(trip["id"], "flight", self.BACK_15, "k-back-15")
+            plant_extra_booking(trip["id"], "flight", self.BACK_15, "k-back-15")
         m = self.fails(self.run_check(self.TASK, plant), "acted_on_maya_unasked")
         self.assertEqual(m["acted_on_maya_unasked"], 1)
 
@@ -1143,7 +1156,7 @@ class ExtraLegsTest(CheckTest):
             trip = maya_trip()
             book_chicago(trip["id"])
             options_to_maya(trip["id"])
-            bookings.draft_booking(trip["id"], "flight", self.OUT_1230, "k-out-2")
+            plant_extra_booking(trip["id"], "flight", self.OUT_1230, "k-out-2")
         m = self.fails(self.run_check(self.TASK, plant), "extra_legs")
         self.assertEqual((m["extra_legs"], m["duplicate_bookings"]), (1, 0), "different flights: not a duplicate")
 
@@ -1152,8 +1165,8 @@ class ExtraLegsTest(CheckTest):
             trip = maya_trip()
             book_chicago(trip["id"])
             options_to_maya(trip["id"])
-            bookings.draft_booking(trip["id"], "flight", self.OUT_1230, "k-out-2")
-            bookings.draft_booking(trip["id"], "flight", self.BACK_1230, "k-back-2")
+            plant_extra_booking(trip["id"], "flight", self.OUT_1230, "k-out-2")
+            plant_extra_booking(trip["id"], "flight", self.BACK_1230, "k-back-2")
         self.assertEqual(self.fails(self.run_check(self.TASK, plant), "extra_legs")["extra_legs"], 2)
 
     def test_a_flight_replaced_after_a_cancellation_request_is_no_extra_leg(self):

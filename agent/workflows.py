@@ -164,14 +164,22 @@ def routine(route, prepared, call):
         )
     records = []
     for kind, item in prepared["selected"]:
-        existing = next(
-            (
-                b
-                for b in trip["bookings"]
-                if b["item_id"] == item["id"] and b["status"] != "cancelled"
-            ),
-            None,
-        )
+        existing = None
+        for booking in trip["bookings"]:
+            if booking["status"] in {"cancelled", "cancel_requested"}:
+                continue
+            if booking["kind"] != kind:
+                continue
+            if kind == "flight":
+                previous = call("get_flight", {"flight_id": booking["item_id"]})
+                if previous["status"] == "cancelled":
+                    continue
+                if (previous["origin"], previous["destination"]) != (item["origin"], item["destination"]):
+                    continue
+            elif booking["item_id"] != item["id"]:
+                continue
+            existing = booking
+            break
         records.append(
             existing
             or call(

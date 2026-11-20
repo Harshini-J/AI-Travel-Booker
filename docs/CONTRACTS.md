@@ -1403,3 +1403,28 @@ role's own tool calls), `not_searched`, `spent` (`model_calls`, `tool_calls`, `t
 `return_rejected`; a role that never returns is recorded `out_of_budget` by the coordinator. Trace lines: `agent_span`
 (`agent`, `parent`, `role`, `phase`, `tools`, `definition_tokens`), `agent_return`, `return_rejected`,
 `end_state_check`. `topology: single | split` on the branch; `single` on `main`.
+
+
+### 4.4 B runtime follow-up: waits, notifications and live legs (2026-11-19)
+
+- `agent.service.refresh_expired_waits()` is a UI maintenance entry point. It scans outside checkpoints
+  in the current state directory under nonblocking session locks, writes idempotent `outside_reply_expired`
+  holds and checkpoint state, and returns known inactive thread IDs for the queue to omit from active waits.
+  `/queue` and `/notifications` call it; open app pages poll `/notifications` every three seconds. There is
+  no model call or automatic resume. Closed-app deadlines reconcile on the next refresh. The queue row is
+  written before the held checkpoint, so a restart can retry an interrupted update. `/resume` clears the
+  expiry reason and renews the deadline; cancel/resume release the existing scope-keyed hold.
+- `sandbox.notifications` owns `operator_notifications` in travel.sqlite3: message_id (primary key),
+  thread_id, session_id, unread/read status, created_at. The service records unmatched/held outside replies
+  using persisted channel message IDs, with INSERT OR IGNORE for redelivery. Queue items have
+  kind=outside_message and a fixed-text summary. POST `/notifications/acknowledge` marks read without
+  executing the message. Polling provides a global in-app operator alert, including for new threads.
+  These are operator-facing records, never tools or inputs that authorize the model to act.
+- `sandbox.bookings.draft_booking` checks same-key recovery first, then enforces at most one live flight
+  per (trip_id, origin, destination) within BEGIN IMMEDIATE. Cancelled/cancel_requested bookings and
+  airline-cancelled flights are excluded, matching the checker. An occupied direction raises InvalidArgument
+  with the existing booking ID; it does not silently replace or cancel anything. Routine workflows reuse
+  an existing live leg by direction. Fixture seeding remains able to plant bad historical states for scoring.
+- Evidence: `tests/test_m2_runtime_gaps.py` covers restart/refresh, one hold, resume/cancel, alert persistence,
+  deduplication, acknowledgement without action, ordinary replies, changed search choice, concurrent drafts,
+  return-leg allowance, intentional replacement and the registry/program boundary.

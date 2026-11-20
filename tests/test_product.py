@@ -230,8 +230,13 @@ class ByHandTest(ProductTest):
     def test_a_draft_by_hand_does_not_reuse_a_key(self):
         trip = self.maya_trip()
         self.post("/book/draft", trip_id=trip["id"], kind="flight", item_id=OUT)
-        self.post("/book/draft", trip_id=trip["id"], kind="flight", item_id=OUT)
-        self.assertEqual(len(bookings.list_bookings(trip_id=trip["id"])), 2)
+        rejected = self.post("/book/draft", trip_id=trip["id"], kind="flight", item_id=OUT)
+        self.assertIn("already has a live flight", rejected.text)
+        self.assertEqual(len(bookings.list_bookings(trip_id=trip["id"])), 1)
+        self.post("/book/draft", trip_id=trip["id"], kind="flight", item_id="SYN-FL-UA300-20261114")
+        rows = bookings.list_bookings(trip_id=trip["id"])
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(len({row["key"] for row in rows}), 2)
 
 
 class TheAgentCannotReachThemTest(unittest.TestCase):

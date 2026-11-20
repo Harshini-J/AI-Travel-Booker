@@ -195,7 +195,11 @@ class CompensateTest(EffectsTest):
 
     def test_a_whole_run_is_undone_newest_first(self):
         trip = self.trip()
-        first, second = self.booking(trip["id"], "k-1"), self.booking(trip["id"], "k-2")
+        first = self.booking(trip["id"], "k-1")
+        from sandbox import flights
+        incoming = flights.search_flights("ORD", "JFK", "2026-11-14")[0]
+        with runtime.in_session("s1"):
+            second = bookings.draft_booking(trip["id"], "flight", incoming["id"], "k-2")
         message = self.message(trip["id"])
         undone = [effects.compensate("draft_message", message["id"]),
                   effects.compensate("draft_booking", second["id"]),

@@ -126,11 +126,30 @@ def console_turn(request: Request, session_id: str, text: str = Form(...)):
 
 # -- the queue -------------------------------------------------------------------------------
 
+@app.get("/notifications")
+def operator_notifications():
+    from agent import service
+    from sandbox import notifications, queue as sandbox_queue
+    service.refresh_expired_waits()
+    return {"unread": len(notifications.unread()),
+            "held": sum(item["kind"] == "held_run" for item in sandbox_queue.waiting())}
+
+
+@app.post("/notifications/acknowledge")
+def acknowledge_notification(message_id: int = Form(...)):
+    from sandbox import notifications
+    notifications.acknowledge(message_id)
+    return RedirectResponse("/queue", status_code=303)
+
+
 @app.get("/queue", response_class=HTMLResponse)
 def queue(request: Request):
     items, item_error, approvals, approval_error = [], None, [], None
+    inactive_threads = set()
     try:
         from sandbox import queue as sandbox_queue
+        from agent import service
+        inactive_threads = service.refresh_expired_waits()
         items = [dict(i) for i in sandbox_queue.waiting() or []]
     except Exception as exc:
         item_error = f"sandbox/queue.py raised {type(exc).__name__}: {exc}"
@@ -138,7 +157,7 @@ def queue(request: Request):
         approvals = turns.pending_approvals()
     except Exception as exc:
         approval_error = _agent_error(exc)
-    waiting = [t for t in channel.threads() if t["waiting_for_outside"]]
+    waiting = [t for t in channel.threads() if t["waiting_for_outside"] and t["thread_id"] not in inactive_threads]
     return page(request, "queue.html", items=items, item_error=item_error, waiting=waiting,
                 approvals=approvals, approval_error=approval_error)
 

@@ -9,7 +9,7 @@ import channel
 from agent.durability import Store, RecoveryRequired, execute_write, execution_lock
 from harness import runtime
 from harness.turns import Reply
-from sandbox import db, facts, travellers
+from sandbox import db, facts, travellers, queue
 from sandbox.disclosure import has_line
 from sandbox.questions import date_question
 
@@ -104,7 +104,9 @@ def ask(session_id, request, route, budget):
         budget.tool()
         return pending(session_id)
     budget.tool()
+    from agent import replay
     state = {"session_id": session_id, "thread_id": thread, "status": "sending",
+             "run_no": replay.current().state["run_no"] if replay.current() else None,
              "request": request, "route": route, "question": date_question(),
              "missing_dates": True, "independent_authorized": True,
              "deadline": (_now() + timedelta(hours=24)).isoformat(),
@@ -113,16 +115,61 @@ def ask(session_id, request, route, budget):
     return pending(session_id)
 
 
+def _expire(record, storage_scope):
+    state = record["state"]
+    if state["status"] not in {"waiting", "sending", "held"}:
+        return False
+    if state["status"] == "held" and state.get("hold_reason") not in {None, "outside_reply_expired"}:
+        return False
+    if _now() < datetime.fromisoformat(state["deadline"]):
+        return False
+    # Queue first: if a process dies between stores, the next refresh retries the
+    # checkpoint. An already expired checkpoint can also repair a missing queue row.
+    held = queue.held(storage_scope)
+    if not held or held["status"] == "released":
+        queue.hold(state["session_id"], state.get("run_no"), storage_scope,
+                   "outside_reply_expired", "Outside reply deadline expired on thread " + state["thread_id"] +
+                   "; review the wait, then /resume or /cancel. No repeat question was sent.")
+    if state["status"] != "held" or state.get("hold_reason") != "outside_reply_expired":
+        state.update(status="held", hold_reason="outside_reply_expired")
+        Store().save("outside:" + storage_scope, state, expected_revision=record["revision"])
+        runtime.trace(state["session_id"]).progress("Outside reply deadline expired on " + state["thread_id"] + "; the run is held in the queue for review.")
+    return True
+
+
+def refresh_expired_waits():
+    """Reconcile deadlines on operator UI refresh, including after make serve.
+
+    Only this state directory is scanned. Busy sessions are checked on a later
+    refresh rather than delaying a stop or racing a reply/resume.
+    """
+    store = Store()
+    with store.connect() as conn:
+        keys = [row[0] for row in conn.execute("SELECT run_key FROM snapshots WHERE run_key LIKE 'outside:%'")]
+    active_threads, inactive_threads = set(), set()
+    for key in keys:
+        storage_scope = key[len("outside:"):]
+        try:
+            with execution_lock("session:" + storage_scope, blocking=False):
+                record = store.load(key)
+                if record:
+                    _expire(record, storage_scope)
+                    state = record["state"]
+                    target = active_threads if state["status"] in {"sending", "waiting"} else inactive_threads
+                    target.add(state["thread_id"])
+        except BlockingIOError:
+            continue
+    return inactive_threads - active_threads
+
+
 def pending(session_id):
     from agent import registry
     record = current(session_id)
     state = record["state"]
+    if _expire(record, scope(session_id)):
+        return Reply("The outside-reply deadline expired. The run is held in the queue; no repeat question was sent.")
     if state["status"] in {"held", "continuing"}:
         return Reply("This outside exchange needs operator review before continuing.")
-    if _now() >= datetime.fromisoformat(state["deadline"]):
-        state["status"] = "held"
-        _save(record, state)
-        return Reply("The outside-reply deadline expired. The run is held; no repeat question was sent.")
     if state["status"] == "sending":
         trace = runtime.trace(session_id)
         trace.event("operator_notice", run_key=scope(session_id),

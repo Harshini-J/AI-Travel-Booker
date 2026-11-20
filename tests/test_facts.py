@@ -49,7 +49,7 @@ class PreviewTest(FactsTest):
         booking = bookings.draft_booking(trip["id"], "flight", OUT, "k-bk")
         cases = {
             "create_trip": self.TRIP_ARGS,
-            "draft_booking": dict(trip_id=trip["id"], kind="flight", item_id=OUT),
+            "draft_booking": dict(trip_id=trip["id"], kind="flight", item_id="SYN-FL-UA300-20261114"),
             "request_cancellation": dict(booking_id=booking["id"], reason="changed plans"),
             "draft_message": dict(kind="options", to_email=MAYA_EMAIL, body="Options.", trip_id=trip["id"]),
         }
