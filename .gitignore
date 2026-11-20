@@ -9,3 +9,6 @@ __pycache__/
 
 # Windows download metadata
 *:Zone.Identifier
+
+# Local reference material (Canvas pages, chat exports), not shared
+documentation/
