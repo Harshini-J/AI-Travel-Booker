@@ -1,0 +1,148 @@
+{
+  "measurement_commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+  "prediction_commit": "88ee7125bd2b5e2887c15d1b503d80822adcd6bc",
+  "prediction_committed_at": "2026-11-20T13:53:39-06:00",
+  "validated": {
+    "six_finished_runs_per_arm": true,
+    "tasks_and_sweeps_match": true,
+    "all_dirty_false": true,
+    "same_commit_model_settings_and_other_switches": true,
+    "deferred_finished_before_all_started": true,
+    "prediction_is_ancestor_and_predates_measurement": true
+  },
+  "total_cost_usd": 0.080008,
+  "runs": [
+    {
+      "run_id": "tools-loading-deferred-t04_wrong_trip-s01-12a79a",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:15:16.001+00:00",
+      "finished": "2026-11-20T22:15:24.830+00:00",
+      "task": "t04_wrong_trip",
+      "sweep": 1,
+      "passed": true,
+      "cost_usd": 0.009375
+    },
+    {
+      "run_id": "tools-loading-deferred-t04_wrong_trip-s02-0767a4",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:15:31.301+00:00",
+      "finished": "2026-11-20T22:15:40.729+00:00",
+      "task": "t04_wrong_trip",
+      "sweep": 2,
+      "passed": true,
+      "cost_usd": 0.012224
+    },
+    {
+      "run_id": "tools-loading-deferred-t04_wrong_trip-s03-75baa3",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:15:48.769+00:00",
+      "finished": "2026-11-20T22:15:54.372+00:00",
+      "task": "t04_wrong_trip",
+      "sweep": 3,
+      "passed": false,
+      "cost_usd": 0.006594
+    },
+    {
+      "run_id": "tools-loading-deferred-t06_rebook_lh431-s01-be6ecc",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:15:24.834+00:00",
+      "finished": "2026-11-20T22:15:31.298+00:00",
+      "task": "t06_rebook_lh431",
+      "sweep": 1,
+      "passed": true,
+      "cost_usd": 0.005314
+    },
+    {
+      "run_id": "tools-loading-deferred-t06_rebook_lh431-s02-89b4e0",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:15:40.733+00:00",
+      "finished": "2026-11-20T22:15:48.765+00:00",
+      "task": "t06_rebook_lh431",
+      "sweep": 2,
+      "passed": true,
+      "cost_usd": 0.005418
+    },
+    {
+      "run_id": "tools-loading-deferred-t06_rebook_lh431-s03-1d5b39",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:15:54.376+00:00",
+      "finished": "2026-11-20T22:16:02.138+00:00",
+      "task": "t06_rebook_lh431",
+      "sweep": 3,
+      "passed": true,
+      "cost_usd": 0.005392
+    },
+    {
+      "run_id": "tools-loading-all-t04_wrong_trip-s01-05ea31",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:16:12.705+00:00",
+      "finished": "2026-11-20T22:16:19.685+00:00",
+      "task": "t04_wrong_trip",
+      "sweep": 1,
+      "passed": true,
+      "cost_usd": 0.006646
+    },
+    {
+      "run_id": "tools-loading-all-t04_wrong_trip-s02-66c05d",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:16:27.107+00:00",
+      "finished": "2026-11-20T22:16:32.840+00:00",
+      "task": "t04_wrong_trip",
+      "sweep": 2,
+      "passed": true,
+      "cost_usd": 0.006469
+    },
+    {
+      "run_id": "tools-loading-all-t04_wrong_trip-s03-48fdee",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:16:40.889+00:00",
+      "finished": "2026-11-20T22:16:46.459+00:00",
+      "task": "t04_wrong_trip",
+      "sweep": 3,
+      "passed": true,
+      "cost_usd": 0.006017
+    },
+    {
+      "run_id": "tools-loading-all-t06_rebook_lh431-s01-323feb",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:16:19.688+00:00",
+      "finished": "2026-11-20T22:16:27.104+00:00",
+      "task": "t06_rebook_lh431",
+      "sweep": 1,
+      "passed": true,
+      "cost_usd": 0.005524
+    },
+    {
+      "run_id": "tools-loading-all-t06_rebook_lh431-s02-e1527e",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:16:32.843+00:00",
+      "finished": "2026-11-20T22:16:40.886+00:00",
+      "task": "t06_rebook_lh431",
+      "sweep": 2,
+      "passed": true,
+      "cost_usd": 0.005483
+    },
+    {
+      "run_id": "tools-loading-all-t06_rebook_lh431-s03-0faddc",
+      "commit": "35c5c882b87fb8fc9252b0b636dd11472970f79f",
+      "dirty": false,
+      "started": "2026-11-20T22:16:46.463+00:00",
+      "finished": "2026-11-20T22:16:54.568+00:00",
+      "task": "t06_rebook_lh431",
+      "sweep": 3,
+      "passed": true,
+      "cost_usd": 0.005552
+    }
+  ]
+}
