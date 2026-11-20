@@ -579,3 +579,14 @@ three sweeps per arm. README records the t03-fix and prediction-on-main prerequi
 analysis commands, controls, and reporting steps. Uses the existing switch, harness and travel analysis;
 no runtime, default switch, task, measured result or freeze commit changes. No paid runs yet. No
 Assignment/course code copied. Codex helped prepare the prediction and instructions for Jess's review.
+
+
+## M2 t03 null-date fix (2026-11-20, Harshini)
+
+In m2-build-2 the router wrote t03's return date as the string "null" in all three sweeps; the stated-date
+rule found no "null" in Priya's message and nulled her stated Nov 12 too, so the agent asked for dates it
+had (trace line 22, then the question). `agent/router.py` now reads a date of "null", "none" or "" as no
+date right after the schema check, under either `router.date_rule`, and traces `route_no_date`. Two tests in
+`tests/test_router_dates.py`. Agreed by the group after the freeze; no switch, task or measured result
+changed. No paid runs. No Assignment/course code copied. Claude Code wrote the fix and tests at Harshini's
+direction.

@@ -120,6 +120,21 @@ def date_is_stated(value, texts, today):
     return False
 
 
+# The model sometimes writes "no date" as the string "null" (m2-build-2, t03 all three sweeps: return_date "null"),
+# which the schema accepts. Read it as no date, as agent/planner.py's _NO_CHECKPOINT does.
+_NO_DATE = {"", "null", "none"}
+
+
+def _no_date_as_none(args, trace):
+    """A date of "null", "none" or "" means no date: a one-way trip, or a date still to ask for."""
+    blank = [k for k in ("depart_date", "return_date")
+             if isinstance(args.get(k), str) and args[k].strip().lower() in _NO_DATE]
+    if not blank:
+        return args
+    trace.event("route_no_date", fields=blank)
+    return {**args, **{k: None for k in blank}}
+
+
 def _stated_dates_only(args, text, now, trip_context, trace):
     """router.date_rule = stated: a trip's dates stand only if something states them: the operator's text, every
     message on the routed thread (the stranger's reply included), or the dates of the trip the thread already has.
@@ -220,6 +235,7 @@ def extract(text, threads, now, client, trace, trip_context=None, continuing=Non
     )
     if errors:
         return None
+    args = _no_date_as_none(args, trace)
     if continuing:
         args = _keep_continued_facts(args, continuing, trace)
     if args["thread_id"] and args["thread_id"] not in {r["thread_id"] for r in threads}:
