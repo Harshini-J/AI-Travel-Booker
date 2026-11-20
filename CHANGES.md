@@ -538,3 +538,14 @@ sections; free scripted checks and real subprocess kills verified behavior.
 **Reused:** no Assignment or course code was copied. The escalation's signal, packet fields and cap of 5 follow the design
 in my Assignment 5 (`Da7mMulhim/Agentic-AI-Assignment5`, commit df785cc); the notes-against-compaction reading follows
 Assignment 2 (`Da7mMulhim/Agentic-AI-Assignment2`, commit 02e5e2a).
+
+
+## M2 B freeze-review documentation (2026-11-19, Jess)
+
+Documentation only: filled Jess's Team and AI-assistance entries in M2.md, corrected
+B's stale integration notes after C's merges, and answered A's four design questions
+against 7e4da9b. The answers explicitly distinguish expired-wait checkpoints from queue
+holds, passive unsolicited-message visibility from an operator alert, same-item
+idempotency from preventing extra flight legs, and the options-send design row from
+its actual send/reply_to_correspondent policy class. No runtime, switch, task, check,
+test or measured result changed. Code freeze remains 7e4da9b.
