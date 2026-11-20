@@ -111,4 +111,9 @@ def waiting() -> list[dict]:
                    "kind": "held_run", "session_id": r["session_id"], "run_no": r["run_no"],
                    "run_key": r["run_key"], "reason": r["reason"], "over_cap": bool(r["over_cap"])}
                   for r in conn.execute("SELECT * FROM holds WHERE status IN (?, ?, ?) ORDER BY rowid", OPEN)]
+    from sandbox import notifications
+    items += [{"id": "outside-" + str(n["message_id"]), "kind": "outside_message",
+               "summary": "An outside message needs operator review; no new work was started.",
+               "status": "unread", "since": n["created_at"], "thread_id": n["thread_id"],
+               "message_id": n["message_id"]} for n in notifications.unread()]
     return items

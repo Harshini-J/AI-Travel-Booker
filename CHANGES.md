@@ -538,3 +538,35 @@ sections; free scripted checks and real subprocess kills verified behavior.
 **Reused:** no Assignment or course code was copied. The escalation's signal, packet fields and cap of 5 follow the design
 in my Assignment 5 (`Da7mMulhim/Agentic-AI-Assignment5`, commit df785cc); the notes-against-compaction reading follows
 Assignment 2 (`Da7mMulhim/Agentic-AI-Assignment2`, commit 02e5e2a).
+
+
+## M2 B freeze-review documentation (2026-11-19, Jess)
+
+Documentation only: filled Jess's Team and AI-assistance entries in M2.md, corrected
+B's stale integration notes after C's merges, and answered A's four design questions
+against 7e4da9b. The answers explicitly distinguish expired-wait checkpoints from queue
+holds, passive unsolicited-message visibility from an operator alert, same-item
+idempotency from preventing extra flight legs, and the options-send design row from
+its actual send/reply_to_correspondent policy class. No runtime, switch, task, check,
+test or measured result changed. Code freeze remains 7e4da9b.
+
+
+## M2 B runtime-gap fixes (2026-11-19, Jess)
+
+Supersedes the earlier documentation-only freeze recommendation. Expired outside waits now enter the
+holds queue and show a console notice when refreshed, including after restart. Queue and global alert
+polling reconcile deadlines; resume/cancel release holds and inactive waits leave the active-wait list.
+Unsolicited messages now create durable, deduplicated operator notifications with thread links and an
+in-app alert. Acknowledgement does not execute requests, send messages or call the model.
+
+Routine workflows reuse existing live flight legs by direction. The actual booking transaction checks
+same-key replay first, then atomically refuses another live flight in the same direction, including
+registry and program calls. Return legs and replacement after cancellation/cancellation request remain
+allowed. The scorer's bad-state tests use low-level fixture planting for deliberately invalid duplicates;
+fare-policy and rollback tests retain their original assertions with valid separate trips/return legs.
+Added runtime regressions for persistence, alerts, no-action acknowledgement, concurrency and reuse.
+
+No new switch, no paid run and no changes to historical measured results. The team must choose the merge
+commit as the new code freeze and rerun both build arms there. This PR also carries the Team/AI-assistance
+entries from the superseded docs-only PR. No Assignment code copied. Codex implemented and tested these
+changes at Jess's request.

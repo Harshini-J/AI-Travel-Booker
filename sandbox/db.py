@@ -98,6 +98,9 @@ CREATE TABLE IF NOT EXISTS holds (
     id TEXT PRIMARY KEY, run_key TEXT NOT NULL UNIQUE, session_id TEXT, run_no INTEGER,
     reason TEXT NOT NULL, summary TEXT NOT NULL, status TEXT NOT NULL, over_cap INTEGER NOT NULL DEFAULT 0,
     released_how TEXT, released_at TEXT, stamp TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS operator_notifications (
+    message_id INTEGER PRIMARY KEY, thread_id TEXT NOT NULL, session_id TEXT,
+    status TEXT NOT NULL DEFAULT 'unread', created_at TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS bookings_item ON bookings (item_id);
 CREATE INDEX IF NOT EXISTS bookings_trip ON bookings (trip_id);
 CREATE INDEX IF NOT EXISTS messages_trip ON messages (trip_id);
@@ -105,7 +108,7 @@ CREATE INDEX IF NOT EXISTS messages_trip ON messages (trip_id);
 
 # Every table the sandbox owns.
 TABLES = ("airports", "travellers", "company_card", "charges", "policy", "flights", "hotels",
-          "trips", "bookings", "messages", "booking_events", "memory", "holds")
+          "trips", "bookings", "messages", "booking_events", "memory", "holds", "operator_notifications")
 
 _BOOLS = {"refundable"}
 _JSON = {"policy_issues", "hotel_cap_per_night"}

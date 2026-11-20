@@ -227,6 +227,7 @@ def operator_turn(session_id: str, text: str) -> Reply:
                         state = wait["state"]
                         state["status"] = "waiting" if state.get("message_id") else "sending"
                         state["deadline"] = (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+                        state.pop("hold_reason", None)
                         outside._save(wait, state)
                     if record and record["state"]["status"] != "completed":
                         return _execute(session_id, record["state"]["request"], resume=True)
@@ -634,6 +635,21 @@ def on_outside_reply(thread_id: str, text: str) -> Reply:
     from agent.durability import execution_lock
     session_id = runtime.current_session() or outside.scope()
     with _lock(session_id), execution_lock("session:" + outside.scope(session_id)):
+        record = outside.current(session_id)
+        state = record["state"] if record else {}
+        active = state.get("thread_id") == thread_id and state.get("status") in {"sending", "waiting"}
+        if not active:
+            import channel
+            from sandbox import notifications
+            baseline = max(state.get("message_id") or 0, state.get("reply_id") or 0) if state.get("thread_id") == thread_id else 0
+            # The harness persists before invoking this entry point. Matching all
+            # new identical messages also handles concurrent arrivals; INSERT OR
+            # IGNORE gives one durable alert per channel message across redelivery.
+            for message in channel.messages(thread_id):
+                if message.from_outside and message.id > baseline and message.text == text:
+                    if notifications.record(message, session_id):
+                        runtime.trace(session_id).progress("An outside message on " + thread_id + " needs operator review. Open the queue; no new work was started.")
+            return Reply("Outside message queued for operator review. No new work was started.")
         return outside.receive(thread_id, _execute)
 
 
@@ -656,3 +672,9 @@ def decide_approval(approval_id: str, approved: bool, note: str = "") -> Reply |
                 _release_hold(session, "resumed")
                 return _execute(session, saved["state"]["request"], resume=True)
     return Reply("Approval decision recorded.")
+
+
+def refresh_expired_waits():
+    """UI maintenance entry point; no model call and no automatic task resume."""
+    from agent import outside
+    return outside.refresh_expired_waits()

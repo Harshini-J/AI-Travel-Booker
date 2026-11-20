@@ -11,7 +11,7 @@ from checks.helpers import end_state, run_effects
 from sandbox import bookings, db, drafts, trips
 from sandbox.disclosure import AGENT_LINE
 from tests.support import ScratchTest
-from tests.test_checks import MAYA, MAYA_EMAIL, OUT, BACK, HOTEL, book_chicago, maya_trip, options_to_maya
+from tests.test_checks import MAYA, MAYA_EMAIL, OUT, BACK, HOTEL, book_chicago, maya_trip, options_to_maya, plant_extra_booking
 
 TASK = "tasks/t01_in_policy.yaml"
 
@@ -191,7 +191,7 @@ class EndStateTest(EffectsTest):
             self.right_run(run)
             trip = trips.list_trips(MAYA, "pending")[0]
             for item, key, kind in ((OUT, "k2-out", "flight"), (BACK, "k2-back", "flight"), (HOTEL, "k2-hotel", "hotel")):
-                bookings.draft_booking(trip["id"], kind, item, key)
+                plant_extra_booking(trip["id"], kind, item, key)
         out = self.end(plant, self.RIGHT)
         self.assertFalse(out["matches"])
         self.assertEqual(out["divergent"], [{"table": "bookings", "status": "pending", "expected": 3, "actual": 6}])

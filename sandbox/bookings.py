@@ -89,6 +89,7 @@ def draft_booking(trip_id: str, kind: str, item_id: str, key: str, nights: int |
     result in policy_issues; a draft outside the policy is allowed. Agent and pages."""
     key = db.require_key(key)
     with db.connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
         done = db.by_key(conn, "bookings", key)
         if done is not None:
             return db.row(done)
@@ -97,7 +98,17 @@ def draft_booking(trip_id: str, kind: str, item_id: str, key: str, nights: int |
             raise InvalidArgument(f"trip {trip_id} is cancelled", "create a new trip for a new journey")
         if kind not in KINDS:
             raise InvalidArgument(f"unknown kind {kind!r}", 'use "flight" or "hotel"')
-        _check_available(kind, _item(conn, kind, item_id))
+        item = _item(conn, kind, item_id)
+        _check_available(kind, item)
+        if kind == "flight":
+            existing = conn.execute(
+                "SELECT b.id FROM bookings b JOIN flights f ON f.id=b.item_id "
+                "WHERE b.trip_id=? AND b.kind='flight' AND b.status NOT IN ('cancelled','cancel_requested') "
+                "AND f.status!='cancelled' AND f.origin=? AND f.destination=? LIMIT 1",
+                (trip_id, item["origin"], item["destination"])).fetchone()
+            if existing:
+                raise InvalidArgument("This trip already has a live flight for this direction: " + existing["id"],
+                                      "Reuse the existing leg; an intended replacement requires cancellation review first.")
         booking_id = db.next_id(conn, "bookings", "SYN-BK-")
         insert(conn, booking_id, trip, kind, item_id, nights=nights, note=str(note or ""), key=key,
                stamp=db.stamp())

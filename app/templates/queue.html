@@ -9,7 +9,13 @@
     <tr><th>ID</th><th>Summary</th><th>Status</th><th>Since</th><th>More</th></tr>
     {% for i in items %}
       <tr><td>{{ i.id }}</td><td>{{ i.summary }}</td><td>{{ i.status }}</td><td>{{ i.since }}</td>
-          <td class="muted">{% for k, v in i.items() if k not in ('id', 'summary', 'status', 'since') %}{{ k }}: {{ v }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+          <td class="muted">{% if i.kind == 'outside_message' %}
+            <a href="/threads?thread={{ i.thread_id | urlencode }}">Read outside message</a>
+            <form method="post" action="/notifications/acknowledge">
+              <input type="hidden" name="message_id" value="{{ i.message_id }}">
+              <button>Acknowledge (no action)</button>
+            </form>
+          {% endif %}{% for k, v in i.items() if k not in ('id', 'summary', 'status', 'since') %}{{ k }}: {{ v }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
     {% endfor %}
   </table></div>
 {% elif not item_error %}

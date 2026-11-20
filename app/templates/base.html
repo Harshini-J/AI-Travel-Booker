@@ -65,6 +65,23 @@
   <a href="/traces" class="{{ 'here' if page in ('traces', 'trace') }}">Traces</a>
 </nav>
 <main>
+<aside id="operator-alert" role="status" aria-live="polite" class="notice" hidden>
+  <span id="operator-alert-count"></span> <a href="/queue">Review queue</a>
+</aside>
+<script>
+  async function refreshOperatorAlerts() {
+    try {
+      const response = await fetch('/notifications');
+      if (!response.ok) return;
+      const alerts = await response.json();
+      document.getElementById('operator-alert-count').textContent =
+        alerts.unread + ' outside message(s) need review; ' + alerts.held + ' run(s) held.';
+      document.getElementById('operator-alert').hidden = !(alerts.unread || alerts.held);
+    } catch (_) { /* Retry on the next refresh; durable items remain in the queue. */ }
+  }
+  refreshOperatorAlerts();
+  setInterval(refreshOperatorAlerts, 3000);
+</script>
 {% block content %}{% endblock %}
 </main>
 </body>

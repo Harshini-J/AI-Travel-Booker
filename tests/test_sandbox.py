@@ -247,7 +247,9 @@ class TripsAndBookingsTest(SandboxTest):
         good, bad = self.within("flight", rows)[0], self.over("flight", rows)[0]
         seats = good["seats_left"]
         d1 = bookings.draft_booking(t["id"], "flight", good["id"], "k-b1", note="window please")
-        d2 = bookings.draft_booking(t["id"], "flight", bad["id"], "k-b2")
+        # Test fare policy independently of the one-live-leg rule.
+        other = self.new_trip("k-policy-trip")
+        d2 = bookings.draft_booking(other["id"], "flight", bad["id"], "k-b2")
         self.assertEqual((d1["status"], d1["policy_issues"], d1["price"], d1["note"], d1["stamp"]),
                          ("pending", [], good["fare"], "window please", "manual"))
         self.assertTrue(d2["policy_issues"])
@@ -280,7 +282,9 @@ class TripsAndBookingsTest(SandboxTest):
         rows = flights.search_flights("JFK", "ORD", "2026-11-12", limit=50)
         good, bad = self.within("flight", rows)[0], self.over("flight", rows)[0]
         d1 = bookings.draft_booking(t["id"], "flight", good["id"], "k-b1")
-        d2 = bookings.draft_booking(t["id"], "flight", bad["id"], "k-b2")
+        # Test fare policy independently of the one-live-leg rule.
+        other = self.new_trip("k-policy-trip")
+        d2 = bookings.draft_booking(other["id"], "flight", bad["id"], "k-b2")
         self.assertError(PolicyViolation, "policy", bookings.confirm_booking, d2["id"])
         self.assertEqual(bookings.list_bookings(status="confirmed", limit=50)[0]["id"], "SYN-BK-0006")   # d2 not confirmed
         spent = payments.get_card_private()["spent"]
