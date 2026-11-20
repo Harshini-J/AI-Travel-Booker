@@ -570,3 +570,12 @@ No new switch, no paid run and no changes to historical measured results. The te
 commit as the new code freeze and rerun both build arms there. This PR also carries the Team/AI-assistance
 entries from the superseded docs-only PR. No Assignment code copied. Codex implemented and tested these
 changes at Jess's request.
+
+
+## M2 Pass 5 preparation (2026-11-20, Jess)
+
+Added the pre-run prediction and decision rule for tools.loading=deferred versus all on t04 and t06,
+three sweeps per arm. README records the t03-fix and prediction-on-main prerequisites, exact run and
+analysis commands, controls, and reporting steps. Uses the existing switch, harness and travel analysis;
+no runtime, default switch, task, measured result or freeze commit changes. No paid runs yet. No
+Assignment/course code copied. Codex helped prepare the prediction and instructions for Jess's review.
