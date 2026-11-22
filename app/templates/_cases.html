@@ -1,0 +1,13 @@
+<h3>Cases in this session</h3>
+{% for c in cases %}
+  <p><strong>Case {{ c.number }}{% if c.selected %} · selected{% endif %}</strong> — {{ c.status }}<br>{{ c.request }}</p>
+  <form method="post" action="/console/{{ session_id }}/turn">
+    <button name="text" value="/case {{ c.number }}">Select</button>
+    <button name="text" value="/run {{ c.number }} /resume">Resume</button>
+    <button name="text" value="/run {{ c.number }} /stop">Stop</button>
+    <button name="text" value="/run {{ c.number }} /cancel">Cancel</button>
+  </form>
+{% else %}
+  <p class="muted">Your first request starts a case.</p>
+{% endfor %}
+<p class="muted">Messages and commands apply to the selected case. Start a new case to work on another request while one waits.</p>

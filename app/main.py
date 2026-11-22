@@ -102,7 +102,9 @@ def console_new():
 @app.get("/console/{session_id}", response_class=HTMLResponse)
 def console_session(request: Request, session_id: str):
     _safe(session_id)
-    return page(request, "console.html", sessions=_sessions(), session_id=session_id, history=_history(session_id))
+    from agent import service
+    return page(request, "console.html", sessions=_sessions(), session_id=session_id, history=_history(session_id),
+                cases=service.console_cases(session_id))
 
 
 @app.get("/console/{session_id}/history", response_class=HTMLResponse)
@@ -111,12 +113,19 @@ def console_history(request: Request, session_id: str):
     return templates.TemplateResponse(request, "_history.html", {"history": _history(session_id)})
 
 
+@app.get("/console/{session_id}/cases", response_class=HTMLResponse)
+def console_cases(request: Request, session_id: str):
+    from agent import service
+    _safe(session_id)
+    return templates.TemplateResponse(request, "_cases.html", {"cases": service.console_cases(session_id), "session_id": session_id})
+
+
 @app.post("/console/{session_id}/turn")
-def console_turn(request: Request, session_id: str, text: str = Form(...)):
+def console_turn(request: Request, session_id: str, text: str = Form(...), new_case: bool = Form(False)):
     _safe(session_id)
     reply, error = None, None
     try:
-        reply = turns.operator_turn(session_id, text)
+        reply = turns.operator_turn(session_id, "/new " + text if new_case else text)
     except Exception as exc:  # the trace has the error; the console shows it
         error = _agent_error(exc)
     if "application/json" in request.headers.get("accept", ""):

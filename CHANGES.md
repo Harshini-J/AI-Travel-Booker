@@ -616,3 +616,15 @@ drafted the report at Jess's request; no separate manual test or final-build run
   within one console session and the disclosed cancellation-scope failure remain limitations.
 - No new Assignment/course code reused. Historical Assignment 2/4/5/6 attributions are retained;
   this work used Codex for implementation, regression tests, analysis and report revisions.
+
+## M2 remaining audit fixes — Jessica Xiong (B), 2026-11-22
+
+- Match cancellation authority to the requested booking in code, persist it, deny
+  extra bookings and require review for unresolved/bulk scope. Historical t04 harm
+  remains in the report; paid validation of the fix is pending.
+- Add durable console case selection with separate waits, checkpoints, approvals,
+  controls and write journals; retain shared session history and metering. Route
+  replies and decisions to the originating case and prevent duplicate thread waits.
+- Add free regression coverage for booking boundaries, process restart, independent
+  controls, journals, waits and approval routing. Update console controls and contracts.
+- No additional Assignment or course code reused in these changes.

@@ -15,8 +15,8 @@ from sandbox.questions import date_question
 
 
 def scope(session_id=None):
-    run = runtime.current_run()
-    return run.run_id if run else (session_id or runtime.current_session())
+    from agent import replay
+    return replay.scope(session_id)
 
 
 def _key(session_id=None):
@@ -28,7 +28,7 @@ def current(session_id=None):
 
 
 def _save(record, state):
-    return Store().save(_key(state["session_id"]), state,
+    return Store().save("outside:" + state.get("storage_scope", scope(state["session_id"])), state,
                         expected_revision=record["revision"] if record else 0)
 
 
@@ -105,13 +105,20 @@ def ask(session_id, request, route, budget):
         return pending(session_id)
     budget.tool()
     from agent import replay
-    state = {"session_id": session_id, "thread_id": thread, "status": "sending",
+    state = {"session_id": session_id, "storage_scope": scope(session_id), "thread_id": thread, "status": "sending",
              "run_no": replay.current().state["run_no"] if replay.current() else None,
              "request": request, "route": route, "question": date_question(),
              "missing_dates": True, "independent_authorized": True,
              "deadline": (_now() + timedelta(hours=24)).isoformat(),
              "budget": budget.snapshot(), "message_id": None, "reply_id": None}
-    _save(record, state)
+    with execution_lock("outside-wait:" + thread):
+        with Store().connect() as conn:
+            import json
+            waiting = [json.loads(r[0]) for r in conn.execute("SELECT body FROM snapshots WHERE run_key LIKE 'outside:%'")]
+        if any(w.get("thread_id") == thread and w.get("status") in {"sending", "waiting", "held", "continuing"}
+               and w.get("storage_scope", w.get("session_id")) != scope(session_id) for w in waiting):
+            return Reply("Another case is already waiting on this thread. Select that case before continuing.")
+        _save(record, state)
     return pending(session_id)
 
 

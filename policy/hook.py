@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 from agent import approvals, control, replay
-from harness import ROOT
+from harness import ROOT, runtime
 from sandbox import bookings, facts, trips, travellers
 from sandbox.disclosure import has_line
 
@@ -60,6 +60,11 @@ def classify(name, args):
             target = bookings.list_bookings(booking_ids=[args["booking_id"]])
             if subject and target and target[0]["traveller_id"] != subject:
                 return "request_cancellation/other_traveller"
+        allowed = execution.state.get("cancellation_scope", {}).get("booking_ids", []) if execution else []
+        if not allowed:
+            return "request_cancellation/unresolved_scope"
+        if args["booking_id"] not in allowed:
+            return "request_cancellation/outside_request"
         return "request_cancellation/own_traveller"
     if name == "draft_booking" and "max_price" in limits:
         record = facts.preview(name, args)["record"]
@@ -93,4 +98,4 @@ def authorize(name, args, trace=None):
 
 
 def compensation_allowed(call, session):
-    return control.read(session)["status"] == "rollback" and call["owner"] == replay.scope(session)
+    return control.read(session)["status"] == "rollback" and call["owner"] == (runtime.current_run().run_id if runtime.current_run() else session)

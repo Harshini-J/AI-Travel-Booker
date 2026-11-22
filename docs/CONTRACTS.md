@@ -1243,11 +1243,20 @@ This section supersedes the earlier proposed field names and implementation snap
   plus routed `route`/`traveller_id` and `durability`. Nodes carry kind, fingerprint,
   exact input, pending/completed status and result. SQLite's user_version is the schema
   version; snapshot revision is outside the JSON body. JSON only; no live handles.
-- Calls remain in the separate journal, keyed by runner ID or console session and
+- Calls remain in the separate journal, keyed by runner ID or console case scope and
   semantic effect key. The outside wait, approvals, decision log, operator controls and
   inbox have their own durable rows. These are the logical entities in 4.2.2, not
-  duplicate arrays inside each checkpoint. One unfinished execution per console
-  session is supported; concurrent cases should currently use separate sessions.
+  duplicate arrays inside each checkpoint. Console case selection and request labels are
+  durable in `console_cases` and `console_case_selection`; each case has its own
+  `session:case:N` scope. Existing legacy snapshots keep their original session scope.
+  `/new <task>` creates a case, `/case N` selects it, `/run N <command>` targets it
+  without changing selection. Parent history and metering remain shared. Outside replies
+  resolve the waiting case by thread; a thread cannot have two active case waits.
+  Approval decisions resolve their stored case scope before resuming.
+- `cancellation_scope` stores matched booking IDs, source and reason in the checkpoint.
+  `agent/cancellation.py` resolves a single explicit operator request or verified
+  traveller request against records. Unresolved/bulk requests require approval; a
+  booking outside an established scope is prohibited. Model arguments cannot widen it.
 - `durability.read_only`: exit|sync, default exit after the synchronous routing prefix.
   Write paths are always sync. Async is not implemented or selected. Final checkpoints
   are copied into the trace. Replay does not repeat completed operations.

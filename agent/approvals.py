@@ -45,7 +45,41 @@ def proposal(name, args, action_class, policy_digest):
     return ident, row["status"]
 
 
+def _approved_recovery(name, args, action_class, policy_digest):
+    """Reuse authority only for the same already-journaled effect and live run.
+
+    Re-previewing a committed cancellation is invalid (it is already flagged).
+    Stop/revocation, changed limits, policy, arguments or run still invalidate it.
+    """
+    from agent.registry import effect_key
+    scope = replay.scope()
+    if scope is None:
+        return False
+    call = Store().call(scope, effect_key(name, args, scope))
+    if not call or call["status"] not in {"pending", "uncertain", "completed"}:
+        return False
+    if _stable(call["arguments"]) != _stable(args):
+        return False
+    execution = replay.current()
+    run_key = execution.state["run_key"] if execution else scope
+    limits = control.read()["limits"]
+    with Store().connect() as conn:
+        _initialize(conn)
+        rows = conn.execute("SELECT body FROM approval_items WHERE scope=? AND status='approved'", (scope,)).fetchall()
+    for row in rows:
+        body = json.loads(row["body"])
+        if (body["tool"] == name and _stable(body["arguments"]) == _stable(args)
+                and body["class"] == action_class and body["policy_digest"] == policy_digest
+                and body["run_key"] == run_key and body["operator_limits"] == limits
+                and body["session_id"] == (runtime.current_session() or scope)
+                and body["switch_setting"] == "action"):
+            return True
+    return False
+
+
 def require(name, args, action_class, policy_digest):
+    if _approved_recovery(name, args, action_class, policy_digest):
+        return True
     ident, status = proposal(name, args, action_class, policy_digest)
     if status == "approved":
         return True
@@ -59,7 +93,7 @@ def pending():
         _initialize(conn)
         rows = conn.execute("SELECT * FROM approval_items WHERE status='pending' ORDER BY created,id").fetchall()
     return [{"id": row["id"], **json.loads(row["body"])} for row in rows
-            if control.read(row["session_id"])["status"] == "running"]
+            if control.read(row["scope"])["status"] == "running"]
 
 
 def decide(ident, approved, note=""):
@@ -84,7 +118,7 @@ def decide(ident, approved, note=""):
                   "switch_setting": body["switch_setting"], "run_key": body["run_key"], "note": note}
         conn.execute("INSERT INTO approval_decisions(approval_id,body) VALUES (?,?)", (ident, json.dumps(logged)))
     runtime.trace(row["session_id"]).event("approval_decision", **logged)
-    return body
+    return {**body, "storage_scope": row["scope"]}
 
 
 def withdraw(session):

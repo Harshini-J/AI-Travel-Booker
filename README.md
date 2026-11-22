@@ -713,3 +713,18 @@ Current static catalogue bill (free):
 `.venv/bin/python experiments/analysis/tool_bill.py`.
 Pass 5's missing per-call metrics (free):
 `.venv/bin/python experiments/analysis/travel.py results/tools-loading-deferred results/tools-loading-all`.
+
+### Multiple console cases
+
+Within a console session, use **Start a new case** (or `/new <task>`) while another
+request waits. The cases panel lists saved cases and has Select, Resume, Stop and
+Cancel controls. `/runs` lists them; `/case 2` selects one; `/run 2 /stop` targets
+case 2 without changing the selection. Ordinary messages apply to the selected
+case. Selection and unfinished work survive `make serve`; cases share the session's
+history and model budget. Replies and approvals resume their originating case.
+Only one case may wait on a given outside thread at a time.
+
+Cancellation authority is now matched in code to one requested booking. Ambiguous
+or bulk requests need review; another booking outside a resolved request is blocked.
+The old paid build records predate these fixes; rerun the guarded submission commands
+before reporting new measured results.

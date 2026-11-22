@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator
 from agent.tools import base_definitions
 from agent.result_schemas import RESULT_SCHEMAS
 from harness import runtime
+from agent import replay
 from sandbox import airports, flights, hotels, travellers, policy, trips, bookings, drafts
 from sandbox.errors import SandboxError, InvalidArgument
 
@@ -141,7 +142,7 @@ def _saved_write(name, args, key, trace, invoke):
     from sandbox import db, effects
 
     run = runtime.current_run()
-    scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+    scope = replay.scope(runtime.current_session() or trace.session_id)
 
     def recover(saved_key):
         found = effects.effect_for_key(saved_key)
@@ -242,7 +243,7 @@ def _invoke(name, args, key, client, trace, switch):
         if existing:
             from agent.durability import Store
             run = runtime.current_run()
-            scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+            scope = replay.scope(runtime.current_session() or trace.session_id)
             saved = Store().call(scope, key)
             if saved:
                 return _saved_write(name, saved["arguments"], key, trace,
@@ -251,7 +252,7 @@ def _invoke(name, args, key, client, trace, switch):
 
         def write(kind, to_email, body, trip_id):
             run = runtime.current_run()
-            scope = run.run_id if run else (runtime.current_session() or trace.session_id)
+            scope = replay.scope(runtime.current_session() or trace.session_id)
             final_key = effect_key("draft_message", {**args, "kind": kind, "to_email": to_email}, scope)
             final = {"kind": kind, "to_email": to_email, "body": body,
                      "trip_id": trip_id, "thread_id": args.get("thread_id")}
@@ -346,11 +347,7 @@ def _dispatch(
                         control.check()
                         control.notice(trace)
                         run = runtime.current_run()
-                        scope = (
-                            run.run_id
-                            if run
-                            else (runtime.current_session() or trace.session_id)
-                        )
+                        scope = replay.scope(runtime.current_session() or trace.session_id)
                         key = effect_key(name, args, scope)
                         from agent.durability import Store, RecoveryRequired
                         pending = Store().pending(scope)
@@ -365,7 +362,7 @@ def _dispatch(
                         lambda tool, arguments, effect: _invoke(tool, arguments, effect, client, trace, switch or runtime.switch),
                         WRITES, trace)
                     if name == "send":
-                        from agent import control, replay
+                        from agent import control
                         if replay.current():
                             control.update(limits={"sealed_run": replay.current().state["run_key"]})
                     if name in WRITES and isinstance(content, dict) and content.get("key"):
@@ -456,7 +453,7 @@ def _dispatch(
 
 def dispatch(name, args, **kwargs):
     from dataclasses import asdict
-    from agent import control, replay
+    from agent import control
     control.check()
     def run():
         result = _dispatch(name, args, **kwargs)

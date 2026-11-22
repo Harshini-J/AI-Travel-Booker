@@ -149,8 +149,12 @@ class RegistryWritesTest(ScratchTest):
         ]
         for name, args in calls:
             with self.subTest(name=name):
-                first = self.call(name, args)
-                again = self.call(name, args)
+                from harness import runtime
+                from tests.test_m2_durability import approve_cancellation_fixture
+                with runtime.in_session("write-test"):
+                    approve_cancellation_fixture(name, args)
+                    first = self.call(name, args)
+                    again = self.call(name, args)
                 self.assertFalse(first.is_error, str(first))
                 self.assertEqual(first.content["id"], again.content["id"])
                 lines = [line for line in self.trace.lines() if line.get("type") == "tool_call"]
