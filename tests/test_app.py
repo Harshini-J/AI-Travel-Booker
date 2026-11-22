@@ -122,10 +122,6 @@ class AppTests(ScratchTest):
             response = self.client.post("/approvals", data={"approval_id": "A-1", "decision": "approve"})
         self.assertIn("not built yet", response.text)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_console_case_controls_target_saved_case(self):
         from agent import cases
         first = cases.choose("case-ui", new=True, request="First task")
@@ -141,3 +137,7 @@ if __name__ == "__main__":
         refreshed = self.client.get("/console/case-ui/cases").text
         self.assertIn("interrupted", refreshed)
         self.assertIn("Case 2 · selected", refreshed)
+
+
+if __name__ == "__main__":
+    unittest.main()
