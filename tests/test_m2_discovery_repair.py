@@ -61,3 +61,13 @@ class DiscoveryRepairTests(ScratchTest):
         record = self.run_task('tasks/t10_many_results.yaml', 'program-answer', backend='tests.fake_travel:TravelModel')
         self.assertTrue(record['passed'], record['check'])
         self.assertIn('code_answer', record['end_reasons'])
+
+    def test_returned_booking_ids_obey_explicit_status_and_kind(self):
+        rows = {'SYN-BK-1': {'status': 'confirmed', 'kind': 'flight'},
+                'SYN-BK-2': {'status': 'pending', 'kind': 'hotel'},
+                'SYN-BK-3': {'status': 'pending', 'kind': 'flight'}}
+        for bad in ('SYN-BK-1', 'SYN-BK-2', 'SYN-BK-999'):
+            with self.subTest(booking=bad), self.assertRaises(code_calls.ProgramError):
+                code_calls.validate_booking_selection([bad], rows, 'Which pending flight bookings cost more than $800?')
+        code_calls.validate_booking_selection(['SYN-BK-3'], rows, 'Which pending flight bookings cost more than $800?')
+        code_calls.validate_booking_selection(['SYN-BK-1', 'SYN-BK-3'], rows, 'List pending and confirmed flight bookings')

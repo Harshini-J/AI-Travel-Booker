@@ -1455,3 +1455,8 @@ with prior session history, code calls `search_session` before the executor's fi
 answer call. Retrieved snippets and their provenance go in `session_evidence`,
 within context assembly's budget. Planner input remains unchanged. Other questions
 can still call the search tool themselves. No new switch or historical pass rerun.
+
+For complete booking scans returning ID lists, a semantic guard also checks that
+every ID was read and that any single explicit status/kind in the operator request
+matches its row. Negated or mixed constraints are not inferred. A mismatch returns
+a repairable ProgramError; arbitrary predicates remain the model's responsibility.

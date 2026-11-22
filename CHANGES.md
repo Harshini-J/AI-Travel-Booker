@@ -642,3 +642,10 @@ facts before short follow-up answers. Add regression tests for those boundaries.
 No new Assignment/course code copied; Codex implemented and tested these changes
 at Jess's direction. Later paid evidence is labelled separately, never substituted
 into the earlier arm or Pass 5.
+
+The follow-up build 5 at abab13f passed 38/39 and all three long sessions
+(6/6 answers each). One generated program omitted the pending-status predicate.
+A final narrow guard now checks returned booking IDs against explicit status/kind
+constraints and the rows actually read; a mismatch returns a repairable error.
+It does not claim to validate arbitrary language, dates or monetary predicates.
+The final code is validated under a new build arm; build 5 remains preserved.
