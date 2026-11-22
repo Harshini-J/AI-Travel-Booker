@@ -23,8 +23,8 @@ An update to the operator or traveller is not a reply to the supplier. Identify 
 dates and booking; a thread can refer to the wrong trip. For new trips search both flight legs
 and hotels, use in-policy options when available; if none are within policy draft available
 alternatives with explicit policy exception notes and tell the operator. Do not invent IDs.
-Use existing matching trips/bookings. At most 10 results may be partial; ask operator when
-more records are needed. Read policy and check options. Include item IDs in options/itinerary
+Use existing matching trips/bookings. At most 10 results may be partial; follow next_cursor until null
+when the operator asks for all matching records. Use the bounded data program when offered for large booking queries. Read policy and check options. Include item IDs in options/itinerary
 message bodies. Before ending, inspect saved effects; describe only what really exists.
 Older turns of this session may have left your window. When the operator refers to something said earlier
 (a limit, a name, a rule, a date), call search_session before you answer, and answer from what it returns,
@@ -572,9 +572,33 @@ def _turn(session_id, text, prior_budget=None):
             context["untrusted_thread"] = notice_thread or call(
                 "read_thread", {"thread_id": route["thread_id"]}
             )
-        messages = history + [{"role": "user", "content": json.dumps(context)}]
-        from agent.catalog import Catalog
+        if route["intent"] == "question" and history and "?" in text and len(text) <= 200:
+            # A remembered operator rule must be retrieved before a general-policy guess.
+            context["session_evidence"] = call("search_session", {"query": text})
+        from agent.catalog import Catalog, routed_tools, search as search_catalog
         catalog = Catalog(tools.definitions())
+        routed = routed_tools(route["intent"], text)
+        for name in routed:
+            catalog.include(search_catalog(name))
+        trace.event("routed_tools", intent=route["intent"], tools=routed)
+        data_program = "run_code" in routed
+        if replay.current():
+            replay.current().state["complete_booking_scan"] = data_program
+            replay.current().flush()
+        if data_program:
+            context["data_program_instruction"] = (
+                "Use run_code for this booking query. Loop call('page_bookings', {'cursor': cursor}) "
+                "from cursor=None until next_cursor is None. Each page has bookings and next_cursor; "
+                "each booking has id, kind, status, price and depart (ISO timestamp or None for hotels). "
+                "Filter each page inside the program "
+                "and print only the requested result, including every matching ID. "
+                "Do not stop on a partial page or put all intermediate rows into the model context.")
+        if replay.current() and route["intent"] == "cancellation":
+            context["cancellation_scope"] = replay.current().state.get("cancellation_scope")
+            context["cancellation_instruction"] = (
+                "request_cancellation flags a requested booking for operator review; it does not cancel it. "
+                "Use that tool for the requested booking, then report the actual flag. The hook enforces scope.")
+        messages = history + [{"role": "user", "content": json.dumps(context)}]
         definitions = catalog.offered()
         strict_tools = {t["name"]: t for t in definitions if t.get("strict")}
         # The loop chooses a tool. Strict writes generate their executable arguments
@@ -585,6 +609,8 @@ def _turn(session_id, text, prior_budget=None):
         allowed = {t["name"] for t in definitions}
         while True:
             definitions = catalog.offered()
+            if data_program:
+                definitions = [t for t in definitions if t["name"] not in {"page_bookings", "list_bookings"}]
             if route["intent"] == "question":
                 definitions = [t for t in definitions if t["name"] not in registry.WRITES]
             strict_tools = {t["name"]: t for t in definitions if t.get("strict")}
@@ -633,6 +659,11 @@ def _turn(session_id, text, prior_budget=None):
                 )
                 if c.name == "search_tools" and not result.is_error:
                     catalog.include(result.content)
+                if data_program and c.name == "run_code" and not result.is_error:
+                    # The program was asked for the final result. Preserve every item
+                    # instead of letting a second model answer omit retrieved rows.
+                    value = result.content["result"]
+                    return finish(value if isinstance(value, str) else json.dumps(value, indent=2), "code_answer")
                 results.append(
                     tool_result(c, json.dumps(result.content), result.is_error)
                 )

@@ -1437,3 +1437,21 @@ role's own tool calls), `not_searched`, `spent` (`model_calls`, `tool_calls`, `t
 - Evidence: `tests/test_m2_runtime_gaps.py` covers restart/refresh, one hold, resume/cancel, alert persistence,
   deduplication, acknowledgement without action, ordinary replies, changed search choice, concurrent drafts,
   return-leg allowance, intentional replacement and the registry/program boundary.
+
+#### 4.2.9 Failure-led follow-up (2026-11-22, B)
+
+`m2-build-4` at e7654d3 exposed tool-discovery and retrieval omissions. Deferred
+loading now includes `request_cancellation` when routing identifies cancellation.
+For booking questions with `code_calls.many_results=on`, `run_code` is offered and
+individual page/list tools are excluded from the outer model surface. Inner calls
+still share the registry, policy, budget and trace. The checkpoint's
+`complete_booking_scan` requires at least one page from cursor null and no unread
+next cursor before a program returns. The model still authors the predicate and final program output; successful output
+is returned verbatim, avoiding a second model pass that might omit rows. This guard
+proves traversal completeness, not semantic correctness.
+
+For questions up to 200 characters ending in a question mark (or containing one),
+with prior session history, code calls `search_session` before the executor's first
+answer call. Retrieved snippets and their provenance go in `session_evidence`,
+within context assembly's budget. Planner input remains unchanged. Other questions
+can still call the search tool themselves. No new switch or historical pass rerun.

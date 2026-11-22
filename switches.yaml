@@ -129,14 +129,14 @@ tools:
     setting: deferred
     values: [all, deferred]
     added: 2026-11-17
-    about: Catalogue exceeds ten tools; offer the three common tools and discover other definitions on demand.
+    about: Catalogue exceeds ten tools; offer four common tools plus the already-routed cancellation or booking-query operation, then discover other definitions on demand.
 
 code_calls:
   many_results:
     setting: "on"
     values: ["off", "on"]
     added: 2026-11-17
-    about: Bounded data programs keep paginated intermediate results out of model context; unmeasured verdict pending the team build.
+    about: Booking questions use bounded data programs when on; their scan must start at cursor null and exhaust every page before returning. Intermediate rows stay out of model context. Off retains individual tool calls.
 
 durability:
   read_only:

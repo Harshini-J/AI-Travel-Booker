@@ -728,3 +728,9 @@ Cancellation authority is now matched in code to one requested booking. Ambiguou
 or bulk requests need review; another booking outside a resolved request is blocked.
 The old paid build records predate these fixes; rerun the guarded submission commands
 before reporting new measured results.
+
+Failure-led reliability follow-up: cancellation routing exposes its exact operation
+even under deferred loading. With `code_calls.many_results=on`, booking questions
+use the bounded program and must complete pagination before returning. Short
+questions with earlier session history retrieve session evidence before answering.
+Historical Pass 5 remains on its original commit; these are subsequent bug fixes.

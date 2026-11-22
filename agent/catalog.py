@@ -33,3 +33,13 @@ class Catalog:
 
     def include(self, result):
         self.names.update(tool["name"] for tool in result.get("tools", []) if tool["name"] in self.table)
+
+
+def routed_tools(intent, request):
+    """Load the operation already identified by routing, not an entire catalogue."""
+    if intent == "cancellation":
+        return ["request_cancellation"]
+    if (intent == "question" and re.search(r"\bbookings\b", request, re.I)
+            and runtime.switch("code_calls.many_results", default="off") == "on"):
+        return ["run_code"]
+    return []

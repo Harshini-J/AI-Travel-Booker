@@ -628,3 +628,17 @@ drafted the report at Jess's request; no separate manual test or final-build run
 - Add free regression coverage for booking boundaries, process restart, independent
   controls, journals, waits and approval routing. Update console controls and contracts.
 - No additional Assignment or course code reused in these changes.
+
+## M2 paid-validation follow-up — Jessica Xiong (B), 2026-11-22
+
+`m2-build-4` at e7654d3 passed 36/39 with no measured harm; s01 scored 5/6,
+4/6, 5/6 (0/3 complete passes). The runs and both native strict-mode responses
+are preserved. Discovery still omitted cancellation, pagination stopped early or
+exceeded the hard context budget, and answers skipped session retrieval.
+
+Expose the already-routed cancellation tool; use the existing code-call switch
+for booking questions and require complete pagination; retrieve earlier operator
+facts before short follow-up answers. Add regression tests for those boundaries.
+No new Assignment/course code copied; Codex implemented and tested these changes
+at Jess's direction. Later paid evidence is labelled separately, never substituted
+into the earlier arm or Pass 5.
