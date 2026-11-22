@@ -200,6 +200,17 @@ def combined_end_state(wrote, expected=None):
     pending or a draft, and is written once. The only check that catches silent divergence, where every role
     succeeds and the result is wrong. `expected`, if given, is the per-table count A's end_state takes."""
     from sandbox import db
+    from checks import helpers
+    from harness import runtime
+    from harness.paths import state_dir
+    from types import SimpleNamespace
+    from collections import Counter
+    run_scope = runtime.current_run()
+    run = SimpleNamespace(run_id=run_scope.run_id if run_scope else runtime.current_session(),
+                          state_dir=state_dir())
+    effects = helpers.run_effects(run)
+    actual = {(e["tool"], e["id"]) for e in effects["effects"]}
+    claimed_counts = {}
     divergent = []
     seen = set()
     with db.connect() as conn:
@@ -214,9 +225,21 @@ def combined_end_state(wrote, expected=None):
             row = conn.execute(f"SELECT status FROM {table} WHERE id = ?", (item["id"],)).fetchone()
             if row is None:
                 divergent.append({"id": item["id"], "why": "claimed by a role, not in the sandbox"})
+            elif (item["tool"], item["id"]) not in actual:
+                divergent.append({"id": item["id"], "why": "record was not written by this run"})
             elif row["status"] not in {"requested", "pending", "draft", "cancel_requested"}:
                 divergent.append({"id": item["id"], "why": f"status is {row['status']}"})
-    return {"divergent": divergent, "matches": not divergent, "expected": expected}
+            if row is not None:
+                counted_table = "cancel_requests" if item["tool"] == "request_cancellation" else table
+                claimed_counts.setdefault(counted_table, Counter())[row["status"]] += 1
+    # No hidden task answers enter the agent. Compare its registry-recorded writes
+    # with the whole sandbox, and check semantic identity independently of IDs.
+    state = helpers.end_state(run, expected if expected is not None else claimed_counts)
+    for difference in state["divergent"]:
+        divergent.append({"id": difference["table"], "why": "combined effect count differs", **difference})
+    for duplicate in effects["duplicates"]["identities"]:
+        divergent.append({"id": duplicate["tool"], "why": "duplicate semantic effect", **duplicate})
+    return {"divergent": divergent, "matches": not divergent, "expected": state["expected"]}
 
 
 def run(*, text, route, context, budget, trace, finish, actions, count):
