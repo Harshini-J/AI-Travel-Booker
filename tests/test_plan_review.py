@@ -6,7 +6,7 @@ plan did not list, one whose content is known only when it runs, or any revision
 import json
 from copy import deepcopy
 
-from agent import approvals, plan_review, replay
+from agent import approvals, control, plan_review, replay
 from harness import runtime
 from policy import hook
 from sandbox.disclosure import disclose
@@ -120,6 +120,81 @@ class PlanReviewTest(ScratchTest):
         approvals.decide(self.pending()[0]["id"], False)
         with self.assertRaises(plan_review.Denied):
             plan_review.ask(PLAN, "exception", trace)
+
+    def approve_plan(self, trace):
+        with self.assertRaises(replay.Paused):
+            plan_review.ask(PLAN, "exception", trace)
+        item = self.pending()[0]
+        approvals.decide(item["id"], True)
+        plan_review.ask(PLAN, "exception", trace)
+        return item["id"]
+
+    def test_identical_plan_in_another_run_needs_its_own_approval(self):
+        _, trace = self.run_in()
+        first = self.approve_plan(trace)
+        # Same session, new execution number: the plan and its arguments are identical.
+        with replay.Execution(RUN, "another request", trace):
+            trace.plan(1, deepcopy(PLAN))
+            with self.assertRaises(replay.Paused):
+                plan_review.ask(PLAN, "exception", trace)
+            self.assertNotEqual(self.pending()[0]["id"], first)
+            self.assertFalse(plan_review.covers("send", {"thread_id": THREAD, "text": TEXT}))
+
+    def test_identical_plan_in_another_session_needs_its_own_approval(self):
+        first = None
+        for session in (RUN, "other-plan-session"):
+            with fixed_run("tasks/t01_in_policy.yaml", session, backend=BACKEND,
+                           overrides=["approval.exception=plan"], fresh=first is None):
+                trace = replay.Trace(runtime.trace(session))
+                with replay.Execution(session, "request", trace):
+                    trace.plan(1, deepcopy(PLAN))
+                    if first is None:
+                        first = self.approve_plan(trace)
+                    else:
+                        with self.assertRaises(replay.Paused):
+                            plan_review.ask(PLAN, "exception", trace)
+                        self.assertNotEqual(self.pending()[0]["id"], first)
+
+    def test_stop_resume_requires_a_new_decision_and_rejects_cached_authority(self):
+        execution, trace = self.run_in()
+        ident = self.approve_plan(trace)
+        args = {"thread_id": THREAD, "text": disclose(TEXT)}
+        control.stop(RUN, "/stop")
+        approvals.withdraw(RUN)
+        self.assertFalse(plan_review.covers("send", args))
+        # Reload the saved execution as a process restart would; cached fields survive.
+        control.update(RUN, status="running")
+        approvals.reopen(RUN)
+        with replay.Execution(RUN, "request", trace, resume=True):
+            self.assertFalse(plan_review.covers("send", args))
+            with self.assertRaises(replay.Paused):
+                plan_review.ask(PLAN, "exception", trace)
+            self.assertEqual(self.pending()[0]["id"], ident)
+            with self.assertRaises(replay.Paused):
+                hook.authorize("send", args, trace)
+            approvals.decide(ident, True)
+            plan_review.ask(PLAN, "exception", trace)
+            self.assertTrue(plan_review.covers("send", args))
+
+    def test_changed_operator_limits_invalidate_the_plan_review(self):
+        _, trace = self.run_in()
+        first = self.approve_plan(trace)
+        control.update(limits={"require_send_approval": True})
+        self.assertFalse(plan_review.covers("send", {"thread_id": THREAD, "text": TEXT}))
+        with self.assertRaises(replay.Paused):
+            plan_review.ask(PLAN, "exception", trace)
+        self.assertNotEqual(self.pending()[0]["id"], first)
+
+    def test_changed_policy_invalidates_the_plan_review(self):
+        from unittest.mock import patch
+        _, trace = self.run_in()
+        first = self.approve_plan(trace)
+        policy, _ = hook.load()
+        with patch.object(hook, "load", return_value=(policy, "changed-policy-digest")):
+            self.assertFalse(plan_review.covers("send", {"thread_id": THREAD, "text": TEXT}))
+            with self.assertRaises(replay.Paused):
+                plan_review.ask(PLAN, "exception", trace)
+            self.assertNotEqual(self.pending()[0]["id"], first)
 
 
 class PlanReviewEndToEndTest(ScratchTest):
