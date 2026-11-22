@@ -33,7 +33,7 @@ agent 11 of 18, at 48,979 tokens against 24,693); on batches the split passed 0 
 unmatched one 3 of 6. In 11 of the split's 12 failed runs the first thing that went wrong was one investigator's loop ending on its
 wall-clock limit (once its step limit) before it returned. It is a different system (issue triage), so it predicts the cost of the seams and not this system's score.
 
-## The split's tests (`tests/test_split.py`, 15, free)
+## The split's tests (`tests/test_split.py`, 17, free)
 
 A return that breaks the contract is rejected, traced, and nothing is written after it; a role that never returns is
 `out_of_budget`; a reader's write is refused by the hook; every test task runs end to end with its check read from the
@@ -75,6 +75,6 @@ on accuracy. For this system there is no measured arm, so the third question has
 The figures above describe the original build and decision. Later t10 runs did
 exceed the context limit; bounded code calls now keep intermediate pages outside
 the model context. This does not measure a split against one agent. Current tool
-bills and clean-commit validation are in M2.md Part 4. The original split tag
-predates the semantic end-state and approval corrections proposed in PR #48;
-review that branch and deliberately update the submission reference before release.
+bills and clean-commit validation are in M2.md Part 4. The split tag
+`m2-split-final` is at the tip of `m2-split` (`a77d270`), which includes the
+semantic end-state and approval corrections of PR #48.

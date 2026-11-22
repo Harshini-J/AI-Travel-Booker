@@ -715,9 +715,8 @@ Pass 5 stays valid at 35c5c88; do not rerun or relabel its arms.
    `.venv/bin/python -m harness.summarize results/<new-arm> results/<new-arm>-s01`
    and `.venv/bin/python experiments/analysis/travel.py results/<new-arm> results/<new-arm>-s01 --json`.
    Update Part 4 with their commit, run counts, failures and costs. Keep earlier arms.
-6. The separate split-check fix belongs on `m2-split`; review its regression tests
-   and update the submission's split reference deliberately. Do not silently move
-   the existing `m2-split-final` tag. The `m2` release tag remains a team finalization step.
+6. The split-check fix (PR #48) is on `m2-split`, and `m2-split-final` is at its tip,
+   `a77d270`. The `m2` release tag remains a team finalization step.
 
 Current static catalogue bill (free):
 `.venv/bin/python experiments/analysis/tool_bill.py`.
