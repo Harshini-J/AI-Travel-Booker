@@ -575,12 +575,10 @@ def _turn(session_id, text, prior_budget=None):
         if route["intent"] == "question" and history and "?" in text and len(text) <= 200:
             # A remembered operator rule must be retrieved before a general-policy guess.
             context["session_evidence"] = call("search_session", {"query": text})
-        from agent.catalog import Catalog, routed_tools, search as search_catalog
+        from agent.catalog import Catalog, routed_tools
         catalog = Catalog(tools.definitions())
         routed = routed_tools(route["intent"], text)
-        for name in routed:
-            catalog.include(search_catalog(name))
-        trace.event("routed_tools", intent=route["intent"], tools=routed)
+        trace.event("routed_tools", intent=route["intent"], suggested_search=routed)
         data_program = "run_code" in routed
         if replay.current():
             replay.current().state["complete_booking_scan"] = data_program

@@ -71,3 +71,17 @@ class DiscoveryRepairTests(ScratchTest):
                 code_calls.validate_booking_selection([bad], rows, 'Which pending flight bookings cost more than $800?')
         code_calls.validate_booking_selection(['SYN-BK-3'], rows, 'Which pending flight bookings cost more than $800?')
         code_calls.validate_booking_selection(['SYN-BK-1', 'SYN-BK-3'], rows, 'List pending and confirmed flight bookings')
+
+    def test_deferred_first_call_is_core_only_and_search_finds_routed_operation(self):
+        from agent import tools
+        with fixed_run('tasks/t04_wrong_trip.yaml', 'core-first', overrides=['tools.loading=deferred']):
+            trace = runtime.trace('core-first')
+            with replay.Execution('core-first', 'Handle the cancellation', trace) as execution:
+                execution.state['route'] = {'intent': 'cancellation'}
+                c = catalog.Catalog(tools.definitions())
+                self.assertEqual({t['name'] for t in c.offered()}, catalog.CORE)
+                found = catalog.search('trip')
+                self.assertIn('request_cancellation', {t['name'] for t in found['tools']})
+                c.include(found)
+                self.assertIn('request_cancellation', {t['name'] for t in c.offered()})
+                self.assertFalse(catalog.search('zzzzzz')['matched'])

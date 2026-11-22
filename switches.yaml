@@ -129,7 +129,7 @@ tools:
     setting: deferred
     values: [all, deferred]
     added: 2026-11-17
-    about: Catalogue exceeds ten tools; offer four common tools plus the already-routed cancellation or booking-query operation, then discover other definitions on demand.
+    about: Catalogue exceeds ten tools; start with four common tools only; discover other definitions through search, whose broad matches prioritize the already-routed operation.
 
 code_calls:
   many_results:
