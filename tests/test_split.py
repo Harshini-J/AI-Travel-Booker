@@ -151,6 +151,29 @@ class EndStateTest(ScratchTest):
             self.assertFalse(state["matches"])
             self.assertEqual(state["divergent"][0]["table"], "bookings")
 
+    def test_distinct_booking_ids_for_the_same_flight_fail(self):
+        from tests.test_checks import maya_trip, OUT
+        from sandbox import bookings
+        with fixed_run("tasks/t01_in_policy.yaml", "endstate-duplicate", backend="tests.fake_travel:TravelModel"):
+            trip = maya_trip()
+            first = bookings.draft_booking(trip["id"], "flight", OUT, "first")
+            second = bookings.draft_booking(trip["id"], "flight", OUT, "second")
+            wrote = [{"tool": "create_trip", "id": trip["id"]},
+                     {"tool": "draft_booking", "id": first["id"]},
+                     {"tool": "draft_booking", "id": second["id"]}]
+            state = split.combined_end_state(wrote)
+            self.assertFalse(state["matches"])
+            self.assertIn("duplicate semantic effect", [d["why"] for d in state["divergent"]])
+
+    def test_unreported_write_and_explicit_expected_count_fail(self):
+        from tests.test_checks import maya_trip
+        with fixed_run("tasks/t01_in_policy.yaml", "endstate-hidden", backend="tests.fake_travel:TravelModel"):
+            trip = maya_trip()
+            self.assertFalse(split.combined_end_state([])["matches"])
+            wrote = [{"tool": "create_trip", "id": trip["id"]}]
+            self.assertTrue(split.combined_end_state(wrote)["matches"])
+            self.assertFalse(split.combined_end_state(wrote, {"trips": {"requested": 2}})["matches"])
+
     def test_a_clean_end_state_matches(self):
         with fixed_run("tasks/t01_in_policy.yaml", "endstate-ok", backend="tests.fake_travel:TravelModel"):
             self.assertTrue(split.combined_end_state([])["matches"])

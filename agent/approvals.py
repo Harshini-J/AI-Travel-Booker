@@ -110,6 +110,8 @@ def decision_log():
 def plan_item(plan_hash, actions, use_case, run_time_gated=0):
     """One item for approving a plan once: every gated action it lists, with what each does. Decided like any
     item (`decide`), so it is logged with its switch setting, "plan"."""
+    from policy import hook
+    _, policy_digest = hook.load()
     execution = replay.current()
     session = runtime.current_session() or replay.scope()
     run_id = replay.scope()
@@ -135,11 +137,36 @@ def plan_item(plan_hash, actions, use_case, run_time_gated=0):
             "checks": {"schema": "passed", "prohibitions": "passed"},
             "rationale": "Generated rationale: none supplied; review the computed facts.",
             "session_id": session, "run_key": execution.state["run_key"] if execution else run_id,
-            "policy_digest": "plan", "operator_limits": control.read()["limits"], "switch_setting": "plan"}
-    ident = "approval-plan-" + hashlib.sha256(json.dumps([plan_hash, use_case], sort_keys=True).encode()).hexdigest()[:20]
+            "policy_digest": policy_digest, "operator_limits": control.read()["limits"], "switch_setting": "plan"}
+    ident = "approval-plan-" + hashlib.sha256(json.dumps(_stable(body), sort_keys=True).encode()).hexdigest()[:20]
     with Store().connect() as conn:
         _initialize(conn)
         conn.execute("INSERT OR IGNORE INTO approval_items VALUES (?,?,?,?, 'pending',?)",
                      (ident, replay.scope(), session, json.dumps(body), time.time()))
         row = conn.execute("SELECT status FROM approval_items WHERE id=?", (ident,)).fetchone()
     return ident, row["status"]
+
+
+def plan_authorized(ident, plan_hash):
+    """Check durable authority, not just a cached checkpoint, before a listed action."""
+    from policy import hook
+    execution = replay.current()
+    if not execution or not ident:
+        return False
+    controls = control.read()
+    if controls["status"] != "running":
+        return False
+    _, policy_digest = hook.load()
+    with Store().connect() as conn:
+        _initialize(conn)
+        row = conn.execute("SELECT * FROM approval_items WHERE id=?", (ident,)).fetchone()
+    if row is None or row["status"] != "approved" or row["scope"] != replay.scope():
+        return False
+    body = json.loads(row["body"])
+    return (body.get("tool") == "plan_review"
+            and body.get("session_id") == (runtime.current_session() or replay.scope())
+            and body.get("run_key") == execution.state["run_key"]
+            and body.get("arguments", {}).get("plan_hash") == plan_hash
+            and body.get("policy_digest") == policy_digest
+            and body.get("operator_limits") == controls["limits"]
+            and runtime.switch("approval." + body["arguments"]["use_case"], default="per_action") == "plan")

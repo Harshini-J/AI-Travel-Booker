@@ -534,3 +534,14 @@ sections; free scripted checks and real subprocess kills verified behavior.
 **Reused:** no Assignment or course code was copied. The escalation's signal, packet fields and cap of 5 follow the design
 in my Assignment 5 (`Da7mMulhim/Agentic-AI-Assignment5`, commit df785cc); the notes-against-compaction reading follows
 Assignment 2 (`Da7mMulhim/Agentic-AI-Assignment2`, commit 02e5e2a).
+
+## M2 split audit correction — Jess (B), 2026-11-22
+
+The combined check now calls the shared end-state helper, verifies run ownership,
+compares actual effects against reported/expected counts, and rejects semantic
+ duplicates even when their IDs differ. Two regression tests plant duplicate and
+unreported effects. The branch also carries the run-scoped, revocable plan-approval
+fix. Validation: 31 combined split/plan-review tests pass; a two-task, one-sweep
+scripted diagnostic supplies per-role tool bills (not paid model evidence).
+No new Assignment/course code reused. Existing m2-split-final is unchanged; review
+this branch before choosing the final split submission reference.
