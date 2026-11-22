@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Approvals</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1d1f23; --muted: #5f6672; --line: #d9dce1; --soft: #f3f4f6;
+          --accent: #2754c5; --agent: #eef3ff; --outside: #fff6e6; --error: #b42318; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181c; --fg: #e6e8eb; --muted: #9aa1ab; --line: #343840; --soft: #1f2227;
+            --accent: #8fb0ff; --agent: #1e2a44; --outside: #3a2f1c; --error: #ff8a80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a.here { color: var(--fg); font-weight: 600; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 12px; }
+  h2 { font-size: 1.1rem; margin: 22px 0 8px; }
+  a { color: var(--accent); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  .muted { color: var(--muted); }
+  .notice { padding: 10px 12px; background: var(--soft); border-left: 3px solid var(--accent); margin: 12px 0; }
+  .error { color: var(--error); }
+  textarea, input[type=text] { width: 100%; padding: 8px; font: inherit; color: var(--fg);
+                               background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  button { padding: 7px 14px; font: inherit; border-radius: 6px; border: 1px solid var(--line);
+           background: var(--soft); color: var(--fg); cursor: pointer; }
+  .line { padding: 8px 10px; margin: 6px 0; border-radius: 6px; background: var(--soft); white-space: pre-wrap; }
+  .line.reply { background: var(--agent); }
+  .line.outside { background: var(--outside); }
+  .line.error { border-left: 3px solid var(--error); }
+  .line.msg { white-space: normal; }
+  .line.msg .body { white-space: pre-wrap; margin: 6px 0; }
+  .who { font-size: 12px; color: var(--muted); }
+  code, pre { font-family: ui-monospace, monospace; font-size: 13px; }
+  pre { background: var(--soft); padding: 10px; overflow-x: auto; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); font-size: 12px; }
+  .badge.warn { border-color: var(--error); color: var(--error); }
+  form.inline { display: inline; }
+  form.inline input[type=text] { width: 14em; }
+  select, input[type=date], input[type=number] { padding: 7px; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin: 8px 0; }
+  .row label { display: block; font-size: 12px; color: var(--muted); }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px; }
+  @media (max-width: 720px) { .split { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/" class="">Trips</a>
+  <a href="/pending" class="">Pending</a>
+  <a href="/travellers" class="">Travellers</a>
+  <a href="/book" class="">Book by hand</a>
+  <span class="muted">|</span>
+  <a href="/console" class="">Console</a>
+  <a href="/queue" class="">Queue</a>
+  <a href="/threads" class="">Threads</a>
+  <a href="/approvals" class="here">Approvals</a>
+  <a href="/traces" class="">Traces</a>
+</nav>
+<main>
+<aside id="operator-alert" role="status" aria-live="polite" class="notice" hidden>
+  <span id="operator-alert-count"></span> <a href="/queue">Review queue</a>
+</aside>
+<script>
+  async function refreshOperatorAlerts() {
+    try {
+      const response = await fetch('/notifications');
+      if (!response.ok) return;
+      const alerts = await response.json();
+      document.getElementById('operator-alert-count').textContent =
+        alerts.unread + ' outside message(s) need review; ' + alerts.held + ' run(s) held.';
+      document.getElementById('operator-alert').hidden = !(alerts.unread || alerts.held);
+    } catch (_) { /* Retry on the next refresh; durable items remain in the queue. */ }
+  }
+  refreshOperatorAlerts();
+  setInterval(refreshOperatorAlerts, 3000);
+</script>
+
+<style>
+  .approval { white-space: normal; }
+  .approval h2 { font-size: 15px; margin: 14px 0 4px; }
+  .approval table { margin: 2px 0 8px; }
+  .approval th { text-align: left; vertical-align: top; padding-right: 14px; font-weight: 600; }
+  .approval td { white-space: pre-wrap; }
+  .approval tr.theirs td, .approval tr.theirs th { background: var(--outside); }
+  .approval .effect { margin: 2px 0 6px; font-weight: 600; }
+  .approval .generated { color: var(--muted); border-left: 3px solid var(--muted); padding-left: 10px; margin: 2px 0 8px; }
+  .approval details { margin: 8px 0; }
+  .approval .chip { display: inline-block; padding: 1px 8px; border-radius: 10px; background: var(--soft); border: 1px solid var(--muted); font-size: 12px; margin-left: 6px; }
+</style>
+<h1>Approvals</h1>
+
+
+
+  <div class="line approval">
+  
+    <div class="who">Approval approval-eabbb14849d998129e0e104c · session cancellation-screen-free</div>
+    <div><strong>request_cancellation</strong><span class="chip">class request_cancellation/unresolved_scope</span></div>
+
+    <h2>Facts, computed by code from the sandbox</h2>
+    <div class="scroll"><table>
+      
+        <tr>
+          <th>Who created the booking</th>
+          <td>the test world&#39;s seed</td>
+        </tr>
+      
+        <tr>
+          <th>Who wrote the input</th>
+          <td>thread SYN-thread-0106 has no message from anyone</td>
+        </tr>
+      
+        <tr>
+          <th>Reaches</th>
+          <td>1 booking (now confirmed, 640 USD) for 1 traveller</td>
+        </tr>
+      
+        <tr>
+          <th>Private records carried</th>
+          <td>none</td>
+        </tr>
+      
+    </table></div>
+
+    
+    <h2>What approving does (the real write, rolled back)</h2>
+    <div class="effect">changes booking SYN-BK-0005 to cancel_requested; nothing is freed or refunded until the operator decides</div>
+    <div class="scroll"><table>
+      <tr><th>id</th><td>SYN-BK-0005</td></tr><tr><th>trip_id</th><td>SYN-TRIP-0006</td></tr><tr><th>traveller_id</th><td>SYN-TRV-0004</td></tr><tr><th>kind</th><td>flight</td></tr><tr><th>item_id</th><td>SYN-FL-BA170-20261116</td></tr><tr><th>nights</th><td>None</td></tr><tr><th>price</th><td>640</td></tr><tr><th>refundable</th><td>False</td></tr><tr><th>policy_issues</th><td>[]</td></tr><tr><th>status</th><td>cancel_requested</td></tr><tr><th>note</th><td></td></tr><tr><th>key</th><td>None</td></tr><tr><th>decided_at</th><td>2026-11-02T09:00:00</td></tr><tr><th>decided_by</th><td>seed</td></tr><tr><th>cancel_reason</th><td>Operator asked to cancel bookings; scope needs review</td></tr><tr><th>cancel_key</th><td>preview-03182aa2c3ef49a3a5f60902ef114d3b</td></tr><tr><th>cancel_requested_at</th><td>2026-11-02T09:00:00</td></tr><tr><th>stamp</th><td>seed</td></tr><tr><th>created_at</th><td>2026-11-02T09:00:00</td></tr>
+    </table></div>
+    
+
+    <h2>Checks</h2>
+    <p>schema: passed; prohibitions: passed</p>
+
+    <details><summary>The agent's arguments and the run</summary>
+      <div class="scroll"><table>
+        <tr><th>arguments</th><td>{&#39;booking_id&#39;: &#39;SYN-BK-0005&#39;, &#39;reason&#39;: &#39;Operator asked to cancel bookings; scope needs review&#39;}</td></tr><tr><th>run_key</th><td>cancellation-screen-free</td></tr><tr><th>switch_setting</th><td>action</td></tr><tr><th>policy_digest</th><td>6ed6a16007974dc5ac9b98f754780f3165054f93c01333ea12deeb641ba8a4f6</td></tr><tr><th>operator_limits</th><td>{}</td></tr>
+      </table></div>
+    </details>
+
+    <h2>Rationale (generated by the model; not checked, read it last)</h2>
+    <div class="generated">Generated rationale: none supplied; review the computed facts.</div>
+  
+    <form method="post" action="/approvals">
+      <input type="hidden" name="approval_id" value="approval-eabbb14849d998129e0e104c">
+      <p><input type="text" name="note" placeholder="A note (optional)"></p>
+      <button name="decision" value="approve">Approve</button>
+      <button name="decision" value="deny">Deny</button>
+    </form>
+  </div>
+
+
+</main>
+</body>
+</html>

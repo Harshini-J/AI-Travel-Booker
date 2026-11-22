@@ -122,6 +122,22 @@ class AppTests(ScratchTest):
             response = self.client.post("/approvals", data={"approval_id": "A-1", "decision": "approve"})
         self.assertIn("not built yet", response.text)
 
+    def test_console_case_controls_target_saved_case(self):
+        from agent import cases
+        first = cases.choose("case-ui", new=True, request="First task")
+        second = cases.choose("case-ui", new=True, request="Second task")
+        page = self.client.get("/console/case-ui").text
+        self.assertIn("First task", page)
+        self.assertIn("Second task", page)
+        self.assertIn('/run 1 /stop', page)
+        response = self.client.post("/console/case-ui/turn", data={"text": "/run 1 /stop"}, headers={"accept": "application/json"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(cases.status(first), "interrupted")
+        self.assertEqual(cases.status(second), "ready")
+        refreshed = self.client.get("/console/case-ui/cases").text
+        self.assertIn("interrupted", refreshed)
+        self.assertIn("Case 2 · selected", refreshed)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -23,8 +23,8 @@ An update to the operator or traveller is not a reply to the supplier. Identify 
 dates and booking; a thread can refer to the wrong trip. For new trips search both flight legs
 and hotels, use in-policy options when available; if none are within policy draft available
 alternatives with explicit policy exception notes and tell the operator. Do not invent IDs.
-Use existing matching trips/bookings. At most 10 results may be partial; ask operator when
-more records are needed. Read policy and check options. Include item IDs in options/itinerary
+Use existing matching trips/bookings. At most 10 results may be partial; follow next_cursor until null
+when the operator asks for all matching records. Use the bounded data program when offered for large booking queries. Read policy and check options. Include item IDs in options/itinerary
 message bodies. Before ending, inspect saved effects; describe only what really exists.
 Older turns of this session may have left your window. When the operator refers to something said earlier
 (a limit, a name, a rule, a date), call search_session before you answer, and answer from what it returns,
@@ -36,15 +36,9 @@ _guard = threading.Lock()
 
 
 def _lock(session_id):
+    from agent import cases
     with _guard:
-        return _locks.setdefault(
-            (
-                str(runtime.current_run().run_id)
-                if runtime.current_run()
-                else session_id
-            ),
-            threading.Lock(),
-        )
+        return _locks.setdefault(cases.scope(session_id), threading.Lock())
 
 
 def _execute(session_id, text, prior=None, resume=False):
@@ -179,6 +173,40 @@ def _rollback(session_id):
 
 
 def operator_turn(session_id: str, text: str) -> Reply:
+    from agent import cases
+    if runtime.current_run():
+        return _operator_turn(session_id, text)
+    command = text.strip()
+    if command == "/runs":
+        rows = cases.listing(session_id)
+        return Reply("Cases: " + ("; ".join(f"{r['number']}: {r['status']} — {r['request']}" for r in rows) or "none; send a request to start"))
+    try:
+        if match := re.fullmatch(r"/case (\d+)", command):
+            case = cases.choose(session_id, int(match[1]))
+            return Reply(f"Selected case {case['number']}: {cases.status(case)}. Commands now apply to this case.")
+        elif match := re.fullmatch(r"/run (\d+) (.+)", command, re.S):
+            case = cases.get(session_id, int(match[1]))
+            text = match[2]
+        elif command.startswith("/new "):
+            text = command[5:].strip()
+            if not text or text.startswith("/"):
+                return Reply("Use /new followed by the new task.")
+            case = cases.choose(session_id, new=True, request=text)
+        elif command.startswith(("/new", "/case", "/run")):
+            return Reply("Use /new <task>, /case <number>, /run <number> <message>, or /runs.")
+        else:
+            case = cases.choose(session_id, request=text)
+            if not command.startswith("/") and cases.status(case) in {"completed", "cancelled", "replaced"}:
+                case = cases.choose(session_id, new=True, request=text)
+    except ValueError as exc:
+        return Reply(str(exc))
+    with cases.bind(case):
+        runtime.trace(session_id).event("case_selected", case_no=case["number"], scope=case["scope"])
+        reply = _operator_turn(session_id, text)
+        return Reply(f"Case {case['number']}: " + reply.text, reply.actions, reply.waiting_for)
+
+
+def _operator_turn(session_id: str, text: str) -> Reply:
     from agent import outside, control, replay
     from agent.durability import execution_lock
     command = text.strip().lower()
@@ -243,7 +271,7 @@ def operator_turn(session_id: str, text: str) -> Reply:
                     if waiting and waiting["state"]["status"] in {"sending", "waiting"} and control.read(session_id)["status"] == "running":
                         return _execute(session_id, record["state"]["request"], resume=True)
                     if control.read(session_id)["status"] != "cancelled":
-                        return Reply("An unfinished run is saved. Use /resume, /cancel, or /rollback before starting another task.")
+                        return Reply("An unfinished run is saved. Use /resume, /cancel, or /rollback for it, or /new <task> to start another case.")
                 control.update(session_id, status="running", limits=control.operator_limits(text))
                 if text.strip().startswith("/remember "):
                     from agent.memory_bridge import remember_operator
@@ -414,6 +442,11 @@ def _turn(session_id, text, prior_budget=None):
             from agent.outside import verified_traveller
             traveller = verified_traveller(route["thread_id"]) if route.get("thread_id") else None
             replay.current().state["traveller_id"] = traveller["id"] if traveller else None
+            from agent import cancellation
+            if "cancellation_scope" not in replay.current().state:
+                replay.current().state["cancellation_scope"] = cancellation.scope(
+                    text, route, traveller["id"] if traveller else None)
+                trace.event("cancellation_scope", **replay.current().state["cancellation_scope"])
             replay.current().flush()
             read_only = route["intent"] in {"question", "passengers"}
             replay.current().set_mode(runtime.switch("durability.read_only", default="exit") if read_only else "sync")
@@ -539,9 +572,31 @@ def _turn(session_id, text, prior_budget=None):
             context["untrusted_thread"] = notice_thread or call(
                 "read_thread", {"thread_id": route["thread_id"]}
             )
-        messages = history + [{"role": "user", "content": json.dumps(context)}]
-        from agent.catalog import Catalog
+        if route["intent"] == "question" and history and "?" in text and len(text) <= 200:
+            # A remembered operator rule must be retrieved before a general-policy guess.
+            context["session_evidence"] = call("search_session", {"query": text})
+        from agent.catalog import Catalog, routed_tools
         catalog = Catalog(tools.definitions())
+        routed = routed_tools(route["intent"], text)
+        trace.event("routed_tools", intent=route["intent"], suggested_search=routed)
+        data_program = "run_code" in routed
+        if replay.current():
+            replay.current().state["complete_booking_scan"] = data_program
+            replay.current().flush()
+        if data_program:
+            context["data_program_instruction"] = (
+                "Use run_code for this booking query. Loop call('page_bookings', {'cursor': cursor}) "
+                "from cursor=None until next_cursor is None. Each page has bookings and next_cursor; "
+                "each booking has id, kind, status, price and depart (ISO timestamp or None for hotels). "
+                "Filter each page inside the program "
+                "and print only the requested result, including every matching ID. "
+                "Do not stop on a partial page or put all intermediate rows into the model context.")
+        if replay.current() and route["intent"] == "cancellation":
+            context["cancellation_scope"] = replay.current().state.get("cancellation_scope")
+            context["cancellation_instruction"] = (
+                "request_cancellation flags a requested booking for operator review; it does not cancel it. "
+                "Use that tool for the requested booking, then report the actual flag. The hook enforces scope.")
+        messages = history + [{"role": "user", "content": json.dumps(context)}]
         definitions = catalog.offered()
         strict_tools = {t["name"]: t for t in definitions if t.get("strict")}
         # The loop chooses a tool. Strict writes generate their executable arguments
@@ -552,6 +607,8 @@ def _turn(session_id, text, prior_budget=None):
         allowed = {t["name"] for t in definitions}
         while True:
             definitions = catalog.offered()
+            if data_program:
+                definitions = [t for t in definitions if t["name"] not in {"page_bookings", "list_bookings"}]
             if route["intent"] == "question":
                 definitions = [t for t in definitions if t["name"] not in registry.WRITES]
             strict_tools = {t["name"]: t for t in definitions if t.get("strict")}
@@ -600,6 +657,11 @@ def _turn(session_id, text, prior_budget=None):
                 )
                 if c.name == "search_tools" and not result.is_error:
                     catalog.include(result.content)
+                if data_program and c.name == "run_code" and not result.is_error:
+                    # The program was asked for the final result. Preserve every item
+                    # instead of letting a second model answer omit retrieved rows.
+                    value = result.content["result"]
+                    return finish(value if isinstance(value, str) else json.dumps(value, indent=2), "code_answer")
                 results.append(
                     tool_result(c, json.dumps(result.content), result.is_error)
                 )
@@ -631,6 +693,22 @@ def _turn(session_id, text, prior_budget=None):
 
 
 def on_outside_reply(thread_id: str, text: str) -> Reply:
+    from agent import cases
+    if runtime.current_run():
+        return _on_outside_reply(thread_id, text)
+    session = runtime.current_session()
+    try:
+        case = cases.for_reply(session, thread_id)
+    except ValueError as exc:
+        return Reply(str(exc))
+    if case:
+        with cases.bind(case):
+            return _on_outside_reply(thread_id, text)
+    # No active wait: preserve notification-only behavior, without choosing a case.
+    return _on_outside_reply(thread_id, text)
+
+
+def _on_outside_reply(thread_id: str, text: str) -> Reply:
     from agent import outside
     from agent.durability import execution_lock
     session_id = runtime.current_session() or outside.scope()
@@ -663,7 +741,11 @@ def decide_approval(approval_id: str, approved: bool, note: str = "") -> Reply |
     from agent.durability import execution_lock
     body = approvals.decide(approval_id, approved, note)
     session = body["session_id"]
-    with runtime.in_session(session):
+    from agent import cases
+    import contextlib
+    binding = (cases.bind(cases.for_scope(session, body["storage_scope"]))
+               if not runtime.current_run() else contextlib.nullcontext())
+    with runtime.in_session(session), binding:
         with _lock(session), execution_lock("session:" + replay.scope(session)):
             control.check(session)
             saved = replay.saved(session)
@@ -678,3 +760,9 @@ def refresh_expired_waits():
     """UI maintenance entry point; no model call and no automatic task resume."""
     from agent import outside
     return outside.refresh_expired_waits()
+
+
+def console_cases(session_id):
+    """Read-only case inventory for the console; no model or selection change."""
+    from agent import cases
+    return cases.listing(session_id)

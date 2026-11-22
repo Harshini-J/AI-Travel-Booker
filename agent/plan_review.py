@@ -89,8 +89,6 @@ def ask(value, use_case, trace) -> None:
                     reason="the plan lists no gated step with fixed content; any gated step asks when it runs")
         return
     execution = replay.current()
-    if execution and execution.state.get("plan_approved", {}).get("plan_hash") == ph:
-        return
     ident, status = approvals.plan_item(ph, listed, use_case, runtime_gated(value))
     trace.event("plan_review", use_case=use_case, asked=True, plan_hash=ph, approval=ident, status=status,
                 listed=[{k: a[k] for k in ("step", "tool", "class")} for a in listed])
@@ -112,7 +110,8 @@ def covers(name, args) -> bool:
     if not approved:
         return False
     try:
-        return (approved["plan_hash"] == plan_hash(execution.state.get("plan"))
+        return (approvals.plan_authorized(approved.get("approval"), approved["plan_hash"])
+                and approved["plan_hash"] == plan_hash(execution.state.get("plan"))
                 and digest(name, args) in approved["actions"])
     except (KeyError, TypeError, ValueError):
         return False

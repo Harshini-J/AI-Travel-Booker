@@ -1,0 +1,51 @@
+{
+  "source_commit": "25deecbe4f02b5e1a1f36cb8c64831688c1cb340",
+  "method": "ceil(characters / 4) for JSON definitions, as logged by Budget; static, not billed usage",
+  "surfaces": {
+    "all": {
+      "tools": 24,
+      "names": [
+        "create_trip",
+        "draft_booking",
+        "draft_message",
+        "find_traveller",
+        "find_trip_by_thread",
+        "get_flight",
+        "get_hotel",
+        "get_policy",
+        "get_traveller",
+        "get_trip",
+        "list_bookings",
+        "list_threads",
+        "list_trips",
+        "page_bookings",
+        "passengers_on",
+        "policy_issues",
+        "read_thread",
+        "request_cancellation",
+        "run_code",
+        "search_flights",
+        "search_hotels",
+        "search_session",
+        "search_tools",
+        "send"
+      ],
+      "definition_token_estimate": 4500,
+      "budget": 16000,
+      "window_share": 0.28125
+    },
+    "deferred_initial": {
+      "tools": 4,
+      "names": [
+        "get_trip",
+        "read_thread",
+        "search_session",
+        "search_tools"
+      ],
+      "definition_token_estimate": 636,
+      "budget": 16000,
+      "window_share": 0.03975
+    }
+  },
+  "split_diagnostic": null
+}
