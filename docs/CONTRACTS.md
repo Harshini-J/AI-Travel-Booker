@@ -1017,7 +1017,7 @@ t08 to t13 and s01 are named above.
    sandbox send-key table is added; `effect_for_key` stays the read for the four
    sandbox writes (4.1.2). Agreed by B.
 
-#### OPEN, for C
+#### Originally open for C — closed by 4.3.1 and 4.3.2
 
 2. B confirmed that the hook requires `sandbox.disclosure.AGENT_LINE` with
    `has_line`; C to confirm the wording and that the disclosure function adds it
@@ -1029,7 +1029,7 @@ t08 to t13 and s01 are named above.
 ### 4.2 Recovery, service and policy interfaces (Person B)
 
 Owner: Jess (B). Written 2026-11-17 against main at `7a052ed`.
-Status: B's implementation contract, not a claim that these features already run.
+Status: original pre-build contract; the implemented follow-up and tests are recorded below and in M2.md.
 Items needing C's agreement are explicitly marked proposed. Section 4.1 remains
 A's contract; this section records B's answers without speaking for C.
 

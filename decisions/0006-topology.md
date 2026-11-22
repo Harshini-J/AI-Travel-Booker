@@ -69,3 +69,12 @@ report). (1) Did the new system spend more? In Assignment 6, no: 0.50x. (2) Does
 single agent at 26,427 tokens passed 12 of 18, the unmatched one at 48,979 passed 11. (3) Given the same budget, did one agent do as well? Yes: 12 of 18 and 12 of 18.
 Two noes credit the design on cost, not on accuracy, and the third yes means the design and the spend cannot be told apart
 on accuracy. For this system there is no measured arm, so the third question has no answer here: the split cannot be credited.
+
+## Post-audit evidence note (Jess, 2026-11-22)
+
+The figures above describe the original build and decision. Later t10 runs did
+exceed the context limit; bounded code calls now keep intermediate pages outside
+the model context. This does not measure a split against one agent. Current tool
+bills and clean-commit validation are in M2.md Part 4. The original split tag
+predates the semantic end-state and approval corrections proposed in PR #48;
+review that branch and deliberately update the submission reference before release.

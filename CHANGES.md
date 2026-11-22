@@ -649,3 +649,32 @@ A final narrow guard now checks returned booking IDs against explicit status/kin
 constraints and the rows actually read; a mismatch returns a repairable error.
 It does not claim to validate arbitrary language, dates or monetary predicates.
 The final code is validated under a new build arm; build 5 remains preserved.
+
+## M2 final paid evidence — Jessica Xiong (B), 2026-11-22
+
+On runtime 380a4cc, m2-build-6 passed 39/39 and its three long-session sweeps
+passed 6/6 questions each; zero measured harm and zero long-session writes.
+All records are dirty=false. The final free suite passed 865 tests; fresh checkout
+passed 38 targeted tests and all four project checks. Two native strict probes
+conformed. Preserved builds 4 and 5 and their failures; total recorded validation
+cost including all three builds, nine sessions and probes was $0.736994.
+Updated Part 4 and evidence inventories. No runtime, main branch or tag change in
+this reporting step. Codex ran and analysed the authorized validation for Jess.
+
+## M2 write-up reconciliation — Jessica Xiong (B), 2026-11-22
+
+Reconciled the build/decision tables, tool counts, ownership and historical versus
+current results. Added the unresolved-cancellation approval screen and its
+cross-thread requester limitation. Completed the oversight inventory, including
+stop notices and shared reviewer time; queue delay is not evidence of reading.
+Added trace-derived notices and per-sweep session answers to travel.py.
+The review also caught the deferred first-call requirement: moved route-aware
+discovery into search ranking, preserving a core-only first request (1990227).
+No new Assignment/course code reused; prior citations remain. Codex assisted
+implementation, evidence checks and prose at Jess's direction.
+
+Final write-up validation: runtime 1990227, m2-build-7 39/39 and three s01
+sweeps 6/6 each; all clean records, no measured harm. Full suite 866 passed,
+31 targeted tests on a fresh checkout passed, all four checks passed. Total
+recorded paid validation across builds 4–7 and strict probes: $0.964066.
+Updated Jess's contribution bullets to include this audit and the resulting fixes.

@@ -254,6 +254,25 @@ def loading_stats(folder: Path, runs: list[dict]) -> dict:
             "total_tokens": sum(r["tokens"]["total"] for r in runs)}
 
 
+def oversight_stats(folder: Path, runs: list[dict]) -> dict:
+    """Count actual notices/packets, retaining missing traces as unknown."""
+    counts = Counter()
+    traced = 0
+    for run in runs:
+        path = folder / f"{run['run_id']}.trace.jsonl"
+        if not path.exists():
+            continue
+        traced += 1
+        for line in read_trace(path):
+            if line.get("type") == "operator_notice":
+                counts["operator_notices"] += 1
+            if line.get("type") == "escalation" and line.get("packet_sent"):
+                counts["escalation_packets"] += 1
+    return {"runs_traced": traced, "runs_untraced": len(runs)-traced,
+            "operator_notices": counts["operator_notices"],
+            "escalation_packets": counts["escalation_packets"]}
+
+
 def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
     runs = counted_runs(folder)
     tasks = sorted({r["task"] for r in runs})
@@ -270,6 +289,8 @@ def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
                           for r in runs if r["task"] == t and not r["passed"])
         if reasons:
             failures[t] = reasons.most_common(3)
+    oversight = oversight_stats(folder, runs)
+    asks = ask_stats(folder, runs, runs_per_day, seconds_per_ask)
     return {
         "arm": folder.name, "runs": len(runs), "tasks": tasks, "sweeps": sweeps, "passes": passes,
         "pass_rate": passes / len(runs) if runs else None,
@@ -292,9 +313,19 @@ def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
         "end_reasons": dict(Counter(r.get("end_reason") or "none" for r in runs).most_common()),
         "end_sequences": dict(Counter(" -> ".join(r.get("end_reasons") or []) or "none" for r in runs).most_common()),
         "outcomes": dict(Counter(r.get("outcome") for r in runs).most_common()),
-        "asks": ask_stats(folder, runs, runs_per_day, seconds_per_ask),
+        "asks": asks,
         "router": router_stats(folder, runs),
         "loading": loading_stats(folder, runs),
+        "oversight": oversight | {
+            "operator_notices_per_day": oversight["operator_notices"] / len(runs) * runs_per_day if runs and runs_per_day is not None else None,
+            "send_calls_per_day": sum(c.get("name") == "send" for c in calls) / len(runs) * runs_per_day if runs and runs_per_day is not None else None,
+            "reviewer_seconds_per_approval_at_ten_minutes": 600 / asks["asks_per_day"] if asks["asks_per_day"] else None,
+            "reviewer_seconds_per_item_at_ten_minutes": 600 / ((oversight["operator_notices"] + asks["asks"]) / len(runs) * runs_per_day) if runs and runs_per_day and (oversight["operator_notices"] + asks["asks"]) else None},
+        "session_answers_by_sweep": [{"sweep": r["sweep"], "task": r["task"],
+            "answers_right": r["measures"]["answers_right"],
+            "answers_asked": r["measures"].get("answers_asked"),
+            "writes": r["measures"].get("writes")} for r in sorted(runs, key=lambda x: (x["sweep"],x["task"]))
+            if "answers_right" in (r.get("measures") or {})],
     }
 
 

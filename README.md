@@ -685,6 +685,16 @@ tests seed your demo data with `seed(None)`, so that must work.
 
 ### Final M2 submission verification after the audit fixes
 
+Completed on the review branch: runtime `1990227`, `m2-build-7` 39/39 and
+`m2-build-7-s01` 3/3 (6/6 answers each), all records `dirty=false`. The final
+866-test suite and all four checks pass. See `docs/evidence/m2-final-validation.json`
+for the preserved iterations and $0.964066 total recorded cost. The two native
+strict-mode responses are captured. Review/merge and release tags remain with the team.
+
+The commands below reproduce the workflow; choose a new `--arm` when changing code.
+Do not overwrite an existing strict-mode evidence file.
+
+
 The 2026-11-22 corrections require a newly agreed code commit. `m2-build-3` and its
 single s01 run remain historical evidence, not measurements of these corrections.
 Pass 5 stays valid at 35c5c88; do not rerun or relabel its arms.
@@ -694,16 +704,16 @@ Pass 5 stays valid at 35c5c88; do not rerun or relabel its arms.
 2. Set `M2_FINAL_COMMIT` to that full SHA. Free preflight:
    `.venv/bin/python experiments/analysis/submission_runs.py --commit "$M2_FINAL_COMMIT"`.
 3. When paid runs are authorized and `GEMINI_API_KEY` is enabled locally, add
-   `--execute`. The script runs `m2-build-4` (all main tasks, three sweeps) and
-   `m2-build-4-s01` (session tasks, three sweeps), sequentially with unchanged settings.
+   `--arm <new-arm> --execute`. The script runs that arm (all main tasks, three sweeps) and
+   `<new-arm>-s01` (session tasks, three sweeps), sequentially with unchanged settings.
    Previous costs suggest about $0.32 total, not a guaranteed cap. It refuses dirty
    code and mixed-commit arms; finished runs are preserved on a same-commit resume.
 4. Current strict-mode request/answer, no tool effects:
    `.venv/bin/python experiments/analysis/native_strict.py --execute --output docs/evidence/m2-native-strict-response.json`.
    The output must not already exist. Preserve any refusal/error, not just successes.
 5. Regenerate the summary and failure table from all new runs:
-   `.venv/bin/python -m harness.summarize results/m2-build-4 results/m2-build-4-s01`
-   and `.venv/bin/python experiments/analysis/travel.py results/m2-build-4 results/m2-build-4-s01 --json`.
+   `.venv/bin/python -m harness.summarize results/<new-arm> results/<new-arm>-s01`
+   and `.venv/bin/python experiments/analysis/travel.py results/<new-arm> results/<new-arm>-s01 --json`.
    Update Part 4 with their commit, run counts, failures and costs. Keep earlier arms.
 6. The separate split-check fix belongs on `m2-split`; review its regression tests
    and update the submission's split reference deliberately. Do not silently move
@@ -726,11 +736,9 @@ Only one case may wait on a given outside thread at a time.
 
 Cancellation authority is now matched in code to one requested booking. Ambiguous
 or bulk requests need review; another booking outside a resolved request is blocked.
-The old paid build records predate these fixes; rerun the guarded submission commands
-before reporting new measured results.
+Part 4 preserves the old paid records and reports the separate post-audit validation of these fixes.
 
-Failure-led reliability follow-up: cancellation routing exposes its exact operation
-even under deferred loading. With `code_calls.many_results=on`, booking questions
+Failure-led reliability follow-up: broad tool search prioritizes the routed cancellation operation; the first deferred call remains core-only. With `code_calls.many_results=on`, booking questions
 use the bounded program and must complete pagination before returning. Short
 questions with earlier session history retrieve session evidence before answering.
 Historical Pass 5 remains on its original commit; these are subsequent bug fixes.
