@@ -600,3 +600,19 @@ Deferred passed 5/6, all 6/6; the original two-pass threshold was not met, so de
 Total measured cost $0.080008. No runtime or switch changes; the team's later compaction fix and final
 build remain separate. No Assignment/course code copied. Codex ran and analysed the comparison and
 drafted the report at Jess's request; no separate manual test or final-build run is claimed.
+
+## M2 final audit corrections — Jess (B), 2026-11-22
+
+- Bound plan approvals to the run/session and their reviewed proposal, policy and operator limits.
+  Covered actions now check persistent approval status, so stopping/withdrawing and resuming
+  cannot reuse cached authorization. Tests cover separate runs/sessions, restart and changed policy/limits.
+- Reconstructed Pass 5 input/tool-definition bills and discovery misses from immutable traces;
+  added a current 24-tool/four-core static bill and missing-trace/cached-token analysis tests.
+- Moved B's prefatory report into Parts 1/2, expanded the durability diagram, restored assignment
+  attribution, corrected the CSA four-tier source and completed the law/framework mapping.
+  Added the final one-line AI disclosure and clean-commit final-evidence commands.
+- Restricted claim: prior measured builds do not validate these code changes. Paid final runs,
+  current strict-mode vendor response and final submission tags remain pending. Multi-case selection
+  within one console session and the disclosed cancellation-scope failure remain limitations.
+- No new Assignment/course code reused. Historical Assignment 2/4/5/6 attributions are retained;
+  this work used Codex for implementation, regression tests, analysis and report revisions.

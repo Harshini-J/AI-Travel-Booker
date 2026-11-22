@@ -682,3 +682,34 @@ tests seed your demo data with `seed(None)`, so that must work.
 | `python run.py --tasks tasks/ --sweeps 3 --arm <name> --set <switch>=<value> ...` | Runs one arm |
 | `python run.py --discard --arm <name>` | Moves the arm's runs to `results/discarded/` |
 | `python -m harness.summarize results/<arm> ... [--measure <name>]` | The arm table |
+
+### Final M2 submission verification after the audit fixes
+
+The 2026-11-22 corrections require a newly agreed code commit. `m2-build-3` and its
+single s01 run remain historical evidence, not measurements of these corrections.
+Pass 5 stays valid at 35c5c88; do not rerun or relabel its arms.
+
+1. Review/merge the fixes, then use one clean checkout of the agreed commit. Run
+   `make test` and `make check` first. Do not tag `m2` until the remaining evidence is complete.
+2. Set `M2_FINAL_COMMIT` to that full SHA. Free preflight:
+   `.venv/bin/python experiments/analysis/submission_runs.py --commit "$M2_FINAL_COMMIT"`.
+3. When paid runs are authorized and `GEMINI_API_KEY` is enabled locally, add
+   `--execute`. The script runs `m2-build-4` (all main tasks, three sweeps) and
+   `m2-build-4-s01` (session tasks, three sweeps), sequentially with unchanged settings.
+   Previous costs suggest about $0.32 total, not a guaranteed cap. It refuses dirty
+   code and mixed-commit arms; finished runs are preserved on a same-commit resume.
+4. Current strict-mode request/answer, no tool effects:
+   `.venv/bin/python experiments/analysis/native_strict.py --execute --output docs/evidence/m2-native-strict-response.json`.
+   The output must not already exist. Preserve any refusal/error, not just successes.
+5. Regenerate the summary and failure table from all new runs:
+   `.venv/bin/python -m harness.summarize results/m2-build-4 results/m2-build-4-s01`
+   and `.venv/bin/python experiments/analysis/travel.py results/m2-build-4 results/m2-build-4-s01 --json`.
+   Update Part 4 with their commit, run counts, failures and costs. Keep earlier arms.
+6. The separate split-check fix belongs on `m2-split`; review its regression tests
+   and update the submission's split reference deliberately. Do not silently move
+   the existing `m2-split-final` tag. The `m2` release tag remains a team finalization step.
+
+Current static catalogue bill (free):
+`.venv/bin/python experiments/analysis/tool_bill.py`.
+Pass 5's missing per-call metrics (free):
+`.venv/bin/python experiments/analysis/travel.py results/tools-loading-deferred results/tools-loading-all`.

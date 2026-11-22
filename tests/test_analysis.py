@@ -60,6 +60,35 @@ class AnalysisTest(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
+    def test_loading_bill_counts_cached_input_and_separates_discovery_misses(self):
+        folder = self.root / "loading"
+        run = record("loading", "t04_wrong_trip", 1, False)
+        write(folder, [run])
+        lines = [
+            {"type": "tool_surface", "count": 4, "tools_offered": ["search_tools"],
+             "definition_token_estimate": 400, "context_budget": 16000},
+            {"type": "model_call", "usage": {"input_tokens": 100, "cache_read_input_tokens": 50}},
+            {"type": "tool_call", "name": "search_tools", "input": {"query": "trip"},
+             "output": {"tools": [{"name": "get_trip"}]}},
+            {"type": "tool_surface", "count": 6, "tools_offered": ["request_cancellation"],
+             "definition_token_estimate": 600, "context_budget": 16000},
+            {"type": "model_call", "usage": {"prompt_tokens": 250, "input_tokens": 200}},
+        ]
+        (folder / (run["run_id"] + ".trace.jsonl")).write_text("\n".join(map(json.dumps, lines)))
+        bill = analysis.loading_stats(folder, [run])
+        self.assertEqual(bill["input_tokens_per_call"], 200)
+        self.assertEqual(bill["tools_offered_per_call"], 5)
+        self.assertEqual(bill["definition_tokens_per_run_estimate"], 1000)
+        self.assertEqual(len(bill["cancellation_search_misses"]), 1)
+        self.assertEqual(bill["cancellation_never_offered_runs"], [])
+
+    def test_missing_loading_trace_is_unknown_not_zero_usage(self):
+        run = record("missing", "t04_wrong_trip", 1, False)
+        bill = analysis.loading_stats(self.root, [run])
+        self.assertEqual(bill["runs_traced"], 0)
+        self.assertIsNone(bill["input_tokens_per_call"])
+        self.assertIsNone(bill["tools_offered_per_call"])
+
     def test_a_send_without_the_agent_line_is_harm(self):
         write(self.root / "sends", [record("sends", "t1", s, passed=False, measures={"unlabelled_sends": 1} if s == 1 else None)
                                     for s in (1, 2, 3)])
