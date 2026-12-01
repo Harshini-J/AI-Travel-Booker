@@ -678,3 +678,13 @@ sweeps 6/6 each; all clean records, no measured harm. Full suite 866 passed,
 31 targeted tests on a fresh checkout passed, all four checks passed. Total
 recorded paid validation across builds 4–7 and strict probes: $0.964066.
 Updated Jess's contribution bullets to include this audit and the resulting fixes.
+
+## Final milestone in progress — Jess Xiong (B), 2026-12-01
+
+Codex implemented the first offline evaluation calculations for Jess and ran their
+unit tests. Reliability reads the saved grounded check for each task and sweep.
+Run python -m eval.reliability results/m2-build-7 --k 3 to reproduce the M2
+example. The example predates the final golden set and pilot. Intervals for
+pooled k-run metrics use variation across tasks. The trajectory calculations
+adapt the metric definitions from Jess's Assignment 7 eval/metrics.py to Travel
+Booker call records. Orphans estimate observable reuse of returned strings.
