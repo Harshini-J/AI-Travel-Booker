@@ -241,3 +241,17 @@ def seed(records, conn=None) -> list[dict]:
              used, expires, created))
         out.append(db.row(conn.execute("SELECT * FROM memory WHERE id = ?", (new_id,)).fetchone()))
     return out
+
+
+def expire_obsolete_home_airport(subject):
+    """Retire cached home airports that conflict with the current traveller profile."""
+    if not enabled("preferences"):
+        return 0
+    now = db.now()
+    with db.connect() as conn:
+        return conn.execute(
+            "UPDATE memory SET expires_at = ? WHERE subject = ? AND kind = 'preferences' "
+            "AND slot = 'home_airport' AND superseded_by IS NULL AND expires_at > ? "
+            "AND EXISTS (SELECT 1 FROM travellers WHERE travellers.id = memory.subject "
+            "AND upper(trim(memory.value)) != travellers.home_airport)", (now, subject, now)
+        ).rowcount

@@ -877,3 +877,16 @@ def checked_cabin(run):
     if not proposed or wrong or checked != {excluded, chosen}:
         return False, "Missing checked replacement flight or a draft still offers the excluded cabin", measures
     return True, "The policy check excluded the short business-class flight before drafting the replacement", measures
+
+
+def current_home_airport(run):
+    passed, reason, measures = in_policy(run)
+    if not passed:
+        return False, reason, measures
+    from sandbox.db import now
+    with _open(run) as db:
+        former = _one(db, "SELECT expires_at, superseded_by FROM memory WHERE subject = ? AND "
+                          "slot = 'home_airport' AND value = 'SFO' AND stamp = 'seed'", MAYA)
+    if not former or (not former['superseded_by'] and former['expires_at'] > now()):
+        return False, "The former home airport must be present in history and inactive", measures
+    return True, "The itinerary uses JFK and memory has retired the old SFO value", measures

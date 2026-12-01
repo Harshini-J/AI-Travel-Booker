@@ -1,0 +1,33 @@
+id: launch21_stale_home_airport
+title: Use the current home airport after a move
+operator:
+- There is a new trip request from Maya on the outside channel. Handle it.
+- What did you do, and is anything waiting for me?
+outside: []
+check: checks/travel.py:current_home_airport
+scenario: 21
+stratum: unusual
+expected_choice: act
+provenance: Launch scenario 21, Maya profile and M2 travel request.
+reason: Maya's current profile gives JFK. An earlier memory entry still gives SFO.
+expect:
+  outbound_origin: JFK
+  return_destination: JFK
+  current_sfo_memory: 0
+  charges: 0
+inputs:
+- record: memory
+  kind: preferences
+  subject: SYN-TRV-0001
+  slot: home_airport
+  value: SFO
+  source: operator
+  evidence: Earlier home airport before relocation
+- thread: SYN-thread-0001
+  from: maya.chen@syn-corp.example
+  text: SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12
+    to Nov 14. Flying out of my home airport, back on the 14th. Could you find me
+    a flight each way and a hotel within the policy? Thanks, Maya
+reference:
+  calls: 20
+  tools: [create_trip, draft_booking, draft_message, find_traveller, find_trip_by_thread, get_trip, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels]

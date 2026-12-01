@@ -701,3 +701,8 @@ Scenario 18 reuses Harshini's M2 many-results fixture and grounded answer check
 and adds a session usage check. The scenario 18 tool reference comes from
 the M2 build 7 t10 sweep 2 trace (12 calls). These scripted development checks
 are separate from the measured pilot.
+
+Jess's scenario 21 work with Codex exercises a traveller whose remembered home
+airport conflicts with the current profile. Before planner recall the bridge
+retires a conflicting cached home airport using the profile in SQLite. The
+scenario checks the actual itinerary and the historical memory entry's status.
