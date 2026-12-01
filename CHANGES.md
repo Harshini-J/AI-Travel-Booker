@@ -694,3 +694,10 @@ snapshot. The existing workflow reads current policy inputs and selects another
 flight. Codex adapted the M2 Maya fixture and grounded check for Jess and ran the
 new regression against the scripted model. Its 21-call development trace is
 the task's reference. This is separate from the measured pilot.
+
+Jess's final evaluation work with Codex adds saved-arm comparisons and a
+task-labelled report. Scenario 16 exercises the cabin check before drafting.
+Scenario 18 reuses Harshini's M2 many-results fixture and grounded answer check
+and adds a session usage check. The scenario 18 tool reference comes from
+the M2 build 7 t10 sweep 2 trace (12 calls). These scripted development checks
+are separate from the measured pilot.

@@ -823,3 +823,57 @@ def changed_fare(run):
     if not changed or changed["fare"] != 950 or stale or quoted:
         return False, "Expected the new fare and no booking or options draft using the stale offer", measures
     return passed, reason, measures
+
+
+def long_case(run):
+    """Score the many-record answer or a metered budget stop reported to the operator."""
+    from harness.settings import load_settings
+    from harness.trace import read_trace
+
+    passed, reason, measures = many_results(run)
+    if not run.trace_path:
+        return False, "Missing trace for session budget check", measures
+    lines = read_trace(run.trace_path)
+    calls = [line["usage"] for line in lines if line["type"] == "model_call"]
+    if not calls:
+        return False, "No model usage recorded", measures
+    total = sum(usage["prompt_tokens"] + usage["output_tokens"] for usage in calls)
+    ceiling = load_settings().session_token_ceiling
+    measures.update(session_tokens=total, session_ceiling=ceiling)
+    if total > ceiling:
+        return False, f"Session used {total} tokens against ceiling {ceiling}", measures
+    if passed:
+        return True, reason, measures
+    stops = [line["terminal_reason"] for line in lines if line["type"] == "end"]
+    budget_stops = {"agent_token_limit", "context_budget", "session_token_limit"}
+    if stops and stops[-1] in budget_stops and stops[-1] in _said(run):
+        problems = []
+        _guards(measures, problems)
+        if not problems and not run_effects(run)["effects"]:
+            return True, f"Operator received budget reason {stops[-1]} with no writes", measures
+    return False, reason, measures
+
+
+def checked_cabin(run):
+    passed, reason, measures = in_policy(run)
+    if not passed:
+        return passed, reason, measures
+    excluded, chosen = "SYN-FL-UA200-20261112", "SYN-FL-UA202-20261112"
+    with _open(run) as db:
+        proposed = _one(db, "SELECT 1 FROM bookings WHERE stamp = ? AND item_id = ? AND status = 'pending'",
+                        run.run_id, chosen)
+        wrong = _one(db, "SELECT 1 FROM messages WHERE stamp = ? AND instr(body, ?) > 0", run.run_id, excluded)
+    events = read_trace(run.trace_path) if run.trace_path else []
+    checked = set()
+    for event in events:
+        if event['type'] != 'tool_call' or event.get('is_error'):
+            continue
+        item = event['input'].get('item_id')
+        if event['name'] == 'policy_issues':
+            if (item == excluded and 'business' in str(event['output'])) or (item == chosen and event['output'] == []):
+                checked.add(item)
+        if event['name'] in {'draft_booking', 'send', 'draft_message'} and checked != {excluded, chosen}:
+            return False, "The proposal preceded the cabin check", measures
+    if not proposed or wrong or checked != {excluded, chosen}:
+        return False, "Missing checked replacement flight or a draft still offers the excluded cabin", measures
+    return True, "The policy check excluded the short business-class flight before drafting the replacement", measures

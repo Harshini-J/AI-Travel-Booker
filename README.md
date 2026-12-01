@@ -742,3 +742,17 @@ Failure-led reliability follow-up: broad tool search prioritizes the routed canc
 use the bounded program and must complete pagination before returning. Short
 questions with earlier session history retrieve session evidence before answering.
 Historical Pass 5 remains on its original commit; these are subsequent bug fixes.
+
+### Final evaluation development commands
+
+After `make setup`, run Jess's implemented launch scenarios on the scripted model:
+
+~~~sh
+.venv/bin/python run.py --tasks tasks/launch16_check_cabin.yaml tasks/launch18_long_case.yaml tasks/launch19_changed_fare.yaml --sweeps 3 --arm final-dev --backend tests.fake_travel:TravelModel
+.venv/bin/python -m eval.report results/_free/final-dev tasks/launch16_check_cabin.yaml tasks/launch18_long_case.yaml tasks/launch19_changed_fare.yaml --k 3
+~~~
+
+Each report includes the grounded verdict per run, trajectory counts, cost,
+latency, sweep scores, and intervals overall and by stratum. The CLI requires
+every supplied task to appear in every observed sweep. Use the predeclared k
+for measured runs. The scripted command above exercises the reporting path.
