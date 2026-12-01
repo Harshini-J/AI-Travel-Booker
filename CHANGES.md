@@ -688,3 +688,9 @@ example. The example predates the final golden set and pilot. Intervals for
 pooled k-run metrics use variation across tasks. The trajectory calculations
 adapt the metric definitions from Jess's Assignment 7 eval/metrics.py to Travel
 Booker call records. Orphans estimate observable reuse of returned strings.
+
+Scenario 19 uses a synthetic supplier fare change after a search returns its
+snapshot. The existing workflow reads current policy inputs and selects another
+flight. Codex adapted the M2 Maya fixture and grounded check for Jess and ran the
+new regression against the scripted model. Its 21-call development trace is
+the task's reference. This is separate from the measured pilot.
