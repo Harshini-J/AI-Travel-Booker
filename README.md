@@ -756,3 +756,7 @@ Each report includes the grounded verdict per run, trajectory counts, cost,
 latency, sweep scores, and intervals overall and by stratum. The CLI requires
 every supplied task to appear in every observed sweep. Use the predeclared k
 for measured runs. The scripted command above exercises the reporting path.
+
+### Operator tool pause
+
+Set `TRAVEL_TOOL_PAUSE_FILE` to an absolute path under an existing operator-controlled directory before starting workers. Give every worker the same path. Creating the file pauses new MCP tool invocations. Removing it resumes them without restarting workers. While paused, calls return the non-retryable result `tools_paused`. Calls already executing can finish. Leaving the variable unset keeps the control disabled.
