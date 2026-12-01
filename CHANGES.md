@@ -706,3 +706,8 @@ Jess's scenario 21 work with Codex exercises a traveller whose remembered home
 airport conflicts with the current profile. Before planner recall the bridge
 retires a conflicting cached home airport using the profile in SQLite. The
 scenario checks the actual itinerary and the historical memory entry's status.
+
+Scenario 17 reuses Mulhim's four-passenger fixture and scripted reviser. Jess's
+new grounded check compares every replacement with the seeded manifest and
+requires the checkpoint and revision before a booking attempt. Codex implemented
+the check and ran it on both the revising and non-revising scripted models.

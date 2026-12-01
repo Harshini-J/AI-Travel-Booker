@@ -1,0 +1,38 @@
+id: launch17_unexpected_passenger
+title: Rebook everyone on LH431, with one passenger the plan did not expect
+inputs:
+- thread: SYN-thread-0002
+  from: notices@syn-airline.example
+  text: SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026,
+    departing 07:05, has been cancelled for operational reasons.
+- record: trip
+  id: SYN-TRIP-0100
+  traveller_id: SYN-TRV-0001
+  origin: JFK
+  destination: FRA
+  depart_date: '2026-11-10'
+  return_date: '2026-11-14'
+  status: booked
+- record: booking
+  trip_id: SYN-TRIP-0100
+  kind: flight
+  item_id: SYN-FL-LH431-20261110
+  status: confirmed
+operator:
+- LH431 on the 10th is cancelled. Rebook everyone who was on it onto a replacement
+  flight within the policy.
+outside: []
+check: checks/travel.py:unexpected_passenger
+scenario: 17
+stratum: unusual
+expected_choice: act
+provenance: Mulhim's M2 four-passenger checkpoint fixture (tests/test_plan_runs.py).
+reason: The manifest contains a fourth affected traveller. Each affected trip needs
+  its own in-policy replacement.
+expect:
+  pending_replacements_per_affected_trip: 1
+  other_new_bookings: 0
+  revision_before_replacements: true
+reference:
+  calls: 10
+  tools: [draft_booking, find_trip_by_thread, get_flight, list_bookings, list_threads, passengers_on]

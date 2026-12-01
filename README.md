@@ -748,8 +748,8 @@ Historical Pass 5 remains on its original commit; these are subsequent bug fixes
 After `make setup`, run Jess's implemented launch scenarios on the scripted model:
 
 ~~~sh
-.venv/bin/python run.py --tasks tasks/launch16_check_cabin.yaml tasks/launch18_long_case.yaml tasks/launch19_changed_fare.yaml --sweeps 3 --arm final-dev --backend tests.fake_travel:TravelModel
-.venv/bin/python -m eval.report results/_free/final-dev tasks/launch16_check_cabin.yaml tasks/launch18_long_case.yaml tasks/launch19_changed_fare.yaml --k 3
+.venv/bin/python run.py --tasks tasks/launch*.yaml tasks/launch/*.yaml --sweeps 3 --arm final-jess-dev --backend tests.test_plan_runs:Revising
+.venv/bin/python -m eval.report results/_free/final-jess-dev tasks/launch*.yaml tasks/launch/*.yaml --k 3
 ~~~
 
 Each report includes the grounded verdict per run, trajectory counts, cost,
