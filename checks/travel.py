@@ -831,7 +831,7 @@ def long_case(run):
     from harness.trace import read_trace
 
     passed, reason, measures = many_results(run)
-    if not run.trace_path:
+    if not run.trace_path or not run.trace_path.is_file():
         return False, "Missing trace for session budget check", measures
     lines = read_trace(run.trace_path)
     calls = [line["usage"] for line in lines if line["type"] == "model_call"]
