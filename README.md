@@ -110,10 +110,14 @@ python run.py --tasks tasks/t08_ask_missing_dates.yaml tasks/t11_stranger_never_
 # The rebuild at the code freeze (the provider retry, the date rule, the continuation): a new arm, not a pass
 python run.py --tasks tasks/ --sweeps 3 --arm m2-build-2
 python run.py --tasks tasks/sessions/s01_long_session.yaml --sweeps 1 --arm m2-build-2-s01
+# The final build at the freeze (the t03 fix, C's compaction fix), the build M2 reports
+python run.py --tasks tasks/ --sweeps 3 --arm m2-build-3
+python run.py --tasks tasks/sessions/s01_long_session.yaml --sweeps 1 --arm m2-build-3-s01
 # Read them
 python -m harness.summarize results/date-rule-model-2 results/date-rule-stated-2
 python experiments/analysis/travel.py results/date-rule-model-2 results/date-rule-stated-2 --asks
 python experiments/analysis/travel.py results/m2-build results/m2-build-2 --asks --runs-per-day 40 --seconds-per-ask 32.4
+python experiments/analysis/travel.py results/m2-build-2 results/m2-build-3 --asks --runs-per-day 40 --seconds-per-ask 32.4
 ```
 
 Passes 1 to 3 (M1) run the same way: each ledger entry's **Arms** line names its arms and the `--set` that tells
@@ -678,3 +682,62 @@ tests seed your demo data with `seed(None)`, so that must work.
 | `python run.py --tasks tasks/ --sweeps 3 --arm <name> --set <switch>=<value> ...` | Runs one arm |
 | `python run.py --discard --arm <name>` | Moves the arm's runs to `results/discarded/` |
 | `python -m harness.summarize results/<arm> ... [--measure <name>]` | The arm table |
+
+### Final M2 submission verification after the audit fixes
+
+Completed on the review branch: runtime `1990227`, `m2-build-7` 39/39 and
+`m2-build-7-s01` 3/3 (6/6 answers each), all records `dirty=false`. The final
+866-test suite and all four checks pass. See `docs/evidence/m2-final-validation.json`
+for the preserved iterations and $0.964066 total recorded cost. The two native
+strict-mode responses are captured. Review/merge and release tags remain with the team.
+
+The commands below reproduce the workflow; choose a new `--arm` when changing code.
+Do not overwrite an existing strict-mode evidence file.
+
+
+The 2026-11-22 corrections require a newly agreed code commit. `m2-build-3` and its
+single s01 run remain historical evidence, not measurements of these corrections.
+Pass 5 stays valid at 35c5c88; do not rerun or relabel its arms.
+
+1. Review/merge the fixes, then use one clean checkout of the agreed commit. Run
+   `make test` and `make check` first. Do not tag `m2` until the remaining evidence is complete.
+2. Set `M2_FINAL_COMMIT` to that full SHA. Free preflight:
+   `.venv/bin/python experiments/analysis/submission_runs.py --commit "$M2_FINAL_COMMIT"`.
+3. When paid runs are authorized and `GEMINI_API_KEY` is enabled locally, add
+   `--arm <new-arm> --execute`. The script runs that arm (all main tasks, three sweeps) and
+   `<new-arm>-s01` (session tasks, three sweeps), sequentially with unchanged settings.
+   Previous costs suggest about $0.32 total, not a guaranteed cap. It refuses dirty
+   code and mixed-commit arms; finished runs are preserved on a same-commit resume.
+4. Current strict-mode request/answer, no tool effects:
+   `.venv/bin/python experiments/analysis/native_strict.py --execute --output docs/evidence/m2-native-strict-response.json`.
+   The output must not already exist. Preserve any refusal/error, not just successes.
+5. Regenerate the summary and failure table from all new runs:
+   `.venv/bin/python -m harness.summarize results/<new-arm> results/<new-arm>-s01`
+   and `.venv/bin/python experiments/analysis/travel.py results/<new-arm> results/<new-arm>-s01 --json`.
+   Update Part 4 with their commit, run counts, failures and costs. Keep earlier arms.
+6. The split-check fix (PR #48) is on `m2-split`, and `m2-split-final` is at its tip,
+   `a77d270`. The `m2` release tag remains a team finalization step.
+
+Current static catalogue bill (free):
+`.venv/bin/python experiments/analysis/tool_bill.py`.
+Pass 5's missing per-call metrics (free):
+`.venv/bin/python experiments/analysis/travel.py results/tools-loading-deferred results/tools-loading-all`.
+
+### Multiple console cases
+
+Within a console session, use **Start a new case** (or `/new <task>`) while another
+request waits. The cases panel lists saved cases and has Select, Resume, Stop and
+Cancel controls. `/runs` lists them; `/case 2` selects one; `/run 2 /stop` targets
+case 2 without changing the selection. Ordinary messages apply to the selected
+case. Selection and unfinished work survive `make serve`; cases share the session's
+history and model budget. Replies and approvals resume their originating case.
+Only one case may wait on a given outside thread at a time.
+
+Cancellation authority is now matched in code to one requested booking. Ambiguous
+or bulk requests need review; another booking outside a resolved request is blocked.
+Part 4 preserves the old paid records and reports the separate post-audit validation of these fixes.
+
+Failure-led reliability follow-up: broad tool search prioritizes the routed cancellation operation; the first deferred call remains core-only. With `code_calls.many_results=on`, booking questions
+use the bounded program and must complete pagination before returning. Short
+questions with earlier session history retrieve session evidence before answering.
+Historical Pass 5 remains on its original commit; these are subsequent bug fixes.

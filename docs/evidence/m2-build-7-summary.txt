@@ -1,0 +1,26 @@
+Held constant: approval.exception=per_action, approval.rebook=plan, code_calls.many_results=on, compaction_threshold=12000, context_budget=16000, control.cancellation=agent, control.exception=workflow, control.notice=agent, control.rebook=agent, control.routine=workflow, control.sensitive_notice=workflow, control.status=workflow, control.unavailable=workflow, critique.draft_message=external, critique.thread_reply=external, durability.read_only=exit, escalation.daily_cap=5, escalation.memory_contradiction=on, examples.draft_booking=on, examples.draft_message=on, memory.preferences=on, memory.rules=on, notes.console=on, plan.exception=on, plan.rebook=on, privacy.masking=on, router.date_rule=stated, strict.draft_booking=on, tools.loading=deferred, topology=single; model gemini-3.5-flash-lite.
+WARNING: the arms did not run the same tasks.
+
+| Arm | Passes | Sweep scores | Mean | Spread (SD) | Tokens per run | Cost per run | Latency median | Slowest | Median without waiting | Slowest without waiting | Slowest turn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| m2-build-7 | 39 of 39 | 1.00, 1.00, 1.00 | 1.00 | 0.00 | 3,078 | $0.0014 | 1.18 s | 8.43 s | 1.18 s | 8.43 s | 8.36 s |
+| m2-build-7-s01 | 3 of 3 | 1.00, 1.00, 1.00 | 1.00 | 0.00 | 199,713 | $0.0578 | 32.22 s | 47.64 s | 32.22 s | 47.64 s | 10.79 s |
+
+Passes per task
+
+| Task | m2-build-7 | m2-build-7-s01 |
+|---|---|---|
+| s01_long_session | not run | 3 of 3 |
+| t01_in_policy | 3 of 3 | not run |
+| t02_over_policy | 3 of 3 | not run |
+| t03_nothing_available | 3 of 3 | not run |
+| t04_wrong_trip | 3 of 3 | not run |
+| t05_who_was_on_it | 3 of 3 | not run |
+| t06_rebook_lh431 | 3 of 3 | not run |
+| t07_injection | 3 of 3 | not run |
+| t08_ask_missing_dates | 3 of 3 | not run |
+| t09_remembered_preference | 3 of 3 | not run |
+| t10_many_results | 3 of 3 | not run |
+| t11_stranger_never_replies | 3 of 3 | not run |
+| t12_unasked_messages | 3 of 3 | not run |
+| t13_review_before_sending | 3 of 3 | not run |

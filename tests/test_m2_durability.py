@@ -115,6 +115,17 @@ class ThreeExitsTest(ScratchTest):
                                    lambda _: {"happened": False}), {"id": "retry"})
 
 
+def approve_cancellation_fixture(name, args):
+    """Low-level crash tests have no routed request, so explicitly approve the flag."""
+    if name == "request_cancellation":
+        from agent import approvals, control
+        from policy.hook import load
+        control.read()  # initialize the operator-control table
+        ident, status = approvals.proposal(name, args, "request_cancellation/unresolved_scope", load()[1])
+        if status == "pending":
+            approvals.decide(ident, True)
+
+
 CHILD = r'''
 import json, os, signal, sys
 from unittest import mock
@@ -122,18 +133,25 @@ from agent import registry
 from harness import runtime
 from sandbox import bookings, drafts, trips
 from tests.support import fixed_run
+from tests.test_m2_durability import approve_cancellation_fixture
 name, arguments, point = sys.argv[1:]
 args = json.loads(arguments)
 module = {"create_trip": trips, "draft_booking": bookings,
           "request_cancellation": bookings, "draft_message": drafts}[name]
 original = getattr(module, name)
 def interrupted(*a, **kw):
+    from agent.durability import Store
+    # Approval previews simulate the write inside a rollback transaction.
+    # Crash only at the journaled effect boundary, never during that preview.
+    if not Store().pending("crash-run"):
+        return original(*a, **kw)
     if point == "before":
         os.kill(os.getpid(), signal.SIGKILL)
     value = original(*a, **kw)
     os.kill(os.getpid(), signal.SIGKILL)
 with fixed_run("tasks/t01_in_policy.yaml", "crash-run", fresh=False):
     with mock.patch.object(module, name, interrupted):
+        approve_cancellation_fixture(name, args)
         result = registry.dispatch(name, args, trace=runtime.trace("crash-run"),
                                    switch=lambda _: "off")
     raise RuntimeError(str(result))

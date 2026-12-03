@@ -1,0 +1,117 @@
+{
+  "source_commit": "54b9c11b3292a5a2cf6ddd9e1d49dae917795b05",
+  "method": "ceil(characters / 4) for JSON definitions, as logged by Budget; static, not billed usage",
+  "surfaces": {
+    "all": {
+      "tools": 24,
+      "names": [
+        "create_trip",
+        "draft_booking",
+        "draft_message",
+        "find_traveller",
+        "find_trip_by_thread",
+        "get_flight",
+        "get_hotel",
+        "get_policy",
+        "get_traveller",
+        "get_trip",
+        "list_bookings",
+        "list_threads",
+        "list_trips",
+        "page_bookings",
+        "passengers_on",
+        "policy_issues",
+        "read_thread",
+        "request_cancellation",
+        "run_code",
+        "search_flights",
+        "search_hotels",
+        "search_session",
+        "search_tools",
+        "send"
+      ],
+      "definition_token_estimate": 4500,
+      "budget": 16000,
+      "window_share": 0.28125
+    },
+    "deferred_initial": {
+      "tools": 4,
+      "names": [
+        "get_trip",
+        "read_thread",
+        "search_session",
+        "search_tools"
+      ],
+      "definition_token_estimate": 636,
+      "budget": 16000,
+      "window_share": 0.03975
+    },
+    "reader": {
+      "tools": 19,
+      "names": [
+        "find_traveller",
+        "find_trip_by_thread",
+        "get_flight",
+        "get_hotel",
+        "get_policy",
+        "get_traveller",
+        "get_trip",
+        "list_bookings",
+        "list_threads",
+        "list_trips",
+        "page_bookings",
+        "passengers_on",
+        "policy_issues",
+        "read_thread",
+        "run_code",
+        "search_flights",
+        "search_hotels",
+        "search_session",
+        "return_result"
+      ],
+      "definition_token_estimate": 3071,
+      "budget": 16000,
+      "window_share": 0.1919375
+    },
+    "drafter": {
+      "tools": 9,
+      "names": [
+        "create_trip",
+        "draft_booking",
+        "draft_message",
+        "get_flight",
+        "get_trip",
+        "list_bookings",
+        "policy_issues",
+        "request_cancellation",
+        "return_result"
+      ],
+      "definition_token_estimate": 2127,
+      "budget": 16000,
+      "window_share": 0.1329375
+    }
+  },
+  "split_diagnostic": {
+    "runs": 2,
+    "free": true,
+    "commits": [
+      "54b9c11b3292a5a2cf6ddd9e1d49dae917795b05"
+    ],
+    "roles": {
+      "reader": {
+        "calls": 3,
+        "calls_per_run": 1.5,
+        "definition_tokens_per_call_estimate": 3071,
+        "definition_tokens_per_run_estimate": 4606.5,
+        "window_share": 0.1919375
+      },
+      "drafter": {
+        "calls": 6,
+        "calls_per_run": 3.0,
+        "definition_tokens_per_call_estimate": 2127,
+        "definition_tokens_per_run_estimate": 6381.0,
+        "window_share": 0.1329375
+      }
+    }
+  }
+}

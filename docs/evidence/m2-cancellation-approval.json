@@ -1,0 +1,70 @@
+{
+  "source": "Free synthetic approval fixture; no human decision and no cancellation committed",
+  "read_date": "2026-11-22",
+  "proposal": {
+    "id": "approval-eabbb14849d998129e0e104c",
+    "tool": "request_cancellation",
+    "arguments": {
+      "booking_id": "SYN-BK-0005",
+      "reason": "Operator asked to cancel bookings; scope needs review"
+    },
+    "class": "request_cancellation/unresolved_scope",
+    "preview": {
+      "tool": "request_cancellation",
+      "effect": "changes booking SYN-BK-0005 to cancel_requested; nothing is freed or refunded until the operator decides",
+      "record": {
+        "id": "SYN-BK-0005",
+        "trip_id": "SYN-TRIP-0006",
+        "traveller_id": "SYN-TRV-0004",
+        "kind": "flight",
+        "item_id": "SYN-FL-BA170-20261116",
+        "nights": null,
+        "price": 640,
+        "refundable": false,
+        "policy_issues": [],
+        "status": "cancel_requested",
+        "note": "",
+        "key": null,
+        "decided_at": "2026-11-02T09:00:00",
+        "decided_by": "seed",
+        "cancel_reason": "Operator asked to cancel bookings; scope needs review",
+        "cancel_key": "preview-03182aa2c3ef49a3a5f60902ef114d3b",
+        "cancel_requested_at": "2026-11-02T09:00:00",
+        "stamp": "seed",
+        "created_at": "2026-11-02T09:00:00"
+      }
+    },
+    "facts": [
+      {
+        "label": "Who created the booking",
+        "value": "the test world's seed",
+        "computed": true
+      },
+      {
+        "label": "Who wrote the input",
+        "value": "thread SYN-thread-0106 has no message from anyone",
+        "computed": true
+      },
+      {
+        "label": "Reaches",
+        "value": "1 booking (now confirmed, 640 USD) for 1 traveller",
+        "computed": true
+      },
+      {
+        "label": "Private records carried",
+        "value": "none",
+        "computed": true
+      }
+    ],
+    "checks": {
+      "schema": "passed",
+      "prohibitions": "passed"
+    },
+    "rationale": "Generated rationale: none supplied; review the computed facts.",
+    "session_id": "cancellation-screen-free",
+    "run_key": "cancellation-screen-free",
+    "policy_digest": "6ed6a16007974dc5ac9b98f754780f3165054f93c01333ea12deeb641ba8a4f6",
+    "operator_limits": {},
+    "switch_setting": "action"
+  }
+}

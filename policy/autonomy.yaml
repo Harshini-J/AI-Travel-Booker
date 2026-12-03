@@ -7,8 +7,10 @@ independent:
   - request_cancellation/own_traveller
   - send/question_to_correspondent
 requires_approval:
+  - request_cancellation/unresolved_scope
   - send/reply_to_correspondent
 prohibited:
+  - request_cancellation/outside_request
   - write/read_only_request
   - write/after_irreversible
   - write/over_operator_limit

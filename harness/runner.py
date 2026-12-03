@@ -44,7 +44,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from harness import ROOT, records, runtime, tasks, turns
+from harness import ROOT, records, release, runtime, tasks, turns
 from harness import switches as switch_file
 from harness.backends import REAL_BACKENDS, DailyQuotaReached, RateLimited
 from harness.client import BudgetExceeded
@@ -148,6 +148,7 @@ def run_one(task: dict, sweep: int, arm: str, *, backend: str, switch_settings: 
         "started": now(), "switches": dict(switch_settings), "overrides": list(overrides or []),
         "backend": backend, "model": model, "free": is_free(backend),
         "settings": settings.digest(), "price_sheet": prices.read_date, **records.source(root),
+        "release": release.current(root),
     }
     scope = runtime.RunScope(run_id, arm, task_id, sweep, trace, backend, dict(switch_settings), settings, prices)
     played = Played()

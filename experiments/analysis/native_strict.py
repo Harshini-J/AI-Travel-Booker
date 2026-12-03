@@ -6,6 +6,7 @@ Documentation establishes the contract; these samples verify request integration
 import argparse
 from dataclasses import replace
 from datetime import datetime, timezone
+from importlib.metadata import version
 import json
 from pathlib import Path
 import subprocess
@@ -55,6 +56,8 @@ def main():
     output = {'provider': s.provider, 'model': s.model, 'mode': 'ANY',
         'allowed_function_names': ['draft_booking'], 'tool_execution': False,
         'at': datetime.now(timezone.utc).isoformat(),
+        'sdk': {'name': 'openai', 'version': version('openai'), 'checked_at': datetime.now(timezone.utc).isoformat()},
+        'mcp_sdk': {'name': 'mcp', 'version': version('mcp')},
         'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
         'rows': rows, 'totals': client.totals(),
         'basis': 'Google native ANY documentation plus request-wiring tests; samples check integration, not universal enforcement.'}

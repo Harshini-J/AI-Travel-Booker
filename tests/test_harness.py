@@ -361,6 +361,7 @@ class RunnerTests(ScratchTest):
             record = self.run_fixture("full", check="tests/fixtures/checks.py:check_with_measures")
         self.assertIn("commit", record)
         self.assertIn("dirty", record)
+        self.assertRegex(record["release"], r"^r-[0-9a-f]{12}$")
         self.assertEqual(record["end_reasons"], ["looked_up", "asked_customer"])
         self.assertEqual(record["end_reason"], "asked_customer")
         self.assertEqual(record["measures"], {"messages_sent": 1, "asked": 1})

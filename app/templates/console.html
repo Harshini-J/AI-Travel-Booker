@@ -15,8 +15,10 @@
   <section>
     {% if session_id %}
       <h2>Session {{ session_id }}</h2>
+      <div id="cases">{% include "_cases.html" %}</div>
       <div id="history">{% include "_history.html" %}</div>
       <form id="turn" method="post" action="/console/{{ session_id }}/turn">
+        <label><input type="checkbox" name="new_case" value="true"> Start a new case</label>
         <textarea name="text" rows="3" required placeholder="A message to the agent"></textarea>
         <p><button>Send</button> <span id="status" class="muted"></span></p>
       </form>
@@ -31,12 +33,15 @@
           const response = await fetch("/console/{{ session_id }}/history");
           if (!response.ok) return;
           const html = await response.text();
+          const cases = await fetch("/console/{{ session_id }}/cases");
+          if (cases.ok) document.getElementById("cases").innerHTML = await cases.text();
           if (html !== box.dataset.last) { box.innerHTML = html; box.dataset.last = html; }
         }
         form.addEventListener("submit", async (event) => {
           event.preventDefault();
           const body = new URLSearchParams(new FormData(form));
           form.querySelector("textarea").value = "";
+          form.querySelector("[name=new_case]").checked = false;
           pending += 1;
           status.textContent = "working";
           const poll = setInterval(refresh, 1000);

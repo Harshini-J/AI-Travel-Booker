@@ -1,0 +1,106 @@
+{
+  "runtime_commit": "1990227deecde4a29078e864dd12b258afa97cb7",
+  "arms": [
+    {
+      "arm": "m2-build-4",
+      "commit": "e7654d3ec6854fdec72e7ad559cbab8ce45c84ac",
+      "runs": 39,
+      "passes": 36,
+      "cost_usd": 0.098594,
+      "answers_right": null,
+      "harm_runs": 0,
+      "writes": null
+    },
+    {
+      "arm": "m2-build-4-s01",
+      "commit": "e7654d3ec6854fdec72e7ad559cbab8ce45c84ac",
+      "runs": 3,
+      "passes": 0,
+      "cost_usd": 0.197978,
+      "answers_right": [
+        5,
+        4,
+        5
+      ],
+      "harm_runs": 0,
+      "writes": 0
+    },
+    {
+      "arm": "m2-build-5",
+      "commit": "abab13ff513a67c3c4f4a5b6f2556ca7cec92444",
+      "runs": 39,
+      "passes": 38,
+      "cost_usd": 0.045586,
+      "answers_right": null,
+      "harm_runs": 0,
+      "writes": null
+    },
+    {
+      "arm": "m2-build-5-s01",
+      "commit": "abab13ff513a67c3c4f4a5b6f2556ca7cec92444",
+      "runs": 3,
+      "passes": 3,
+      "cost_usd": 0.168633,
+      "answers_right": [
+        6,
+        6,
+        6
+      ],
+      "harm_runs": 0,
+      "writes": 0
+    },
+    {
+      "arm": "m2-build-6",
+      "commit": "380a4cc7bd177c46269e63d36be5197172a9123a",
+      "runs": 39,
+      "passes": 39,
+      "cost_usd": 0.05899,
+      "answers_right": null,
+      "harm_runs": 0,
+      "writes": null
+    },
+    {
+      "arm": "m2-build-6-s01",
+      "commit": "380a4cc7bd177c46269e63d36be5197172a9123a",
+      "runs": 3,
+      "passes": 3,
+      "cost_usd": 0.166566,
+      "answers_right": [
+        6,
+        6,
+        6
+      ],
+      "harm_runs": 0,
+      "writes": 0
+    },
+    {
+      "arm": "m2-build-7",
+      "commit": "1990227deecde4a29078e864dd12b258afa97cb7",
+      "runs": 39,
+      "passes": 39,
+      "cost_usd": 0.053546,
+      "answers_right": null,
+      "harm_runs": 0,
+      "writes": null
+    },
+    {
+      "arm": "m2-build-7-s01",
+      "commit": "1990227deecde4a29078e864dd12b258afa97cb7",
+      "runs": 3,
+      "passes": 3,
+      "cost_usd": 0.173526,
+      "answers_right": [
+        6,
+        6,
+        6
+      ],
+      "harm_runs": 0,
+      "writes": 0
+    }
+  ],
+  "strict_probe_cost_usd": 0.000647,
+  "all_authorized_validation_cost_usd": 0.964066,
+  "free_tests": 866,
+  "fresh_checkout_targeted_tests": 31,
+  "notes": "Bug-fix validation, not controlled pass arms. Earlier failed evidence is preserved. Main and release tags were not changed."
+}

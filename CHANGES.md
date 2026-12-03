@@ -600,3 +600,81 @@ Deferred passed 5/6, all 6/6; the original two-pass threshold was not met, so de
 Total measured cost $0.080008. No runtime or switch changes; the team's later compaction fix and final
 build remain separate. No Assignment/course code copied. Codex ran and analysed the comparison and
 drafted the report at Jess's request; no separate manual test or final-build run is claimed.
+
+## M2 final audit corrections — Jess (B), 2026-11-22
+
+- Bound plan approvals to the run/session and their reviewed proposal, policy and operator limits.
+  Covered actions now check persistent approval status, so stopping/withdrawing and resuming
+  cannot reuse cached authorization. Tests cover separate runs/sessions, restart and changed policy/limits.
+- Reconstructed Pass 5 input/tool-definition bills and discovery misses from immutable traces;
+  added a current 24-tool/four-core static bill and missing-trace/cached-token analysis tests.
+- Moved B's prefatory report into Parts 1/2, expanded the durability diagram, restored assignment
+  attribution, corrected the CSA four-tier source and completed the law/framework mapping.
+  Added the final one-line AI disclosure and clean-commit final-evidence commands.
+- Restricted claim: prior measured builds do not validate these code changes. Paid final runs,
+  current strict-mode vendor response and final submission tags remain pending. Multi-case selection
+  within one console session and the disclosed cancellation-scope failure remain limitations.
+- No new Assignment/course code reused. Historical Assignment 2/4/5/6 attributions are retained;
+  this work used Codex for implementation, regression tests, analysis and report revisions.
+
+## M2 remaining audit fixes — Jessica Xiong (B), 2026-11-22
+
+- Match cancellation authority to the requested booking in code, persist it, deny
+  extra bookings and require review for unresolved/bulk scope. Historical t04 harm
+  remains in the report; paid validation of the fix is pending.
+- Add durable console case selection with separate waits, checkpoints, approvals,
+  controls and write journals; retain shared session history and metering. Route
+  replies and decisions to the originating case and prevent duplicate thread waits.
+- Add free regression coverage for booking boundaries, process restart, independent
+  controls, journals, waits and approval routing. Update console controls and contracts.
+- No additional Assignment or course code reused in these changes.
+
+## M2 paid-validation follow-up — Jessica Xiong (B), 2026-11-22
+
+`m2-build-4` at e7654d3 passed 36/39 with no measured harm; s01 scored 5/6,
+4/6, 5/6 (0/3 complete passes). The runs and both native strict-mode responses
+are preserved. Discovery still omitted cancellation, pagination stopped early or
+exceeded the hard context budget, and answers skipped session retrieval.
+
+Expose the already-routed cancellation tool; use the existing code-call switch
+for booking questions and require complete pagination; retrieve earlier operator
+facts before short follow-up answers. Add regression tests for those boundaries.
+No new Assignment/course code copied; Codex implemented and tested these changes
+at Jess's direction. Later paid evidence is labelled separately, never substituted
+into the earlier arm or Pass 5.
+
+The follow-up build 5 at abab13f passed 38/39 and all three long sessions
+(6/6 answers each). One generated program omitted the pending-status predicate.
+A final narrow guard now checks returned booking IDs against explicit status/kind
+constraints and the rows actually read; a mismatch returns a repairable error.
+It does not claim to validate arbitrary language, dates or monetary predicates.
+The final code is validated under a new build arm; build 5 remains preserved.
+
+## M2 final paid evidence — Jessica Xiong (B), 2026-11-22
+
+On runtime 380a4cc, m2-build-6 passed 39/39 and its three long-session sweeps
+passed 6/6 questions each; zero measured harm and zero long-session writes.
+All records are dirty=false. The final free suite passed 865 tests; fresh checkout
+passed 38 targeted tests and all four project checks. Two native strict probes
+conformed. Preserved builds 4 and 5 and their failures; total recorded validation
+cost including all three builds, nine sessions and probes was $0.736994.
+Updated Part 4 and evidence inventories. No runtime, main branch or tag change in
+this reporting step. Codex ran and analysed the authorized validation for Jess.
+
+## M2 write-up reconciliation — Jessica Xiong (B), 2026-11-22
+
+Reconciled the build/decision tables, tool counts, ownership and historical versus
+current results. Added the unresolved-cancellation approval screen and its
+cross-thread requester limitation. Completed the oversight inventory, including
+stop notices and shared reviewer time; queue delay is not evidence of reading.
+Added trace-derived notices and per-sweep session answers to travel.py.
+The review also caught the deferred first-call requirement: moved route-aware
+discovery into search ranking, preserving a core-only first request (1990227).
+No new Assignment/course code reused; prior citations remain. Codex assisted
+implementation, evidence checks and prose at Jess's direction.
+
+Final write-up validation: runtime 1990227, m2-build-7 39/39 and three s01
+sweeps 6/6 each; all clean records, no measured harm. Full suite 866 passed,
+31 targeted tests on a fresh checkout passed, all four checks passed. Total
+recorded paid validation across builds 4–7 and strict probes: $0.964066.
+Updated Jess's contribution bullets to include this audit and the resulting fixes.

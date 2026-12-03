@@ -1017,7 +1017,7 @@ t08 to t13 and s01 are named above.
    sandbox send-key table is added; `effect_for_key` stays the read for the four
    sandbox writes (4.1.2). Agreed by B.
 
-#### OPEN, for C
+#### Originally open for C — closed by 4.3.1 and 4.3.2
 
 2. B confirmed that the hook requires `sandbox.disclosure.AGENT_LINE` with
    `has_line`; C to confirm the wording and that the disclosure function adds it
@@ -1029,7 +1029,7 @@ t08 to t13 and s01 are named above.
 ### 4.2 Recovery, service and policy interfaces (Person B)
 
 Owner: Jess (B). Written 2026-11-17 against main at `7a052ed`.
-Status: B's implementation contract, not a claim that these features already run.
+Status: original pre-build contract; the implemented follow-up and tests are recorded below and in M2.md.
 Items needing C's agreement are explicitly marked proposed. Section 4.1 remains
 A's contract; this section records B's answers without speaking for C.
 
@@ -1243,11 +1243,20 @@ This section supersedes the earlier proposed field names and implementation snap
   plus routed `route`/`traveller_id` and `durability`. Nodes carry kind, fingerprint,
   exact input, pending/completed status and result. SQLite's user_version is the schema
   version; snapshot revision is outside the JSON body. JSON only; no live handles.
-- Calls remain in the separate journal, keyed by runner ID or console session and
+- Calls remain in the separate journal, keyed by runner ID or console case scope and
   semantic effect key. The outside wait, approvals, decision log, operator controls and
   inbox have their own durable rows. These are the logical entities in 4.2.2, not
-  duplicate arrays inside each checkpoint. One unfinished execution per console
-  session is supported; concurrent cases should currently use separate sessions.
+  duplicate arrays inside each checkpoint. Console case selection and request labels are
+  durable in `console_cases` and `console_case_selection`; each case has its own
+  `session:case:N` scope. Existing legacy snapshots keep their original session scope.
+  `/new <task>` creates a case, `/case N` selects it, `/run N <command>` targets it
+  without changing selection. Parent history and metering remain shared. Outside replies
+  resolve the waiting case by thread; a thread cannot have two active case waits.
+  Approval decisions resolve their stored case scope before resuming.
+- `cancellation_scope` stores matched booking IDs, source and reason in the checkpoint.
+  `agent/cancellation.py` resolves a single explicit operator request or verified
+  traveller request against records. Unresolved/bulk requests require approval; a
+  booking outside an established scope is prohibited. Model arguments cannot widen it.
 - `durability.read_only`: exit|sync, default exit after the synchronous routing prefix.
   Write paths are always sync. Async is not implemented or selected. Final checkpoints
   are copied into the trace. Replay does not repeat completed operations.
@@ -1428,3 +1437,26 @@ role's own tool calls), `not_searched`, `spent` (`model_calls`, `tool_calls`, `t
 - Evidence: `tests/test_m2_runtime_gaps.py` covers restart/refresh, one hold, resume/cancel, alert persistence,
   deduplication, acknowledgement without action, ordinary replies, changed search choice, concurrent drafts,
   return-leg allowance, intentional replacement and the registry/program boundary.
+
+#### 4.2.9 Failure-led follow-up (2026-11-22, B)
+
+`m2-build-4` at e7654d3 exposed tool-discovery and retrieval omissions. Deferred
+loading now includes `request_cancellation` when routing identifies cancellation.
+For booking questions with `code_calls.many_results=on`, `run_code` is offered and
+individual page/list tools are excluded from the outer model surface. Inner calls
+still share the registry, policy, budget and trace. The checkpoint's
+`complete_booking_scan` requires at least one page from cursor null and no unread
+next cursor before a program returns. The model still authors the predicate and final program output; successful output
+is returned verbatim, avoiding a second model pass that might omit rows. This guard
+proves traversal completeness, not semantic correctness.
+
+For questions up to 200 characters ending in a question mark (or containing one),
+with prior session history, code calls `search_session` before the executor's first
+answer call. Retrieved snippets and their provenance go in `session_evidence`,
+within context assembly's budget. Planner input remains unchanged. Other questions
+can still call the search tool themselves. No new switch or historical pass rerun.
+
+For complete booking scans returning ID lists, a semantic guard also checks that
+every ID was read and that any single explicit status/kind in the operator request
+matches its row. Negated or mixed constraints are not inferred. A mismatch returns
+a repairable ProgramError; arbitrary predicates remain the model's responsibility.

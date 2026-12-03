@@ -20,6 +20,15 @@ def search(query):
             scored.append((score, name, tool))
     scored.sort(key=lambda item: (-item[0], item[1]))
     selected = [item[2] for item in scored[:8]]
+    # The first model request remains core-only. A successful broad search is
+    # ranked using the already-routed operation, so "trip" cannot hide cancellation.
+    from agent import replay
+    execution = replay.current()
+    if selected and execution:
+        intent = execution.state.get("route", {}).get("intent")
+        needed = routed_tools(intent, execution.state.get("request", ""))
+        preferred = [t for t in table if t["name"] in needed]
+        selected = (preferred + [t for t in selected if t["name"] not in needed])[:8]
     return {"query": query, "matched": bool(selected), "tools": selected}
 
 
@@ -33,3 +42,13 @@ class Catalog:
 
     def include(self, result):
         self.names.update(tool["name"] for tool in result.get("tools", []) if tool["name"] in self.table)
+
+
+def routed_tools(intent, request):
+    """Load the operation already identified by routing, not an entire catalogue."""
+    if intent == "cancellation":
+        return ["request_cancellation"]
+    if (intent == "question" and re.search(r"\bbookings\b", request, re.I)
+            and runtime.switch("code_calls.many_results", default="off") == "on"):
+        return ["run_code"]
+    return []

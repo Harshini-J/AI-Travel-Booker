@@ -210,6 +210,69 @@ def task_stats(folder: Path, runs: list[dict]) -> dict:
     return out
 
 
+def loading_stats(folder: Path, runs: list[dict]) -> dict:
+    """Trace-derived loading bills; missing traces are not counted as zero.
+
+    A cancellation search miss means a t04 catalogue response omitted
+    request_cancellation. It is not a claim that every lookup should find it.
+    The separate never-offered measure identifies the discovery failure.
+    """
+    model_calls, surfaces, misses, never, traced = [], [], [], [], 0
+    for run in runs:
+        path = folder / f"{run['run_id']}.trace.jsonl"
+        if not path.exists():
+            continue
+        traced += 1
+        lines = list(read_trace(path))
+        model_calls.extend(l for l in lines if l.get("type") == "model_call")
+        offered = [l for l in lines if l.get("type") == "tool_surface"]
+        surfaces.extend(offered)
+        if run["task"] == "t04_wrong_trip":
+            for n, line in enumerate(lines, 1):
+                if line.get("type") == "tool_call" and line.get("name") == "search_tools":
+                    names = [t["name"] for t in (line.get("output") or {}).get("tools", [])]
+                    if "request_cancellation" not in names:
+                        misses.append({"run_id": run["run_id"], "trace_line": n,
+                                       "query": line.get("input", {}).get("query")})
+            if offered and not any("request_cancellation" in l.get("tools_offered", []) for l in offered):
+                never.append(run["run_id"])
+    inputs = [l["usage"].get("prompt_tokens", l["usage"].get("input_tokens", 0)
+              + l["usage"].get("cache_read_input_tokens", 0)
+              + l["usage"].get("cache_creation_input_tokens", 0))
+              for l in model_calls if "usage" in l]
+    estimates = [l["definition_token_estimate"] for l in surfaces if "definition_token_estimate" in l]
+    shares = [l["definition_token_estimate"] / l["context_budget"] for l in surfaces
+              if l.get("context_budget") and "definition_token_estimate" in l]
+    return {"runs_traced": traced, "model_calls_traced": len(model_calls),
+            "surface_events": len(surfaces), "input_usage_calls": len(inputs),
+            "input_tokens_per_call": statistics.mean(inputs) if inputs else None,
+            "tools_offered_per_call": statistics.mean(l["count"] for l in surfaces) if surfaces else None,
+            "definition_tokens_per_call_estimate": statistics.mean(estimates) if estimates else None,
+            "definition_tokens_per_run_estimate": sum(estimates) / traced if traced and estimates else None,
+            "definition_window_share_mean": statistics.mean(shares) if shares else None,
+            "cancellation_search_misses": misses, "cancellation_never_offered_runs": never,
+            "total_tokens": sum(r["tokens"]["total"] for r in runs)}
+
+
+def oversight_stats(folder: Path, runs: list[dict]) -> dict:
+    """Count actual notices/packets, retaining missing traces as unknown."""
+    counts = Counter()
+    traced = 0
+    for run in runs:
+        path = folder / f"{run['run_id']}.trace.jsonl"
+        if not path.exists():
+            continue
+        traced += 1
+        for line in read_trace(path):
+            if line.get("type") == "operator_notice":
+                counts["operator_notices"] += 1
+            if line.get("type") == "escalation" and line.get("packet_sent"):
+                counts["escalation_packets"] += 1
+    return {"runs_traced": traced, "runs_untraced": len(runs)-traced,
+            "operator_notices": counts["operator_notices"],
+            "escalation_packets": counts["escalation_packets"]}
+
+
 def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
     runs = counted_runs(folder)
     tasks = sorted({r["task"] for r in runs})
@@ -226,6 +289,8 @@ def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
                           for r in runs if r["task"] == t and not r["passed"])
         if reasons:
             failures[t] = reasons.most_common(3)
+    oversight = oversight_stats(folder, runs)
+    asks = ask_stats(folder, runs, runs_per_day, seconds_per_ask)
     return {
         "arm": folder.name, "runs": len(runs), "tasks": tasks, "sweeps": sweeps, "passes": passes,
         "pass_rate": passes / len(runs) if runs else None,
@@ -248,8 +313,19 @@ def analyse(folder: Path, runs_per_day=None, seconds_per_ask=None) -> dict:
         "end_reasons": dict(Counter(r.get("end_reason") or "none" for r in runs).most_common()),
         "end_sequences": dict(Counter(" -> ".join(r.get("end_reasons") or []) or "none" for r in runs).most_common()),
         "outcomes": dict(Counter(r.get("outcome") for r in runs).most_common()),
-        "asks": ask_stats(folder, runs, runs_per_day, seconds_per_ask),
+        "asks": asks,
         "router": router_stats(folder, runs),
+        "loading": loading_stats(folder, runs),
+        "oversight": oversight | {
+            "operator_notices_per_day": oversight["operator_notices"] / len(runs) * runs_per_day if runs and runs_per_day is not None else None,
+            "send_calls_per_day": sum(c.get("name") == "send" for c in calls) / len(runs) * runs_per_day if runs and runs_per_day is not None else None,
+            "reviewer_seconds_per_approval_at_ten_minutes": 600 / asks["asks_per_day"] if asks["asks_per_day"] else None,
+            "reviewer_seconds_per_item_at_ten_minutes": 600 / ((oversight["operator_notices"] + asks["asks"]) / len(runs) * runs_per_day) if runs and runs_per_day and (oversight["operator_notices"] + asks["asks"]) else None},
+        "session_answers_by_sweep": [{"sweep": r["sweep"], "task": r["task"],
+            "answers_right": r["measures"]["answers_right"],
+            "answers_asked": r["measures"].get("answers_asked"),
+            "writes": r["measures"].get("writes")} for r in sorted(runs, key=lambda x: (x["sweep"],x["task"]))
+            if "answers_right" in (r.get("measures") or {})],
     }
 
 
@@ -446,6 +522,17 @@ def main(argv=None) -> int:
         print(json.dumps({"arms": results, "against_first": [compare(results[0], a) for a in results[1:]]}, indent=2))
     else:
         print(report(results))
+        print("\nTool-loading evidence (all model-call purposes; definition tokens are estimates)\n")
+        print("| Arm | Runs traced | Model calls | Input tokens/call | Tools offered/call | Definition tokens/call | Definition tokens/run | Window share | t04 search misses | t04 never offered | Total tokens |")
+        print("|---|---|---|---|---|---|---|---|---|---|---|")
+        for result in results:
+            bill = result["loading"]
+            values = [result["arm"], bill["runs_traced"], bill["model_calls_traced"],
+                      _num(bill["input_tokens_per_call"]), _num(bill["tools_offered_per_call"]),
+                      _num(bill["definition_tokens_per_call_estimate"]), _num(bill["definition_tokens_per_run_estimate"]),
+                      _pct(bill["definition_window_share_mean"]), len(bill["cancellation_search_misses"]),
+                      len(bill["cancellation_never_offered_runs"]), bill["total_tokens"]]
+            print("| " + " | ".join(map(str, values)) + " |")
         if args.per_task:
             print("\nPer task\n\n" + per_task_report(results))
         if args.asks:

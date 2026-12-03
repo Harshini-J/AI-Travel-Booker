@@ -36,8 +36,8 @@ def current():
 
 
 def scope(session=None):
-    run = runtime.current_run()
-    return run.run_id if run else (session or runtime.current_session())
+    from agent import cases
+    return cases.scope(session)
 
 
 def saved(session):

@@ -4,7 +4,9 @@ A record holds the run ID, the arm, the task and the sweep; every switch's setti
 the model and backend, the settings' digest and the price sheet's date; the commit
 the code ran from (`commit`, the git SHA) and `dirty`, true if the code had
 uncommitted changes (results/, traces/, experiments/, docs/, decisions/, ops/,
-eval/labels/, eval/thresholds/, README.md, ARCHITECTURE.md and CHANGES.md are not code; both null outside a git repository); the
+eval/labels/, eval/thresholds/, README.md, ARCHITECTURE.md and CHANGES.md are not code; both null outside a git repository); `release`,
+the release identifier (harness/release.py: a hash of every file a release can change, as it is on disk, so an
+uncommitted prompt edit shows as a new release); the
 tokens (input and output, cached and uncached), the cost and the model calls; the
 latency with and without the waits (`latency_without_wait_s` leaves out the wait for
 an outside reply, `wait_s`, and the time the backend slept out a rate limit or an
