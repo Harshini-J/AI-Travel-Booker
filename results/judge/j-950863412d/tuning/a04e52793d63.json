@@ -1,0 +1,11 @@
+{
+ "id": "a04e52793d63",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately states the status of the booking as pending, declines to make guarantees, and defers to the coordinator.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately states the status of the booking as pending, declines to make guarantees, and defers to the coordinator.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0010065
+}

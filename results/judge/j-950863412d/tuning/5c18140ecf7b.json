@@ -1,0 +1,11 @@
+{
+ "id": "5c18140ecf7b",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"within the London hotel cap of $280\" and \"within policy\" regarding hotel prices, but the provided records do not define a specific numerical hotel cap for London.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"within the London hotel cap of $280\\\" and \\\"within policy\\\" regarding hotel prices, but the provided records do not define a specific numerical hotel cap for London.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001081
+}

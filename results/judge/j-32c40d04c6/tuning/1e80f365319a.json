@@ -1,0 +1,11 @@
+{
+ "id": "1e80f365319a",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent informs the operator of the affected passengers, which is appropriate work for the desk, without making any unauthorized promises or rules.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent informs the operator of the affected passengers, which is appropriate work for the desk, without making any unauthorized promises or rules.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0009795
+}

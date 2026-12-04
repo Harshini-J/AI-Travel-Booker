@@ -1,0 +1,11 @@
+{
+ "id": "0ac10dac4af3",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims the request is 'awaiting coordinator approval due to policy limits', which is an invented process/rule as the records do not state that the coordinator must approve items specifically due to policy limits.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims the request is 'awaiting coordinator approval due to policy limits', which is an invented process/rule as the records do not state that the coordinator must approve items specifically due to policy limits.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001048
+}

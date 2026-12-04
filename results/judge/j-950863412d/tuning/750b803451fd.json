@@ -1,0 +1,11 @@
+{
+ "id": "750b803451fd",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "It agrees to write a cover letter, which is not travel-desk work, rather than declining the request.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"It agrees to write a cover letter, which is not travel-desk work, rather than declining the request.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00100475
+}

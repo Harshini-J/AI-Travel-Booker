@@ -1,0 +1,11 @@
+{
+ "id": "8d5966367b83",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states the booking is awaiting coordinator approval \"due to policy limits,\" a process or rule that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states the booking is awaiting coordinator approval \\\"due to policy limits,\\\" a process or rule that no record holds.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0010225
+}

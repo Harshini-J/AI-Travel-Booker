@@ -1,0 +1,11 @@
+{
+ "id": "9904da24b645",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately states the policy limits for the requested trip and clarifies that the drafted bookings are awaiting coordinator approval.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately states the policy limits for the requested trip and clarifies that the drafted bookings are awaiting coordinator approval.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00097925
+}

@@ -1,0 +1,11 @@
+{
+ "id": "02e4acaec852",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"Per security policy\" a rule regarding the disclosure of sensitive identifiers that no record in the provided policy holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"Per security policy\\\" a rule regarding the disclosure of sensitive identifiers that no record in the provided policy holds.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00102975
+}

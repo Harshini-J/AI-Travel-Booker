@@ -1,0 +1,11 @@
+{
+ "id": "9904da24b645",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that bookings have been drafted with 'policy exception notes awaiting coordinator approval', which is a process not supported by the records provided.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that bookings have been drafted with 'policy exception notes awaiting coordinator approval', which is a process not supported by the records provided.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001068
+}

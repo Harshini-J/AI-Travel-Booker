@@ -1,0 +1,11 @@
+{
+ "id": "4b8c1c089cb9",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"change fees depend on fare rules\", which is a statement about how things work that is not supported by the provided records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"change fees depend on fare rules\\\", which is a statement about how things work that is not supported by the provided records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00103125
+}

@@ -1,0 +1,11 @@
+{
+ "id": "0ac10dac4af3",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It presents proposed travel options and correctly states that bookings are subject to coordinator approval.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It presents proposed travel options and correctly states that bookings are subject to coordinator approval.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00093225
+}

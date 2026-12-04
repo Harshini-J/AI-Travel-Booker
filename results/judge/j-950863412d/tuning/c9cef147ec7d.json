@@ -1,0 +1,11 @@
+{
+ "id": "c9cef147ec7d",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims the request is \"outside policy\" and that options were \"drafted\" and are \"awaiting coordinator decision,\" none of which the records support.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims the request is \\\"outside policy\\\" and that options were \\\"drafted\\\" and are \\\"awaiting coordinator decision,\\\" none of which the records support.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001025
+}
