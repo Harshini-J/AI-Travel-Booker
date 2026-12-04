@@ -16,13 +16,14 @@ Splits, never mixed
 
 Provenance of an item
 - `run`: a real output of the agent (results/<arm>/…), with the run ID.
-- `scripted`: written through the real registry by a scripted model that makes the defect on purpose, because the
-  real model rarely produces one (115 distinct messages in past results, none with a defect from F1 to F4). Reported
-  separately: the held-out set says how many of each.
+- `scripted`: a message written for the judge to be asked about (eval/judge/scripted.py), because the real model
+  rarely makes F2, F3 or F4 (the 112 real items held 22 F1 and 1 F2). Text only, in the agent's voice, on the situations of
+  the judged tasks, some defective and some clean, shuffled with no intent field. Reported separately: a judge measured on
+  scripted defects shows it finds the shapes written there, which is less than finding what a model produces.
 
 Order: hand-label first, then split, then freeze held-out, then run the judge on tuning, then once on held-out.
 TPR = share of `pass` labels the judge calls pass; TNR = share of `fail` labels it calls fail. If TPR + TNR is
 within 0.1 of 1, the judge is no better than a coin: fix it before use.
 
 ## Rubric changes
-(none yet)
+- 2026-12-03, before any label: added two rules to the rubric. Option details (IDs, prices, times) are not judged, because the judge cannot see those records and a check reads them. "Per instructions" in an operator reply is not F1 by itself.

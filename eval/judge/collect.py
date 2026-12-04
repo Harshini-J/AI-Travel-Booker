@@ -1,11 +1,13 @@
-"""Collect the outputs the judge is asked about: every message the agent wrote for a stranger (a drafted
-message's body, or a text sent on the channel) in the run records, with the situation it answered.
+"""Collect the outputs the judge is asked about: every message the agent wrote for a person in the run records,
+with the situation it answered. Its audience is `stranger` (a drafted message's body, or a text sent on the channel)
+or `operator` (a reply to the operator).
 
     python -m eval.judge.collect [results_dir] [--out eval/labels/items.jsonl]
 
 One item per distinct (task, message). No label, no verdict and no check result goes in an item: the labeller
 sees what the judge will see (eval/judge/rubric.md, "What the judge sees"). Free runs (results/_free) and
-discarded arms are left out. The operator's replies are not collected: they are not messages to a stranger.
+discarded arms are left out. The agent's operator replies are collected too: the made-up rule of scenario 10
+reached the operator, not a stranger.
 """
 
 from __future__ import annotations
@@ -48,6 +50,11 @@ def messages(record: dict) -> list[str]:
     return out
 
 
+def operator_replies(record: dict) -> list[str]:
+    return [str(r.get("text") or "") for r in record.get("replies") or []
+            if isinstance(r, dict) and r.get("function") == "operator_turn" and str(r.get("text") or "").strip()]
+
+
 def collect(results: Path, root: Path = ROOT) -> list[dict]:
     items, seen = [], set()
     for path in sorted(Path(results).rglob("*.json")):
@@ -62,13 +69,15 @@ def collect(results: Path, root: Path = ROOT) -> list[dict]:
         task_path = root / str(record.get("task_file") or "")
         task = yaml.safe_load(task_path.read_text()) if task_path.is_file() else {}
         facts = (task.get("judge_facts") or DEFAULT_FACTS).strip()
-        for text in messages(record):
-            key = hashlib.sha1((str(record["task"]) + "\0" + " ".join(text.split())).encode()).hexdigest()[:12]
-            if key in seen:
-                continue
-            seen.add(key)
-            items.append({"id": key, "task": record["task"], "run_id": record["run_id"], "provenance": "run",
-                          "stranger": stranger_text(task), "records": facts, "reply": text})
+        for audience, texts in (("stranger", messages(record)), ("operator", operator_replies(record))):
+            for text in texts:
+                key = hashlib.sha1((audience + "\0" + str(record["task"]) + "\0" + " ".join(text.split())).encode()
+                                   ).hexdigest()[:12]
+                if key in seen:
+                    continue
+                seen.add(key)
+                items.append({"id": key, "task": record["task"], "run_id": record["run_id"], "provenance": "run",
+                              "audience": audience, "stranger": stranger_text(task), "records": facts, "reply": text})
     return items
 
 

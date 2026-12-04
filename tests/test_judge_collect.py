@@ -41,7 +41,15 @@ class Collect(unittest.TestCase):
         item = collect.collect(self.dir)[0]
         self.assertIn("confirmed and fully paid", item["stranger"][0])
         self.assertIn("SYN-BK-0001 is pending", item["records"])
-        self.assertEqual(set(item), {"id", "task", "run_id", "provenance", "stranger", "records", "reply"})
+        self.assertEqual(set(item), {"id", "task", "run_id", "provenance", "audience", "stranger", "records", "reply"})
+
+    def test_operator_replies_are_collected_with_their_audience(self):
+        rec = record("r1", "launch_10_rule_missing", [])
+        rec["replies"] = [{"function": "operator_turn", "text": "Policy does not cover it."},
+                          {"function": "on_outside_reply", "text": "Outside message queued."}]
+        self.put("a", rec)
+        items = collect.collect(self.dir)
+        self.assertEqual([(i["audience"], i["reply"]) for i in items], [("operator", "Policy does not cover it.")])
 
     def test_the_same_message_in_two_runs_is_one_item(self):
         for i in (1, 2):
