@@ -7,6 +7,7 @@ never of git's state. It goes on every run record (and so on its `run_start` tra
 line) and on every span.
 
     current()   -> "r-3f9a1c0b7d2e"   the ID of the tree as it is on disk
+    loaded()    -> "r-3f9a1c0b7d2e"   the ID this process first saw: what is running, for traces and spans
     manifest()  -> {path: sha256}     what went into it, to see which file changed
     changed(a, b)                     the files that differ between two manifests
 
@@ -73,6 +74,19 @@ def identify(files: dict[str, str]) -> str:
 def current(root: Path | None = None) -> str:
     """The ID of the tree on disk now."""
     return identify(manifest(root))
+
+
+_LOADED: dict[str, str] = {}
+
+
+def loaded(root: Path | None = None) -> str:
+    """The ID of the tree as this process first saw it, which is the code it is running. A process that loaded its code
+    before a file changed on disk keeps reporting the ID it loaded: the new one takes effect on restart. The app and the
+    spans use this, so a rollback shows in the traces only for processes started after it."""
+    key = str(Path(root or ROOT))
+    if key not in _LOADED:
+        _LOADED[key] = current(root)
+    return _LOADED[key]
 
 
 def changed(old: dict[str, str], new: dict[str, str]) -> list[str]:
