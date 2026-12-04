@@ -30,3 +30,7 @@ within 0.1 of 1, the judge is no better than a coin: fix it before use.
 - 2026-12-04, before the freeze: added a rule that completeness and next-action correctness are not judged (the grounded check owns them), that a
   record a message falsely includes or a false claim of completion is F1, and that a truthful stop at a limit is a pass. A clarification after J. Xiong's
   check of archived M2 replies. No label changes: none of the 179 reasons turns on an omission (one says "missing record", about a record that does not exist).
+- 2026-12-04, after the freeze, before any held-out run: first tuning run (judge j-32c40d04c6) caught 1 of 8 real-run F1 clusters. Added three rules to the rubric:
+  an implied rule (a named policy, guideline, fare rule, exception or approval process with no record behind it) is F1; describing the agent's own action
+  is not an invented rule; re-asking something the stranger already answered belongs to the check, not F1/F2. These state how the labels were already
+  decided, so no label changed, and none of the held-out ids or labels changed (the freeze still verifies). The judge is a new judge; held-out not run.
