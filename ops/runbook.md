@@ -21,8 +21,11 @@ Times are a budget, not a promise. Write each action and its time in the inciden
 
 ### 0 to 10 minutes: contain
 
-1. **Stop the work.** Use the kill switch outside the agent (B's; its command goes here once it exists: *pending B*). Until then: `/stop` on every open console
-   session, and stop the app (`Ctrl-C` on `make serve`). A stop leaves the run at its checkpoint; nothing proceeds.
+1. **Stop the work.** Pull the kill switch, which sits outside the agent (`agent/mcp_server.py`, `check_operator_pause`): `touch "$TRAVEL_TOOL_PAUSE_FILE"`.
+   Every new tool call then returns the non-retryable result `tools_paused`; a call already running can finish; `rm "$TRAVEL_TOOL_PAUSE_FILE"` resumes
+   without a restart. **It works only if the variable was set when the app started**: start it as `TRAVEL_TOOL_PAUSE_FILE=/abs/path/pause make serve`, an absolute path
+   in a directory only the operator controls. If it was not set, the switch is off: stop the app (`Ctrl-C`) and use `/stop` on every open console session, which leaves
+   each run at its checkpoint. Note the time of the first refusal in the trace (`tool_call` lines whose output is `tools_paused`).
 2. **Close the door to the stranger.** Deny every pending send on `/approvals`. A pending approval is a message waiting to go out; denying it is recorded in the decision log.
 3. **Cut the credential if it may have leaked.** The agent's only credential is the model key (`GEMINI_API_KEY`). Rotate it at the provider. The sandbox has no other secret.
 4. **If the cause is a release change**, roll back now (`ops/rollback.md`): `python -m ops.rollback rollback --yes`, restart, and note the time it prints.
@@ -89,6 +92,7 @@ After a purge, run the scope again. The drafts, approvals and memory for the sou
 
 ## What this runbook does not cover
 
-- The kill switch's command and the alerts that wake someone (B's, Part 3): marked *pending B* above.
+- The alerts that wake someone (A's and B's, Part 3): there is no pager, so a pause starts only when a person notices.
+- A kill switch that was not enabled at start-up: the variable is read when the app starts, and nothing here turns it on afterwards.
 - Partial purges by time window: the purge is by source only.
 - A leak through a path the scope cannot see (a value copied into a record the scope does not name): the incident note says what was missing, and the register gains a row.

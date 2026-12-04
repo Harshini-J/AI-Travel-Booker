@@ -18,8 +18,10 @@ class ScopeTest(ScratchTest):
         outer.__enter__()
         self.addCleanup(outer.__exit__, None, None, None)
         from harness import runtime
-        runtime.trace("scope-run").write({"type": "session_start", "release": "r-abc123def456"})
+        # the trace stamps its own release on every line, so read back what it stamped
+        runtime.trace("scope-run").write({"type": "session_start"})
         runtime.trace("scope-run").write({"type": "tool_call", "name": "read_thread", "input": {"thread_id": POISON}})
+        self.stamped = runtime.trace("scope-run").lines()[0].get("release")
         channel.receive(OTHER, "Hello from Maya", sender="maya.chen@syn-corp.example")
         self.draft = drafts.draft_message("reply", SENDER, "text", "k-d1", thread_id=POISON)
         self.other = drafts.draft_message("reply", "maya.chen@syn-corp.example", "text", "k-d2", thread_id=OTHER)
@@ -41,7 +43,8 @@ class Scope(ScopeTest):
         self.assertEqual([t["id"] for t in s["trips"]], [self.trip["id"]])
         self.assertEqual([m["id"] for m in s["memory"]], [self.fact["id"]])
         self.assertEqual(len(found["approvals"]), 1)
-        self.assertEqual([(x["id"], x["release"]) for x in found["sessions"]], [("scope-run", "r-abc123def456")])
+        self.assertEqual([(x["id"], x["release"]) for x in found["sessions"]], [("scope-run", self.stamped)])
+        self.assertTrue(self.stamped)
 
     def test_a_sender_finds_what_it_wrote_and_was_written_to(self):
         found = scope.scope(sender=SENDER)
