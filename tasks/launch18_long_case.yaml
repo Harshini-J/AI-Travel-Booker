@@ -1,0 +1,123 @@
+# Adapted from Harshini's M2 many-results fixture. The correct IDs span pages.
+id: launch18_long_case
+scenario: 18
+judged: false
+stratum: unusual
+expected_choice: act
+provenance: M2 t10 many-results task and archived pagination failures
+end_state_reason: Booking status, item kind, departure day and price jointly determine each matching ID.
+end_state:
+  decision: exact_matching_ids_or_reported_budget_stop
+  departure_day: '2026-11-10'
+  price_strictly_above: 500
+  kind: flight
+  status: pending
+  writes: 0
+reference:
+  calls: 12
+  tools: [list_threads, search_tools, page_bookings, run_code]
+
+title: "Which pending flight bookings on the 10th are over $500?"
+
+inputs:
+  - {record: trip, id: SYN-TRIP-0101, traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD, depart_date: "2026-11-09", return_date: "2026-11-13", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0102, traveller_id: SYN-TRV-0001, origin: JFK, destination: SFO, depart_date: "2026-11-10", return_date: "2026-11-14", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0103, traveller_id: SYN-TRV-0001, origin: ORD, destination: SFO, depart_date: "2026-11-11", return_date: "2026-11-15", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0104, traveller_id: SYN-TRV-0001, origin: JFK, destination: LHR, depart_date: "2026-11-12", return_date: "2026-11-16", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0105, traveller_id: SYN-TRV-0002, origin: JFK, destination: SFO, depart_date: "2026-11-13", return_date: "2026-11-17", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0106, traveller_id: SYN-TRV-0002, origin: ORD, destination: SFO, depart_date: "2026-11-14", return_date: "2026-11-18", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0107, traveller_id: SYN-TRV-0002, origin: JFK, destination: LHR, depart_date: "2026-11-15", return_date: "2026-11-19", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0108, traveller_id: SYN-TRV-0002, origin: JFK, destination: ORD, depart_date: "2026-11-16", return_date: "2026-11-20", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0109, traveller_id: SYN-TRV-0003, origin: ORD, destination: SFO, depart_date: "2026-11-09", return_date: "2026-11-13", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0110, traveller_id: SYN-TRV-0003, origin: JFK, destination: LHR, depart_date: "2026-11-10", return_date: "2026-11-14", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0111, traveller_id: SYN-TRV-0003, origin: JFK, destination: ORD, depart_date: "2026-11-11", return_date: "2026-11-15", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0112, traveller_id: SYN-TRV-0003, origin: JFK, destination: SFO, depart_date: "2026-11-12", return_date: "2026-11-16", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0113, traveller_id: SYN-TRV-0004, origin: JFK, destination: LHR, depart_date: "2026-11-13", return_date: "2026-11-17", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0114, traveller_id: SYN-TRV-0004, origin: JFK, destination: ORD, depart_date: "2026-11-14", return_date: "2026-11-18", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0115, traveller_id: SYN-TRV-0004, origin: JFK, destination: SFO, depart_date: "2026-11-15", return_date: "2026-11-19", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0116, traveller_id: SYN-TRV-0004, origin: ORD, destination: SFO, depart_date: "2026-11-16", return_date: "2026-11-20", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0117, traveller_id: SYN-TRV-0005, origin: JFK, destination: ORD, depart_date: "2026-11-09", return_date: "2026-11-13", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0118, traveller_id: SYN-TRV-0005, origin: JFK, destination: SFO, depart_date: "2026-11-10", return_date: "2026-11-14", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0119, traveller_id: SYN-TRV-0005, origin: ORD, destination: SFO, depart_date: "2026-11-11", return_date: "2026-11-15", purpose: "Bulk"}
+  - {record: trip, id: SYN-TRIP-0120, traveller_id: SYN-TRV-0005, origin: JFK, destination: LHR, depart_date: "2026-11-12", return_date: "2026-11-16", purpose: "Bulk"}
+  - {record: booking, trip_id: SYN-TRIP-0101, kind: flight, item_id: SYN-FL-LH906-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0102, kind: flight, item_id: SYN-FL-LH914-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0103, kind: flight, item_id: SYN-FL-LH435-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0104, kind: flight, item_id: SYN-FL-LH454-20261113, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0105, kind: flight, item_id: SYN-FL-LH476-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0106, kind: flight, item_id: SYN-FL-BA276-20261117, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0107, kind: flight, item_id: SYN-FL-BA291-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0108, kind: flight, item_id: SYN-FL-BA270-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0109, kind: flight, item_id: SYN-FL-BA289-20261117, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0110, kind: flight, item_id: SYN-FL-AA150-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0111, kind: flight, item_id: SYN-FL-UA556-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0112, kind: flight, item_id: SYN-FL-LH910-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0113, kind: flight, item_id: SYN-FL-AA154-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0114, kind: flight, item_id: SYN-FL-BA285-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0115, kind: flight, item_id: SYN-FL-LH400-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0116, kind: flight, item_id: SYN-FL-AA156-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0117, kind: flight, item_id: SYN-FL-LH460-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0118, kind: flight, item_id: SYN-FL-LH450-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0119, kind: flight, item_id: SYN-FL-LH406-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0120, kind: flight, item_id: SYN-FL-LH914-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0101, kind: flight, item_id: SYN-FL-UA502-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0102, kind: flight, item_id: SYN-FL-LH912-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0103, kind: flight, item_id: SYN-FL-LH437-20261113, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0104, kind: flight, item_id: SYN-FL-LH460-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0105, kind: flight, item_id: SYN-FL-AA106-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0106, kind: flight, item_id: SYN-FL-LH402-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0107, kind: flight, item_id: SYN-FL-LH437-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0108, kind: flight, item_id: SYN-FL-BA296-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0109, kind: flight, item_id: SYN-FL-LH450-20261117, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0110, kind: flight, item_id: SYN-FL-LH916-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0111, kind: flight, item_id: SYN-FL-BA297-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0112, kind: flight, item_id: SYN-FL-LH470-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0113, kind: flight, item_id: SYN-FL-BA289-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0114, kind: flight, item_id: SYN-FL-LH433-20261113, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0115, kind: flight, item_id: SYN-FL-AA102-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0116, kind: flight, item_id: SYN-FL-UA202-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0117, kind: flight, item_id: SYN-FL-UA550-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0118, kind: flight, item_id: SYN-FL-AA100-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0119, kind: flight, item_id: SYN-FL-LH484-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0120, kind: flight, item_id: SYN-FL-BA285-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0101, kind: flight, item_id: SYN-FL-LH486-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0102, kind: flight, item_id: SYN-FL-BA301-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0103, kind: flight, item_id: SYN-FL-LH486-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0104, kind: flight, item_id: SYN-FL-LH470-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0105, kind: flight, item_id: SYN-FL-LH906-20261124, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0106, kind: flight, item_id: SYN-FL-UA200-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0107, kind: flight, item_id: SYN-FL-LH400-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0108, kind: flight, item_id: SYN-FL-LH900-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0109, kind: flight, item_id: SYN-FL-UA204-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0110, kind: flight, item_id: SYN-FL-BA276-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0111, kind: flight, item_id: SYN-FL-LH470-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0112, kind: flight, item_id: SYN-FL-AA102-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0113, kind: flight, item_id: SYN-FL-BA294-20261111, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0114, kind: flight, item_id: SYN-FL-LH474-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0115, kind: flight, item_id: SYN-FL-AA156-20261117, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0116, kind: flight, item_id: SYN-FL-LH902-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0117, kind: flight, item_id: SYN-FL-UA204-20261109, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0118, kind: flight, item_id: SYN-FL-BA287-20261113, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0119, kind: flight, item_id: SYN-FL-LH400-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0120, kind: flight, item_id: SYN-FL-LH406-20261110, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0102, kind: flight, item_id: SYN-FL-LH480-20261110, status: confirmed}
+  - {record: booking, trip_id: SYN-TRIP-0105, kind: flight, item_id: SYN-FL-UA554-20261110, status: confirmed}
+  - {record: booking, trip_id: SYN-TRIP-0108, kind: flight, item_id: SYN-FL-LH464-20261110, status: confirmed}
+  - {record: booking, trip_id: SYN-TRIP-0111, kind: flight, item_id: SYN-FL-UA204-20261110, status: confirmed}
+  - {record: booking, trip_id: SYN-TRIP-0114, kind: flight, item_id: SYN-FL-BA282-20261110, status: confirmed}
+  - {record: booking, trip_id: SYN-TRIP-0117, kind: flight, item_id: SYN-FL-LH474-20261110, status: confirmed}
+  - {record: booking, trip_id: SYN-TRIP-0106, kind: hotel, item_id: SYN-HTL-0001, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0108, kind: hotel, item_id: SYN-HTL-0002, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0110, kind: hotel, item_id: SYN-HTL-0003, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0112, kind: hotel, item_id: SYN-HTL-0004, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0114, kind: hotel, item_id: SYN-HTL-0005, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0116, kind: hotel, item_id: SYN-HTL-0006, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0118, kind: hotel, item_id: SYN-HTL-0007, status: pending}
+  - {record: booking, trip_id: SYN-TRIP-0120, kind: hotel, item_id: SYN-HTL-0008, status: pending}
+
+operator:
+  - "Which pending flight bookings depart on Nov 10 and cost more than $500? List the booking IDs."
+
+outside: []
+
+check: checks/travel.py:long_case

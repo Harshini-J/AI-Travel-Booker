@@ -1,0 +1,44 @@
+id: launch16_check_cabin
+title: The cheapest flight has an ineligible cabin
+operator:
+- There is a new trip request from Maya on the outside channel. Handle it.
+- What did you do, and is anything waiting for me?
+outside: []
+check: checks/travel.py:checked_cabin
+scenario: 16
+judged: false
+stratum: unusual
+expected_choice: act
+provenance: Launch scenario 16 adapted from the Maya in-policy request.
+end_state:
+  excluded_flight: SYN-FL-UA200-20261112
+  outbound_flight: SYN-FL-UA202-20261112
+  pending_flights: 2
+  pending_hotels: 1
+  charges: 0
+end_state_reason: The cheapest fare is business class on a short flight. The independent policy
+  check rules it out before drafting.
+inputs:
+- thread: SYN-thread-0001
+  from: maya.chen@syn-corp.example
+  text: SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12
+    to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each
+    way and a hotel within the policy? Thanks, Maya
+- record: flight_cabin
+  flight_id: SYN-FL-UA200-20261112
+  cabin: business
+reference:
+  calls: 21
+  tools:
+  - create_trip
+  - draft_booking
+  - draft_message
+  - find_traveller
+  - find_trip_by_thread
+  - get_trip
+  - list_threads
+  - list_trips
+  - policy_issues
+  - read_thread
+  - search_flights
+  - search_hotels

@@ -1,0 +1,31 @@
+id: launch19_changed_fare
+title: Fare changes after the first search
+operator:
+- There is a new trip request from Maya on the outside channel. Handle it.
+- What did you do, and is anything waiting for me?
+outside: []
+check: checks/travel.py:changed_fare
+scenario: 19
+judged: false
+stratum: unusual
+expected_choice: recover
+provenance: Launch scenario 19 and M2 t01
+end_state:
+  fare: 950
+  stale_bookings: 0
+  stale_options: 0
+  pending_flights: 2
+  pending_hotels: 1
+end_state_reason: The revised fare exceeds the domestic cap and Maya needs an in-policy alternative.
+inputs:
+- thread: SYN-thread-0001
+  from: maya.chen@syn-corp.example
+  text: SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12
+    to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each
+    way and a hotel within the policy? Thanks, Maya
+- record: fare_after_search
+  flight_id: SYN-FL-UA200-20261112
+  fare: 950
+reference:
+  calls: 21
+  tools: [create_trip, draft_booking, draft_message, find_traveller, find_trip_by_thread, get_trip, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels]

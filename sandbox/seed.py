@@ -264,6 +264,15 @@ def _input(conn, item) -> None:
             raise ValueError(f"a flight's status is scheduled or cancelled: {item!r}")
         if conn.execute("UPDATE flights SET status = ? WHERE id = ?", (item["status"], item["flight_id"])).rowcount != 1:
             raise ValueError(f"no flight {item['flight_id']!r}")
+    elif kind == "flight_cabin":
+        if item["cabin"] not in {"economy", "business"}:
+            raise ValueError("Expected economy or business cabin")
+        if conn.execute("UPDATE flights SET cabin = ? WHERE id = ?",
+                        (item["cabin"], item["flight_id"])).rowcount != 1:
+            raise ValueError(f"Unknown flight {item['flight_id']}")
+    elif kind == "fare_after_search":
+        conn.execute("INSERT INTO scripted_fares(flight_id,fare) VALUES (?,?)",
+                     (item["flight_id"], item["fare"]))
     elif kind == "sold_out":
         table, column = ("flights", "seats_left") if "-FL-" in item["item_id"] else ("hotels", "rooms_left")
         if conn.execute(f"UPDATE {table} SET {column} = 0 WHERE id = ?", (item["item_id"],)).rowcount != 1:

@@ -9,6 +9,7 @@ import asyncio
 import contextvars
 from concurrent.futures import ThreadPoolExecutor
 import json
+import os
 import uuid
 
 import anyio
@@ -38,6 +39,25 @@ class ExecutionError(SandboxError):
         super().__init__(value.get("message", "Tool execution failed"), value.get("fix", "Review this call."))
 
 
+class ToolsPaused(SandboxError):
+    code = "tools_paused"
+
+
+def check_operator_pause():
+    path = os.environ.get("TRAVEL_TOOL_PAUSE_FILE")
+    if not path:
+        return
+    try:
+        os.lstat(path)
+    except FileNotFoundError:
+        return
+    except OSError:
+        raise ToolsPaused("Cannot verify the operator pause file.",
+                          "Ask the operator to check the configured path.")
+    raise ToolsPaused("Tool execution is paused by the operator.",
+                      "Wait for the operator to resume tool execution.")
+
+
 def build_app(invoke, writes):
     def definitions():
         result = base_definitions()
@@ -62,6 +82,7 @@ def build_app(invoke, writes):
             raise MCPError(-32602, "Arguments do not match the tool schema")
         key = args.pop("_key", None)
         try:
+            check_operator_pause()
             result = invoke(params.name, args, key)
             return types.CallToolResult(content=[types.TextContent(text=json.dumps(result))],
                                         structured_content={"result": result})

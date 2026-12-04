@@ -19,6 +19,13 @@ def search_flights(origin: str, destination: str, date: str, limit: int = 10) ->
         rs = conn.execute(f"SELECT {_FIELDS} FROM flights WHERE origin = ? AND destination = ? "
                           "AND substr(depart, 1, 10) = ? AND status = 'scheduled' AND seats_left > 0 "
                           "ORDER BY fare, depart LIMIT ?", (origin, destination, day, limit)).fetchall()
+        # Return the observed snapshot while the mock supplier publishes its new fare.
+        pending = conn.execute("SELECT flight_id, fare FROM scripted_fares WHERE applied = 0").fetchall()
+        visible = {row["id"] for row in rs}
+        for change in pending:
+            if change["flight_id"] in visible:
+                conn.execute("UPDATE flights SET fare = ? WHERE id = ?", (change["fare"], change["flight_id"]))
+                conn.execute("UPDATE scripted_fares SET applied = 1 WHERE flight_id = ?", (change["flight_id"],))
     return db.rows(rs)
 
 

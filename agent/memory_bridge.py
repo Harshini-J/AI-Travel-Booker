@@ -15,6 +15,8 @@ def recall(threads, trace):
     records = []
     for subject in sorted(subjects):
         # One extra record detects a truncated subject without displacing another.
+        if subject != "operator" and memory.expire_obsolete_home_airport(subject):
+            trace.event("memory_expired", subject=subject, slot="home_airport", source="traveller_profile")
         found = memory.recall(subject=subject, for_planner=True, limit=21)
         records.extend(found[:20])
         trace.event("memory_recall", subject=subject, records=found[:20], truncated=len(found)>20)
