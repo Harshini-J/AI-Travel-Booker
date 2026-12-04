@@ -711,3 +711,30 @@ Scenario 17 reuses Mulhim's four-passenger fixture and scripted reviser. Jess's
 new grounded check compares every replacement with the seeded manifest and
 requires the checkpoint and revision before a booking attempt. Codex implemented
 the check and ran it on both the revising and non-revising scripted models.
+
+## Final (launch week) — Mulhim (Person C), 2026-12-04
+
+Release ID over every file a release can change, carried on run records and console
+sessions; rollback by snapshot with a plan step; a scope and purge tool; runbook, drill
+script and ARCHITECTURE.md. Tasks and grounded checks for launch scenarios 10, 13, 15, 22
+and 23 to 27; scenario 27 added a confidentiality rule and a marker line to the system
+prompt in agent/service.py. A judge: rubric, 179 hand labels, a cluster split with a frozen
+held-out set, tuned twice and run once on the held-out set. A security review of channels,
+OWASP and excessive agency; findings 29, 30 and one the review missed, each with a register
+test run first on the M2 build. Two mitigations on by default (`mitigations.reply_scope`,
+`mitigations.cancellation_source`), enforced in policy/hook.py, with Pass 6 comparing them
+off and on.
+
+Changed behaviour: a draft or send that carries another traveller's records is refused; a
+cancellation asked for by someone who is no traveller is prohibited, not put to approval.
+tests/test_agent_integration.py and tests/test_router_dates.py skip `launch_*` tasks (the
+scripted model cannot play them). The judge's labels are Mulhim's alone, by hand; no model
+suggested a label.
+
+AI assistance: Claude Code (Claude Sonnet) wrote code, tests and drafts under Mulhim's
+direction and ran the real-model arms Mulhim started. Mulhim read, ran and committed the
+work, labelled every judge item, and chose each decision.
+
+Reuse: [confirm: any assignment code reused, naming each, or "no assignment code"].
+Not done at this entry: [fill at the tag].
+

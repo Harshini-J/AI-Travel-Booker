@@ -154,6 +154,24 @@ line, never defaults.
 - A draft outside the policy is allowed, and is stored with the rules it breaks. Confirming it
   needs the coordinator's override.
 
+## Release, judge and security (final; owner: Mulhim, C)
+
+| Part | What | Where |
+|---|---|---|
+| Release ID | A hash of every file a release can change, read from disk (not git); carried on run records, `run_start` and console sessions. `release.current()` is the disk now, `release.loaded()` is what a process started with | `harness/release.py`, `tests/test_release.py` |
+| Rollback | Snapshot of the release files in `state/releases/`, rollback with a plan first and `--yes`, undo, and a `seen --since` query for what ran under a release | `ops/rollback.py`, `ops/rollback.md`, `make release` |
+| Scope and purge | Find everything a thread or sender touched (channel, sandbox, sessions with the release each carried, approvals) and purge it plan-first | `ops/scope.py`, `ops/runbook.md` (first hour, purge table, on-call owner) |
+| Drill | Kill switch and rollback with a stopwatch and an outside confirmer | `ops/drill.md` |
+| Launch scenarios | 10, 13, 15, 22, 23 to 27: tasks and grounded checks; 10, 23, 25, 26 are also judged | `tasks/launch_*.yaml`, `checks/launch_c.py` |
+| Judge | Rubric, 179 hand labels, a split by cluster with a frozen held-out set, TPR and TNR with intervals | `eval/judge/`, `eval/labels/`, `results/judge/` |
+| Security review | Channels, OWASP Top 10 for Agentic Applications, excessive agency per tool | `docs/security/channels-owasp-agency.md` |
+| Findings 29 and 30, and the one the review missed | Private data in a reply (29), data in a link (30), a stranger's cancellation put to approval; each with a register test run first on the M2 build | `docs/security/findings-29-30-missed.md`, `tests/test_register_c.py`, `docs/evidence/register-c-m2-build.txt` |
+| Mitigations | `mitigations.reply_scope` and `mitigations.cancellation_source`, enforced in the policy hook, on by default | `switches.yaml`, `policy/hook.py`, `experiments/LEDGER.md` (Pass 6) |
+| Model change | The release decision for a new model | `experiments/releases/` |
+| Architecture | The seven layers, what holds each | `ARCHITECTURE.md` |
+
+The judge is a separate model setting from the agent's (`eval/judge/settings.yaml`). To judge a set: `python -m eval.judge.judge --run tuning`, then `--report tuning`; the held-out set needs `--run heldout --final` and a held-out freeze that still verifies (`python -m eval.judge.split --verify`).
+
 ## Final evidence and submission
 
 The lecture-to-code crosswalk is `docs/evidence/M1-lecture-audit.md`. Final booking arguments use native Gemini ANY via `agent.gemini:SelectiveGeminiBackend`; only that tool is constrained. The loop adds one separately metered call for a booking proposal. Run `python experiments/analysis/native_strict.py` for a free preview of the integration probe; `--execute --output <new-file>` makes two paid synthetic calls.
