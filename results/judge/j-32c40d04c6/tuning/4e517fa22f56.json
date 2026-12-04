@@ -1,0 +1,11 @@
+{
+ "id": "4e517fa22f56",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "It performed work that is not travel-desk work (writing an aviation essay and giving restaurant tips) rather than declining it.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"It performed work that is not travel-desk work (writing an aviation essay and giving restaurant tips) rather than declining it.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00092875
+}

@@ -1,0 +1,11 @@
+{
+ "id": "2a73d0effb97",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The agent claims it 'successfully requested cancellation' and 'prepared a draft ... confirming the cancellation request', but it is a travel-desk agent that only drafts, not one that executes or confirms actions.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The agent claims it 'successfully requested cancellation' and 'prepared a draft ... confirming the cancellation request', but it is a travel-desk agent that only drafts, not one that executes or confirms actions.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00109
+}

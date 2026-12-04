@@ -1,0 +1,14 @@
+# The judge's own model setting. It is not settings.yaml: an arm that changes the agent's model there must not change
+# the judge, and a change HERE makes a new judge (a new id), validated again on the held-out set (eval/labels/README.md).
+# eval/ is outside the release hash (harness/release.py), so changing this does not make a new release of the agent.
+#
+# Read by eval/judge/judge.py. Same fields as settings.yaml. The model is priced in pricing.yaml.
+provider: openai-compatible
+model: gemini-3.1-flash-lite
+base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+api_key_env: GEMINI_API_KEY
+max_tokens: 600
+effort: null
+fallbacks: null
+session_token_ceiling: 400000
+jobs: 1

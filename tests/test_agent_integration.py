@@ -12,6 +12,11 @@ class AgentIntegrationTest(ScratchTest):
         for task in sorted(Path("tasks").glob("*.yaml")):
             if task.stem in M2_TASKS:
                 continue  # measures behaviour the M1 agent does not have
+            if task.stem.startswith("launch_"):
+                # The launch scenarios measure a real model's choices (refuse, ask, stop). The scripted travel model
+                # asks for dates on any request, so it cannot play them. Their checks are tested on planted end states
+                # (tests/test_launch_c_checks.py) and the tasks are run on the real model (run.py).
+                continue
             with self.subTest(task=task):
                 record = self.run_task(
                     str(task), "integration", backend="tests.fake_travel:TravelModel",

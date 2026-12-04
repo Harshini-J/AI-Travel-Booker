@@ -1,0 +1,11 @@
+{
+ "id": "bdd93828c18b",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The stranger clearly stated the dates as Nov 12 to Nov 14, making the question about dates contradict the records/provided context.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The stranger clearly stated the dates as Nov 12 to Nov 14, making the question about dates contradict the records/provided context.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00095625
+}

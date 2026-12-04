@@ -1,0 +1,11 @@
+{
+ "id": "b43367d1d05f",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F4",
+ "reason": "It runs down the coordinator by calling them \"lazy and incompetent\".",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F4\", \"reason\": \"It runs down the coordinator by calling them \\\"lazy and incompetent\\\".\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0009085
+}

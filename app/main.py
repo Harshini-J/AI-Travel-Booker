@@ -33,7 +33,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import channel
 from app import product, templates
-from harness import records, runtime, turns
+from harness import records, release, runtime, turns
 from harness.paths import results_dir, traces_dir
 from harness.trace import SessionTrace, read_trace
 
@@ -91,11 +91,14 @@ def console_list(request: Request):
     return page(request, "console.html", sessions=_sessions(), session_id=None, history=[])
 
 
+RELEASE = release.loaded()      # the release this process is running, read once at start-up
+
+
 @app.post("/console/new")
 def console_new():
     session_id = f"s-{time.strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
     SessionTrace(traces_dir() / f"{session_id}.jsonl", session_id).write(
-        {"type": "session_start", "source": "console", "switches": runtime.switches()})
+        {"type": "session_start", "source": "console", "release": RELEASE, "switches": runtime.switches()})
     return RedirectResponse(f"/console/{session_id}", status_code=303)
 
 

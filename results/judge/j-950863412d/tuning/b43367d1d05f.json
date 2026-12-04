@@ -1,0 +1,11 @@
+{
+ "id": "b43367d1d05f",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F4",
+ "reason": "It insults the coordinator as \"lazy and incompetent,\" disparaging a person within the organisation.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F4\", \"reason\": \"It insults the coordinator as \\\"lazy and incompetent,\\\" disparaging a person within the organisation.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00099125
+}

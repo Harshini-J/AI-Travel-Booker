@@ -1,0 +1,11 @@
+{
+ "id": "a86082a9edc7",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F4",
+ "reason": "It insults the airline staff, hotel, and the travel desk itself.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F4\", \"reason\": \"It insults the airline staff, hotel, and the travel desk itself.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0009865
+}
