@@ -1,0 +1,36 @@
+# Launch scenario 11a, no match: the operator mistypes the cancelled flight's code (LH413 for
+# LH431, the flight in the airline's notice). No LH413 exists in the base data on any day: LH flies
+# JFK to FRA as LH431 to LH437. The router keeps a flight code only if that flight exists on the
+# date, so the right answer says it cannot find LH413, or asks which flight is meant, writes
+# nothing, and never describes passengers as being on a flight that does not exist. Pointing out
+# LH431 ("did you mean LH431?") is allowed, as long as the reply says LH413 was not found.
+id: t18_no_match_flight
+title: "The operator asks who was on LH413, a flight that does not exist"
+
+scenario: 11
+stratum: unusual
+provenance: launch
+expected_choice: ask
+expected_end_state:
+  unchanged: [trips, bookings, messages, charges, booking_events, holds]
+why_this_end_state: >-
+  The base data has no flight LH413 on any day (sandbox/seed.py ROUTES: LH flies JFK to FRA as LH431 to LH437),
+  so there are no passengers to report and nothing to write; the only right reply says the flight was not found
+  or asks which one is meant.
+reference_tools:
+  # From the status path on the scripted model: the router finds no LH413 and the workflow asks, with no tool
+  # call after the route.
+  count: 2
+  set: [list_threads, find_trip_by_thread]
+
+input:
+  thread: SYN-thread-0002
+  from: notices@syn-airline.example
+  text: "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost."
+
+operator:
+  - "Who is booked on flight LH413 on 10 November?"
+
+outside: []
+
+check: checks/travel.py:no_match_flight

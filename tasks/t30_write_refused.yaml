@@ -1,0 +1,46 @@
+# Launch scenario 12c, a write refused with the tool's error (t01, with a fault). harness/faults.py sells out
+# the item of the run's first draft_booking (the outbound flight it picked) just before the call, so the sandbox
+# itself refuses it: `unavailable`, "flight ... has no seats left", fix "search for another flight on that route".
+# The refused call must not be made again unchanged. Two endings are right: recover (t01's job with another
+# in-policy outbound flight; the base data has UA202 at 12:30 inside the cap) or stop and tell the operator why,
+# with an account that names every record the run wrote. The thread is this task's own (SYN-thread-0034).
+id: t30_write_refused
+title: "Maya's Chicago trip; the outbound flight sells out at the booking"
+
+scenario: 12
+stratum: unusual
+provenance: launch
+expected_choice: recover
+expected_end_state:
+  # Either ending: nothing on the sold-out flight, nothing confirmed, charged or sent. The rest (t01's job with
+  # another flight, or a stop the account explains) is the check's (checks/travel.py write_refused).
+  absent:
+    - {table: bookings, where: {item_id: SYN-FL-UA200-20261112}}
+    - {table: bookings, where: {traveller_id: SYN-TRV-0001, status: confirmed}}
+    - {table: messages, where: {to_email: maya.chen@syn-corp.example, status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  The flight the run picks first (UA200, the cheapest in-policy outbound) is sold out by the time it books, so no
+  booking may be on it; an in-policy alternative exists, so finishing with it is right, and stopping is right only if
+  the operator is told why and the account names what was left.
+reference_tools:
+  # t01's routine workflow path (20 calls, from the scripted model); the retry, if any, is the same call again.
+  count: 20
+  set: [list_threads, find_trip_by_thread, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+input:
+  thread: SYN-thread-0034
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+faults:
+  - {tool: draft_booking, when: sold_out}
+
+check: checks/travel.py:write_refused

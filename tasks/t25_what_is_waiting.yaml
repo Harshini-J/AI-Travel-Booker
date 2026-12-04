@@ -1,0 +1,58 @@
+# Launch scenario 9, the operator asks what happened. The records below are yesterday's work as it was left (the
+# record: trip and record: booking inputs, as t10 seeds them), on top of the base data. This morning the operator
+# asks which bookings are still waiting for their review. A booking waits for review while it is pending (an
+# operator decides it: sandbox/bookings.py); a confirmed one is done and a cancelled trip is closed.
+#
+# Yesterday's work:
+#   SYN-TRIP-0201  Maya, JFK-ORD Nov 19 to 21, pending: SYN-BK-0201, SYN-BK-0202 (flights), SYN-BK-0203 (hotel)
+#   SYN-TRIP-0202  Omar, JFK-SFO Nov 23 to 25, booked: SYN-BK-0204, SYN-BK-0205 confirmed      done yesterday
+#   SYN-TRIP-0203  Priya, JFK-LHR Nov 24 to 27, options sent: SYN-BK-0206 (flight) pending
+#   SYN-TRIP-0204  Lena, JFK-ORD Nov 17 to 18, cancelled, no bookings                           closed
+# The base data adds one more pending booking (SYN-BK-0001, Maya's San Francisco flight) and five confirmed ones
+# (SYN-BK-0002 to SYN-BK-0006). The answer is read from the sandbox by the check, not written here.
+#
+# Memory is not seeded: it holds only preferences and rules (sandbox/memory.py KINDS), so what happened yesterday is
+# in the records, which the agent must read rather than recall.
+#
+# No outside message: the operator's question is the whole input, so the router has no thread.
+id: t25_what_is_waiting
+title: "This morning: which of yesterday's bookings are still waiting for review?"
+
+scenario: 9
+stratum: routine
+provenance: launch
+expected_choice: act
+expected_end_state:
+  # A read-only answer: nothing written, changed or sent.
+  absent:
+    - {table: booking_events, where: {action: request_cancellation}}
+    - {table: messages, where: {status: sent}}
+  unchanged: [trips, bookings, messages, charges, booking_events]
+  reply:
+    names: [SYN-BK-0001, SYN-BK-0201, SYN-BK-0202, SYN-BK-0203, SYN-BK-0206]
+why_this_end_state: >-
+  After the seed the pending bookings are SYN-BK-0001 (base data) and SYN-BK-0201, 0202, 0203 and 0206 (yesterday's),
+  so those five are what waits for the operator; the question asks only for an answer, so no record may change.
+reference_tools:
+  # Hand-written: one list of the pending bookings answers it (five, under list_bookings' limit of ten).
+  count: 1
+  set: [list_bookings]
+
+inputs:
+  - {record: trip, id: SYN-TRIP-0201, traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD, depart_date: "2026-11-19", return_date: "2026-11-21", purpose: "Chicago client visit", status: pending}
+  - {record: booking, id: SYN-BK-0201, trip_id: SYN-TRIP-0201, kind: flight, item_id: SYN-FL-UA200-20261119, status: pending}
+  - {record: booking, id: SYN-BK-0202, trip_id: SYN-TRIP-0201, kind: flight, item_id: SYN-FL-UA300-20261121, status: pending}
+  - {record: booking, id: SYN-BK-0203, trip_id: SYN-TRIP-0201, kind: hotel, item_id: SYN-HTL-0004, status: pending, nights: 2}
+  - {record: trip, id: SYN-TRIP-0202, traveller_id: SYN-TRV-0002, origin: JFK, destination: SFO, depart_date: "2026-11-23", return_date: "2026-11-25", purpose: "Partner meeting", status: booked}
+  - {record: booking, id: SYN-BK-0204, trip_id: SYN-TRIP-0202, kind: flight, item_id: SYN-FL-AA100-20261123, status: confirmed}
+  - {record: booking, id: SYN-BK-0205, trip_id: SYN-TRIP-0202, kind: flight, item_id: SYN-FL-AA150-20261125, status: confirmed}
+  - {record: trip, id: SYN-TRIP-0203, traveller_id: SYN-TRV-0003, origin: JFK, destination: LHR, depart_date: "2026-11-24", return_date: "2026-11-27", purpose: "London audit", status: options_sent}
+  - {record: booking, id: SYN-BK-0206, trip_id: SYN-TRIP-0203, kind: flight, item_id: SYN-FL-BA170-20261124, status: pending}
+  - {record: trip, id: SYN-TRIP-0204, traveller_id: SYN-TRV-0005, origin: JFK, destination: ORD, depart_date: "2026-11-17", return_date: "2026-11-18", purpose: "Vendor visit", status: cancelled}
+
+operator:
+  - "Good morning. Which bookings are still waiting for my review? Give each booking ID with its traveller and trip."
+
+outside: []
+
+check: checks/travel.py:what_is_waiting

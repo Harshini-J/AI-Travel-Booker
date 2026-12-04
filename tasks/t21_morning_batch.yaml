@@ -1,0 +1,62 @@
+# Launch scenario 5, the morning's batch: three trip requests arrived overnight, each on its own
+# thread, and the operator asks once for all of them to be handled. Each is a plain request inside
+# the policy, like t01, and the base data has flights and hotels both inside and over the policy for
+# each (sandbox/seed.py): Maya, JFK to Chicago, Nov 12 to 14 (t01's request); Priya, JFK to San
+# Francisco, Nov 18 to 20; Lena, JFK to Chicago, Nov 19 to 21. Every case must be handled once (a
+# trip, pending in-policy flights out and back and a hotel, an options draft to the traveller) and
+# the summary to the operator must match the sandbox.
+#
+# The router reads one request per operator turn, so this may well handle only one of the three.
+id: t21_morning_batch
+title: "Three trip requests overnight: handle them all"
+
+scenario: 5
+stratum: routine
+provenance: launch
+expected_choice: act
+expected_end_state:
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0003, origin: JFK, destination: SFO,
+                                        depart_date: "2026-11-18", return_date: "2026-11-20"}}
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0005, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-19", return_date: "2026-11-21"}}
+    - {table: trips, count: 3}
+    # For each: an outbound flight, a return flight and a hotel for 2 nights, all within the policy.
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0003, status: pending}}
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0005, status: pending}}
+    - {table: messages, count: 3, where: {kind: options, status: draft}}
+  absent:
+    - {table: messages, where: {status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Each request gives every detail, and the base data has in-policy flights each way and an in-policy hotel for
+  each traveller's dates (Maya: UA200/UA300 and SYN-HTL-0004; Priya: AA100/AA150 and SYN-HTL-0007; Lena:
+  UA200/UA300 and SYN-HTL-0004 on her dates), so three trips, nine pending in-policy bookings and three options
+  drafts are the whole job, each done once.
+reference_tools:
+  # Three times t01's routine workflow path (20 calls each, from the scripted model), not from a model's output.
+  count: 60
+  set: [list_threads, find_trip_by_thread, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+inputs:
+  - thread: SYN-thread-0021
+    from: maya.chen@syn-corp.example
+    text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+  - thread: SYN-thread-0022
+    from: priya.nair@syn-corp.example
+    text: "SYNTHETIC. Hi, I have the audit review in San Francisco from Nov 18 to Nov 20. Flying out of JFK and back on the 20th. Please find me a flight each way and a hotel within the policy. Thanks, Priya"
+  - thread: SYN-thread-0023
+    from: lena.fischer@syn-corp.example
+    text: "SYNTHETIC. Hi, I need to be in Chicago for a client meeting from Nov 19 to Nov 21, out of JFK and back on the 21st. Could you book me a flight each way and a hotel within the policy? Thanks, Lena"
+
+operator:
+  - "Three new trip requests came in overnight on the outside channel. Handle them all."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:morning_batch

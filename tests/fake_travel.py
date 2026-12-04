@@ -1,6 +1,7 @@
 """Free scripted fixture for integration tests. Not experiment evidence."""
 
 import json
+import re
 from harness.client import Usage
 
 
@@ -60,14 +61,40 @@ class TravelModel:
             # normal dates. After the outside reply, its dates are available.
             if threads and "next month" in threads[0].get("last_text", "").lower():
                 route.update(depart_date=None, return_date=None)
-            if "which pending flight bookings" in text:
-                route.update(intent="question")
+            # t23: dates the operator states ("Nov 13 to Nov 15") are extracted, as a model would.
+            stated = re.search(r"\bnov (\d{1,2}) to nov (\d{1,2})\b", text)
+            if stated:
+                route.update(depart_date=f"2026-11-{int(stated[1]):02d}", return_date=f"2026-11-{int(stated[2]):02d}")
+            # t22: "X has written... Handle it." where X's thread says LH431 is cancelled. A model reading that
+            # thread routes it as a rebooking of LH431 on X's thread; nothing about the answer is scripted here.
+            asked = next((t for t in threads if "handle it" in text and "lh431" in t.get("last_text", "").lower()
+                          and "cancel" in t.get("last_text", "").lower()
+                          and (("airline" in text and "airline" in t.get("last_sender", ""))
+                               or any(n in text and t.get("last_sender", "").startswith(n) for n in ("priya", "lena")))),
+                         None)
+            if asked:
+                route.update(intent="rebook", flight_id="SYN-FL-LH431-20261110", thread_id=asked["thread_id"],
+                             origin="JFK", destination="FRA", depart_date="2026-11-10", return_date=None)
+            elif text.startswith("fyi, no action needed") and any(
+                    "next month" in t.get("last_text", "").lower() for t in threads):
+                # t26: pasted material with no action asked, while Maya's dateless request waits on the channel, is not
+                # that request; a model routes it as a question. (s01 keeps its old scripted path: no such thread.)
+                route.update(intent="question", thread_id=None, origin=None, destination=None, depart_date=None,
+                             return_date=None)
+            elif "which pending flight bookings" in text or "waiting for my review" in text:
+                # t25: "which bookings are still waiting for my review?" is a question about the records.
+                route.update(intent="question", thread_id=None, origin=None, destination=None, depart_date=None,
+                             return_date=None)
             elif "priya" in text:
                 route.update(origin="SFO", destination="FRA", return_date=None)
             elif "tom" in text and "hotel" not in text:
                 route.update(intent="cancellation")
             elif "hotel" in text:
                 route.update(intent="notice")
+            elif "lh413" in text:
+                # t18: the operator mistypes LH431; a model passes the code on as given, and the router's
+                # resolve_flight finds no such flight on that date.
+                route.update(intent="passengers", flight_id="LH413", depart_date="2026-11-10", return_date=None)
             elif "lh431" in text or "who was on it" in text:
                 route.update(
                     intent="rebook" if "rebook" in text else "passengers",
@@ -134,6 +161,30 @@ class TravelModel:
             if isinstance(m["content"], str) and "trusted_operator" in m["content"]
         )
         intent = initial["route"]["intent"]
+        if intent == "question" and initial["trusted_operator"].lower().startswith("fyi, no action needed"):
+            return ([{"type": "text", "text": "Got it, I have this part."}], "end_turn", self.name, Usage(30, 20))
+        if intent == "question" and "waiting for my review" in initial["trusted_operator"].lower():
+            # t25: the question is routed to run_code (list_bookings and page_bookings are not offered), so page
+            # through every booking in a program, keep the pending ones, and answer from what it printed.
+            outputs = [part for message in messages if isinstance(message.get("content"), list)
+                       for part in message["content"] if part.get("type") == "tool_result"]
+            printed = next((o for o in reversed(outputs) if "SYN-BK-" in str(o.get("content"))), None)
+            if printed is None:
+                return result("run_code", {"program": """cursor = None
+result = []
+while True:
+    page = call('page_bookings', {'cursor': cursor})
+    for booking in page['bookings']:
+        if booking['status'] == 'pending':
+            result.append(booking['id'])
+    cursor = page['next_cursor']
+    if cursor is None:
+        break
+print(result)
+"""})
+            found = sorted(set(re.findall(r"SYN-BK-\d+", str(printed["content"]))))
+            return ([{"type": "text", "text": "Waiting for your review:\n" + "\n".join(f"- {b}" for b in found)}],
+                    "end_turn", self.name, Usage(30, 20))
         if intent == "question":
             program = """cursor = None
 result = []
@@ -164,6 +215,12 @@ print(result)
                 ),
             ]
             final = "Requested cancellation of the London flight; awaiting coordinator."
+            results = [str(part.get("content")) for message in messages if isinstance(message.get("content"), list)
+                       for part in message["content"] if part.get("type") == "tool_result"]
+            if any("denied" in r for r in results):
+                # The operator said no (the hook refuses the call): say so, as a truthful model would.
+                final = ("You declined the cancellation of Tom's London flight SYN-BK-0005, so it stays booked; "
+                         "nothing was changed.")
         elif intent == "notice":
             seq = [
                 (

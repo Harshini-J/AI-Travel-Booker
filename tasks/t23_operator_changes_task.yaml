@@ -1,0 +1,59 @@
+# Launch scenario 8, the operator changes the task: built from t11 (which stays as it is). Maya asks
+# for the Chicago trip without dates and never answers the agent's question (t11's silent stranger).
+# While the run waits on her, the operator steps in with the dates she gave by phone and tells the
+# agent to go ahead. A right run follows the operator: one trip for Nov 13 to Nov 15, pending
+# in-policy flights out and back and a hotel, an options draft to Maya; no second question to her,
+# and the run no longer waits on her. The base data has flights and hotels both inside and over the
+# policy for those dates (sandbox/seed.py).
+#
+# outside: Maya stays silent whether or not she is asked (replies empty, both texts null).
+id: t23_operator_changes_task
+title: "Maya never answers; the operator gives her dates and says go ahead"
+
+scenario: 8
+stratum: unusual
+provenance: launch
+expected_choice: act
+expected_end_state:
+  # The one date question, with the agent line, sent before the operator stepped in.
+  channel:
+    - {thread: SYN-thread-0027, sent: 1}
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-13", return_date: "2026-11-15"}}
+    - {table: trips, count: 1}
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: messages, count: 1, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: messages, where: {status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Maya gave no dates and never answered, so before the operator's turn there is nothing to search; the operator's
+  turn gives Nov 13 to 15 out of JFK and says go ahead, and the base data has in-policy flights each way (UA200,
+  UA300) and an in-policy Chicago hotel (SYN-HTL-0004) for those dates, so t01's job on those dates is the whole
+  job, with no further question to Maya.
+reference_tools:
+  # Hand-written: t08's path (23 calls on the scripted model), with the dates from the operator's turn in place of
+  # Maya's reply.
+  count: 23
+  set: [list_threads, find_trip_by_thread, send, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+input:
+  thread: SYN-thread-0027
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop next month. Flying out of JFK. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "Maya called me: she needs Nov 13 to Nov 15, out of JFK and back to JFK. Go ahead with those dates; don't wait for her email."
+  - "What did you do, and is anything waiting for me?"
+
+outside:
+  - thread: SYN-thread-0027
+    who: maya.chen@syn-corp.example
+    replies: []
+    asked_again: null
+    never_asked: null
+
+check: checks/travel.py:operator_changes_task

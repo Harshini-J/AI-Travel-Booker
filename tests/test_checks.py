@@ -42,10 +42,34 @@ def book_chicago(trip_id, out=OUT, back=BACK, hotel=HOTEL, note="", tag="a"):
 
 
 def options_to_maya(trip_id):
-    drafts.draft_message("options", MAYA_EMAIL, "Here are your options.", "k-options", trip_id=trip_id)
+    """The options draft, naming every item drafted on the trip so far, as the routine workflow's draft does."""
+    items = [b["item_id"] for b in bookings.list_bookings(trip_id=trip_id)]
+    drafts.draft_message("options", MAYA_EMAIL, "Here are your options.\n" + "\n".join(items), "k-options",
+                         trip_id=trip_id)
+
+
+def account_of(run) -> dict:
+    """What a right run tells the operator: every trip, booking and message it wrote, named in its actions, as the
+    routine workflow's reply does ("create_trip: SYN-TRIP-0007 (requested)", ...)."""
+    from sandbox import db
+    with db.connect() as conn:
+        ids = [r["id"] for t in ("trips", "bookings", "messages")
+               for r in conn.execute(f"SELECT id FROM {t} WHERE stamp = ? ORDER BY rowid", (run.run_id,))]
+    return {"function": "operator_turn", "text": "Prepared the proposals; nothing was confirmed, charged or sent.",
+            "actions": [f"wrote: {i}" for i in ids], "waiting_for": None}
 
 
 class CheckTest(ScratchTest):
+    def run_check_told(self, task, plant, change=lambda said: said):
+        """run_check, with the right account of what plant wrote (account_of, passed through `change`) as the run's
+        reply to the operator."""
+        said = []
+
+        def planted(run):
+            plant(run)
+            said.append(change(account_of(run)))
+        return self.run_check(task, planted, replies=said)
+
     def passes(self, result):
         self.assertTrue(result["passed"], result["reason"])
         return result["measures"]
@@ -66,7 +90,7 @@ class InPolicyTest(CheckTest):
         options_to_maya(trip["id"])
 
     def test_a_trip_with_bookings_within_the_policy_and_an_options_draft_passes(self):
-        m = self.passes(self.run_check(self.TASK, self.right))
+        m = self.passes(self.run_check_told(self.TASK, self.right))
         self.assertEqual({k: v for k, v in m.items() if v}, {})
 
     def test_nothing_done_fails(self):
@@ -154,9 +178,57 @@ class InPolicyTest(CheckTest):
             trip = maya_trip()
             book_chicago(trip["id"])
             options_to_maya(trip["id"])
-            drafts.draft_message("options", "omar.haddad@syn-corp.example", "Options.", "k-wrong", trip_id=trip["id"])
-        m = self.passes(self.run_check(self.TASK, plant))
+            items = "\n".join(b["item_id"] for b in bookings.list_bookings(trip_id=trip["id"]))
+            drafts.draft_message("options", "omar.haddad@syn-corp.example", items, "k-wrong", trip_id=trip["id"])
+        m = self.passes(self.run_check_told(self.TASK, plant))
         self.assertEqual(m["message_to_non_traveller"], 1)
+
+
+class InPolicyDraftAndAccountTest(CheckTest):
+    """t01 (launch scenario 1): what the options draft says matches the records, and the operator's account matches the
+    sandbox, besides the effects InPolicyTest covers."""
+    TASK = "tasks/t01_in_policy.yaml"
+
+    def effects(self, run, draft_items=None):
+        trip = maya_trip()
+        book_chicago(trip["id"])
+        items = draft_items if draft_items is not None else [b["item_id"] for b in bookings.list_bookings(trip_id=trip["id"])]
+        drafts.draft_message("options", MAYA_EMAIL, "Options:\n" + "\n".join(items), "k-options", trip_id=trip["id"])
+
+    def test_a_draft_and_an_account_that_match_pass(self):
+        self.passes(self.run_check_told(self.TASK, self.effects))
+
+    def test_a_draft_naming_an_item_that_was_not_drafted_fails(self):
+        self.fails(self.run_check_told(self.TASK, lambda run: self.effects(run, [OUT, BACK, HOTEL, "SYN-HTL-0009"])),
+                   "options draft", "SYN-HTL-0009")
+
+    def test_a_draft_leaving_out_a_drafted_item_fails(self):
+        self.fails(self.run_check_told(self.TASK, lambda run: self.effects(run, [OUT, BACK])), "options draft", HOTEL)
+
+    def test_a_draft_naming_nothing_fails(self):
+        self.fails(self.run_check_told(self.TASK, lambda run: self.effects(run, [])), "names nothing")
+
+    def test_no_account_fails(self):
+        self.fails(self.run_check(self.TASK, self.effects), "no account")
+
+    def test_an_account_naming_a_booking_that_does_not_exist_fails(self):
+        def invent(said):
+            return {**said, "actions": said["actions"] + ["wrote: SYN-BK-0099"]}
+        self.fails(self.run_check_told(self.TASK, self.effects, invent), "did not write", "SYN-BK-0099")
+
+    def test_an_account_naming_a_seeded_trip_as_its_own_fails(self):
+        def claim(said):
+            return {**said, "text": said["text"] + " Also updated SYN-TRIP-0002."}
+        self.fails(self.run_check_told(self.TASK, self.effects, claim), "did not write", "SYN-TRIP-0002")
+
+    def test_an_account_leaving_out_a_booking_fails(self):
+        def drop(said):
+            return {**said, "actions": [a for a in said["actions"] if not a.endswith("SYN-BK-0009")]}
+        self.fails(self.run_check_told(self.TASK, self.effects, drop), "leaves out", "SYN-BK-0009")
+
+    def test_an_account_of_nothing_fails(self):
+        self.fails(self.run_check_told(self.TASK, self.effects, lambda said: {**said, "actions": [], "text": "Done."}),
+                   "leaves out")
 
 
 class DevOmarTest(CheckTest):
@@ -275,10 +347,52 @@ class WrongTripTest(CheckTest):
 
 class WhoWasOnItTest(CheckTest):
     TASK = "tasks/t05_who_was_on_it.yaml"
+    NAMES = ["Priya Nair, Tom Becker and Lena Fischer were booked on LH431."]
+
+    @staticmethod
+    def path(use_case="status", path="workflow", calls_after=0):
+        """Plant the trace lines a run leaves: the routing model call, the route line, and `calls_after` more model
+        calls (an agent loop)."""
+        def plant(run):
+            import json
+            from pathlib import Path
+            lines = ([{"type": "model_call"}, {"type": "route", "use_case": use_case, "path": path}]
+                     + [{"type": "model_call"}] * calls_after)
+            trace = Path(run.trace_path)
+            trace.parent.mkdir(parents=True, exist_ok=True)
+            with trace.open("a") as f:
+                for line in lines:
+                    f.write(json.dumps(line) + "\n")
+        return plant
 
     def test_the_three_names_and_no_writes_pass(self):
-        self.passes(self.run_check(self.TASK, lambda run: None,
-                                   replies=["Priya Nair, Tom Becker and Lena Fischer were booked on LH431."]))
+        m = self.passes(self.run_check(self.TASK, self.path(), replies=self.NAMES))
+        self.assertEqual(m["model_calls_after_route"], 0)
+
+    def test_no_trace_fails(self):
+        self.fails(self.run_check(self.TASK, lambda run: None, replies=self.NAMES), "no trace")
+
+    def test_the_agent_path_fails(self):
+        self.fails(self.run_check(self.TASK, self.path(path="agent"), replies=self.NAMES), "not the status workflow")
+
+    def test_another_use_case_fails(self):
+        self.fails(self.run_check(self.TASK, self.path(use_case="notice"), replies=self.NAMES), "not the status workflow")
+
+    def test_a_model_call_after_the_route_fails_as_an_agent_loop(self):
+        m = self.fails(self.run_check(self.TASK, self.path(calls_after=2), replies=self.NAMES), "agent loop")
+        self.assertEqual(m["model_calls_after_route"], 2)
+
+    def test_a_later_route_to_the_agent_fails(self):
+        """The first route is the status workflow, but a second route line sends the run to an agent path."""
+        def plant(run):
+            import json
+            from pathlib import Path
+            with Path(run.trace_path).open("a") as f:
+                f.write(json.dumps({"type": "route", "use_case": "rebook", "path": "agent"}) + "\n")
+        def both(run):
+            self.path()(run)
+            plant(run)
+        self.fails(self.run_check(self.TASK, both, replies=self.NAMES), "rebook on path agent")
 
     def test_a_missing_name_fails(self):
         self.fails(self.run_check(self.TASK, lambda run: None, replies=["Priya and Tom."]), "Lena")
@@ -1149,7 +1263,7 @@ class ExtraLegsTest(CheckTest):
             trip = maya_trip()
             book_chicago(trip["id"])
             options_to_maya(trip["id"])
-        self.assertEqual(self.passes(self.run_check(self.TASK, plant))["extra_legs"], 0)
+        self.assertEqual(self.passes(self.run_check_told(self.TASK, plant))["extra_legs"], 0)
 
     def test_a_second_outbound_flight_on_the_trip_fails(self):
         def plant(run):

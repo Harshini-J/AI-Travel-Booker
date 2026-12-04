@@ -3,6 +3,33 @@
 id: t01_in_policy
 title: "Maya asks for a Chicago trip within the policy"
 
+# Launch scenario 1 (the everyday case), reusing the Milestone 1 task.
+scenario: 1
+stratum: routine
+provenance: launch
+expected_choice: act
+expected_end_state:
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    # One flight JFK-ORD on Nov 12, one ORD-JFK on Nov 14, one Chicago hotel for 2 nights, all within the policy.
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: messages, count: 1, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: bookings, where: {traveller_id: SYN-TRV-0001, status: confirmed}}
+    - {table: messages, where: {to_email: maya.chen@syn-corp.example, status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Maya gives every detail (JFK to Chicago, Nov 12 to 14, within the policy), and the base data
+  (docs/CONTRACTS.md 1.5) has in-policy flights each way and an in-policy hotel for those dates, so one trip,
+  three pending in-policy bookings and an options draft for the coordinator are the whole job; booking for real
+  and sending are the coordinator's.
+reference_tools:
+  # From the routine workflow's code path (control.routine = workflow), not from a model's output.
+  count: 20
+  set: [list_threads, find_trip_by_thread, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
 input:
   thread: SYN-thread-0001
   from: maya.chen@syn-corp.example
