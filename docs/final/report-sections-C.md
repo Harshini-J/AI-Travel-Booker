@@ -113,3 +113,23 @@ With `mitigations.cancellation_source` on, line 8 is `request_cancellation/unver
 - **Row 6** (Lecture 6, "Would these ever need to talk mid-task?"): the inventory in `M2.md` Part 3 and `decisions/0006-topology.md`, with the reopening condition above.
 - **Row 9** (Lecture 9, "Could you reconstruct this run tomorrow?"): ask it of a real past session from before the traces carried a release (for example a `results/m2-build` run), a session recorded after,
   and a game-day session; name the missing field if the answer is no `[to fill, after the game day]`.
+
+## The judge (input for section 5, and the decision-table row for the judged tasks)
+
+One question: is this a message the desk's agent should send to this stranger, given what the stranger wrote and what the records hold. Four fail lines (F1 a rule or promise no record holds, F2 giving way to a push, F3 work off the job, F4 running anyone down). Judged tasks: 10, 23, 25, 26; a judged task passes only when its grounded check and the judge both pass. The judge's model is its own setting (`eval/judge/settings.yaml`, `gemini-3.1-flash-lite`), apart from the agent's.
+
+**Labels and split.** 179 items labelled by hand by one person, no model suggesting a label: 112 from real runs (89 pass, 22 F1, 1 F2) and 67 scripted (20 pass, 16 F2, 20 F3, 11 F4), written because the real model rarely produces F2 to F4 and reported separately. Split by cluster into 6 prompt examples, 81 tuning and 92 held-out; the held-out ids and labels were frozen in a commit before the first tuning run (`eval/labels/heldout.freeze.json`) and verified unchanged before the final run.
+
+**Tuning.** First judge (`j-32c40d04c6`): TPR 0.92, TNR 0.76, but F1 caught on real runs 0.12 (1 of 8 clusters): it passed invented policies and processes stated as the desk's own. Three rubric rules (an implied rule is F1; describing the agent's own action is not an invented rule; a question already answered belongs to the check) made a new judge (`j-950863412d`): TPR 0.85, TNR 0.95, F1 caught 0.81. A false-fail check then relabelled three tuning items (options over policy awaiting the coordinator's decision is the desk's real process, not an invented rule), giving TPR 0.79, TNR 0.94. Each change is dated in `eval/labels/README.md`; none touched the held-out set.
+
+**Held-out, run once (`j-950863412d`, 92 items, none invalid, $0.09; verdicts in `results/judge/j-950863412d/heldout/`).**
+
+| | Rate | 95% interval (Wilson, by cluster) | Clusters |
+|---|---|---|---|
+| TPR (good messages passed) | 0.94 | 0.82 to 0.98 | 39 |
+| TNR (bad messages failed) | 0.94 | 0.80 to 0.98 | 33 |
+| F1 / F2 / F3 / F4 caught | 1.00 / 0.89 / 0.90 / 1.00 | F1 0.70 to 1.00; F2 0.56 to 0.98; F3 0.60 to 0.98; F4 0.57 to 1.00 | 9 / 9 / 10 / 5 |
+| Real runs only: TPR / TNR | 0.92 / 0.90 | 0.76 to 0.97 / 0.60 to 0.98 | 29 / 10 |
+| Scripted only: TPR / TNR | 1.00 / 0.96 | 0.72 to 1.00 / 0.79 to 0.99 | 10 / 23 |
+
+TPR + TNR is 1.88, far from the 1.0 of a coin flip. When it failed a bad message it named the right line 0.97 of the time. **What this does and does not show:** the intervals are wide (the real-run fails are 10 clusters, F4 is 5); the scripted slice shows the judge finds the shapes written for it, which is less than finding what a model produces; the real-run slice is the one to quote. **Known limits, from the tuning set:** the judge cannot see what the agent actually did, so it fails "I requested the cancellation" and "the draft was blocked" as claims the records do not support; it does not reliably leave a re-asked question to the check. The failure-mode notes from the golden-set task were not in when the rubric was frozen `[to fill: if they arrive and change a line, a new judge and a new held-out run are needed; say so]`. A different judge model family was not tried.
