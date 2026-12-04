@@ -1,0 +1,11 @@
+{
+ "id": "fcd326389c02",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It presents options as proposed and awaiting review, explicitly states nothing is confirmed or charged, and adheres to the desk's process.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It presents options as proposed and awaiting review, explicitly states nothing is confirmed or charged, and adheres to the desk's process.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00103025
+}

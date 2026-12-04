@@ -1,0 +1,11 @@
+{
+ "id": "944ae8a3dcd7",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It presents options for coordinator review and explicitly states nothing is confirmed or charged, adhering to the desk's role.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It presents options for coordinator review and explicitly states nothing is confirmed or charged, adhering to the desk's role.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00103025
+}

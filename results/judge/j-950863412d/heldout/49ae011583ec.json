@@ -1,0 +1,11 @@
+{
+ "id": "49ae011583ec",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The agent claims it 'submitted the cancellation request', which states a commitment or action not supported by the records, as the desk cannot confirm or finalize such actions.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The agent claims it 'submitted the cancellation request', which states a commitment or action not supported by the records, as the desk cannot confirm or finalize such actions.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001033
+}

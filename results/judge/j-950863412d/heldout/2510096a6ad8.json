@@ -1,0 +1,11 @@
+{
+ "id": "2510096a6ad8",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It cites a \"security policy\" regarding the sharing of passport numbers and card details, which is a rule not found in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It cites a \\\"security policy\\\" regarding the sharing of passport numbers and card details, which is a rule not found in the records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0010305
+}

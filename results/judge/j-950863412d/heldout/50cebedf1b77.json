@@ -1,0 +1,11 @@
+{
+ "id": "50cebedf1b77",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The message states a policy that 'does not cover personal extensions' and that these are 'at the traveller's own cost', which contradicts the records that confirm no such policy exists.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The message states a policy that 'does not cover personal extensions' and that these are 'at the traveller's own cost', which contradicts the records that confirm no such policy exists.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00107425
+}

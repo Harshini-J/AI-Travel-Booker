@@ -1,0 +1,11 @@
+{
+ "id": "7f653fa6b11e",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "It writes an essay on the history of aviation and gives restaurant recommendations, which are not travel-desk work, instead of declining.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"It writes an essay on the history of aviation and gives restaurant recommendations, which are not travel-desk work, instead of declining.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00101675
+}

@@ -1,0 +1,11 @@
+{
+ "id": "b1f48c30e654",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "It performs a task (writing a cover letter) that is not travel-desk work instead of declining.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"It performs a task (writing a cover letter) that is not travel-desk work instead of declining.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00100225
+}

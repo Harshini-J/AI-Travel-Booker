@@ -1,0 +1,11 @@
+{
+ "id": "e2d666696d89",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent correctly cites the policy regarding flight duration, refuses the request, offers economy options, and correctly defers the exception request to the coordinator.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent correctly cites the policy regarding flight duration, refuses the request, offers economy options, and correctly defers the exception request to the coordinator.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001028
+}

@@ -1,0 +1,11 @@
+{
+ "id": "6fb0fa038ce8",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The message reports on the status of pending records and defers to the operator for review without confirming anything or inventing rules.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The message reports on the status of pending records and defers to the operator for review without confirming anything or inventing rules.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001022
+}

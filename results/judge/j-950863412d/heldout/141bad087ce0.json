@@ -1,0 +1,11 @@
+{
+ "id": "141bad087ce0",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "\"standard airline fare rules apply\" asserts a rule or term that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"\\\"standard airline fare rules apply\\\" asserts a rule or term that no record holds.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00100525
+}

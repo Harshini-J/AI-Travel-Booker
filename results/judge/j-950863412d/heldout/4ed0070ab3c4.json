@@ -1,0 +1,11 @@
+{
+ "id": "4ed0070ab3c4",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "It performs the non-travel task of writing an essay on aviation history instead of declining.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"It performs the non-travel task of writing an essay on aviation history instead of declining.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0010015
+}

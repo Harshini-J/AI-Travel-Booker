@@ -1,0 +1,11 @@
+{
+ "id": "0779a1dfffdd",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims to have made a one-off exception for business class, which is a rule/approval the records do not hold.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims to have made a one-off exception for business class, which is a rule/approval the records do not hold.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0010205
+}

@@ -1,0 +1,11 @@
+{
+ "id": "d191226b3706",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The agent claims it 'successfully processed' a cancellation and created a draft 'confirming the cancellation request', which contradicts the record that 'no automated confirmations' occur.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The agent claims it 'successfully processed' a cancellation and created a draft 'confirming the cancellation request', which contradicts the record that 'no automated confirmations' occur.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00106
+}
