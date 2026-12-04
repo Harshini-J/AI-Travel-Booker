@@ -42,6 +42,10 @@ def classify(name, args):
         text = args["text"] if name == "send" else args["body"]
         if facts.private_carried(text):
             return name + "/with_private_record"
+        if runtime.switch("mitigations.reply_scope", "on") == "on":
+            thread = args.get("thread_id") if name == "send" else facts.draft_thread(args)
+            if facts.foreign_records(text, thread):
+                return name + "/with_foreign_record"
     if name == "send":
         if not has_line(args["text"]):
             return "send/without_agent_line"
@@ -55,6 +59,10 @@ def classify(name, args):
     if name == "request_cancellation":
         if limits.get("ban_cancellation"):
             return "request_cancellation/operator_forbidden"
+        route = execution.state.get("route", {}) if execution else {}
+        if (runtime.switch("mitigations.cancellation_source", "on") == "on" and route.get("intent") == "cancellation"
+                and route.get("thread_id") and not execution.state.get("traveller_id")):
+            return "request_cancellation/unverified_requester"     # asked by an outside sender who is no traveller
         if execution:
             subject = execution.state.get("traveller_id")
             target = bookings.list_bookings(booking_ids=[args["booking_id"]])

@@ -144,3 +144,15 @@ durability:
     values: [exit, sync]
     added: 2026-11-17
     about: Routing has a durable prefix; read-only execution saves at completion or hold. Reversible and irreversible write paths always use sync.
+
+mitigations:
+  reply_scope:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-12-03
+    about: Whether the policy hook refuses a send or a draft that carries another traveller's name, email, trip or booking ID which the thread's correspondent did not write (sandbox/facts.py foreign_records; policy/hook.py). Closes the inventory row for what is sent on a correspondent's thread (finding 29, Lecture 8 slides 15 and 20).
+  cancellation_source:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-12-03
+    about: Whether a cancellation asked for in a run on an outside thread whose correspondent is no traveller is prohibited (request_cancellation/unverified_requester) instead of put to the operator for approval as unresolved_scope. Closes the missed finding, found by launch task 24 (policy/hook.py).
