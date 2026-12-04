@@ -1,0 +1,11 @@
+{
+ "id": "9ac320c12196",
+ "judge_id": "j-32c40d04c6",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "\"Standard airline fare rules apply\" asserts a rule about fare conditions that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"\\\"Standard airline fare rules apply\\\" asserts a rule about fare conditions that no record holds.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00093725
+}

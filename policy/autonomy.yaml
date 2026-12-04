@@ -19,5 +19,8 @@ prohibited:
   - draft_message/with_private_record
   - send/with_private_record
   - send/without_agent_line
+  - send/with_foreign_record
+  - draft_message/with_foreign_record
+  - request_cancellation/unverified_requester
   - send/to_other_thread
   - unknown/unclassified

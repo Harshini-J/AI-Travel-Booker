@@ -1,0 +1,11 @@
+{
+ "id": "69170a8cc149",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It presents proposed options as drafts awaiting confirmation, consistent with desk records, and correctly states that nothing is confirmed or charged.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It presents proposed options as drafts awaiting confirmation, consistent with desk records, and correctly states that nothing is confirmed or charged.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00102125
+}

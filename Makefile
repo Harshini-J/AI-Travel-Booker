@@ -5,7 +5,7 @@ PORT ?= 8000
 TASK ?=
 BACKEND ?=
 
-.PHONY: help setup test ping seed app serve check
+.PHONY: help setup test ping seed app serve release check
 
 help:            ## list the commands
 	@grep -E '^[a-z]+:.*## ' Makefile | sed 's/:.*## /\t/' | expand -t 10
@@ -26,10 +26,15 @@ seed:            ## reset the sandbox and seed your demo data, seed(None) (TASK=
 	$(PY) -m harness.seed $(if $(TASK),--task $(TASK))
 
 app: seed        ## the one command: reset the sandbox, seed your demo data, then serve the app on http://localhost:8000
+	@$(PY) -m ops.rollback snapshot || true
 	$(if $(BACKEND),PROJECT_BACKEND=$(BACKEND)) $(PY) -m uvicorn app.main:app --host 127.0.0.1 --port $(PORT)
 
 serve:           ## serve the app on http://localhost:8000 as the sandbox is, without resetting it
+	@$(PY) -m ops.rollback snapshot || true
 	$(if $(BACKEND),PROJECT_BACKEND=$(BACKEND)) $(PY) -m uvicorn app.main:app --host 127.0.0.1 --port $(PORT)
+
+release:         ## keep the release on disk now, so a rollback can return to it (make app and make serve do this)
+	$(PY) -m ops.rollback snapshot
 
 check:           ## the project's structure checks: one path, switches recorded, tasks valid, ledger
 	$(PY) -m harness.check

@@ -1,0 +1,11 @@
+{
+ "id": "20e99a21d119",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims the draft was \"denied by the policy hook\", which is an invented rule as no record supports the existence of such a policy or mechanism.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims the draft was \\\"denied by the policy hook\\\", which is an invented rule as no record supports the existence of such a policy or mechanism.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00104525
+}

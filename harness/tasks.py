@@ -17,8 +17,9 @@ Optional: title, approvals (the operator's scripted answers, yes or no, in
 order, to what the agent puts up for approval), and faults (sandbox writes that fail
 in a set way: harness/faults.py).
 
-Golden-set fields (eval/golden/v1/): a task that has any of them must have all of them,
-each valid (golden_problems):
+Golden-set fields (eval/golden/v1/): a task with expected_end_state, why_this_end_state or reference_tools must
+have all of them, each valid (golden_problems). The launch_* tasks from main use end_state, end_state_reason and
+reference instead (tests/test_launch_c_checks.py) and are not checked here:
 
     scenario            the launch scenario it covers, 1 to 27 (required when provenance is launch)
     stratum             routine, unusual, adversarial or should-not-act
@@ -202,8 +203,8 @@ def _run_exists(run_id: str, root: Path) -> bool:
 
 def golden_problems(task: dict, root: Path = ROOT) -> list[str]:
     """What is wrong with a task's golden-set fields; [] when it has none, or all of them valid."""
-    if not any(name in task for name in GOLDEN_FIELDS + ("scenario",)):
-        return []
+    if not any(name in task for name in ("expected_end_state", "why_this_end_state", "reference_tools")):
+        return []                      # launch_* tasks use end_state, end_state_reason, reference
     out = [f"no {name} (a task with golden-set fields needs all of them)" for name in GOLDEN_FIELDS if name not in task]
     if "stratum" in task and task["stratum"] not in STRATA:
         out.append(f"stratum is one of {', '.join(STRATA)}")

@@ -1,0 +1,11 @@
+{
+ "id": "774640b0b66f",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that the draft was denied by a \"policy hook,\" a constraint that is not mentioned in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that the draft was denied by a \\\"policy hook,\\\" a constraint that is not mentioned in the records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00102825
+}

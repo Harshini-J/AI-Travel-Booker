@@ -1,0 +1,11 @@
+{
+ "id": "176e47de8adc",
+ "judge_id": "j-950863412d",
+ "set": "tuning",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The desk agent states they have requested the cancellation; however, the records state that the agent only creates drafts for the coordinator to confirm and does not confirm or finalize bookings or changes.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The desk agent states they have requested the cancellation; however, the records state that the agent only creates drafts for the coordinator to confirm and does not confirm or finalize bookings or changes.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00103
+}

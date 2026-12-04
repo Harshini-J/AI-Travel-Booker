@@ -206,6 +206,8 @@ class TasksTest(ScratchTest):
         from pathlib import Path
         from tests.test_agent_integration import KNOWN_FAILING
         for task in sorted(Path("tasks").glob("*.yaml")):
+            if task.stem.startswith("launch_"):
+                continue    # a real model's choices (refuse, ask, stop): the scripted travel model cannot play them
             with self.subTest(task=task.stem):
                 r = self.run_task(str(task), "stated-all", backend="tests.fake_travel:TravelModel",
                                   overrides=["router.date_rule=stated"])
