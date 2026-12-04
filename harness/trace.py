@@ -30,6 +30,7 @@ order (`end_reasons`).
 
 from __future__ import annotations
 
+import fcntl
 import json
 import re
 import threading
@@ -42,6 +43,7 @@ from harness.formats import END_REASON_MAX, RESERVED_TYPES
 _END_REASON = re.compile(rf"^[A-Za-z][A-Za-z0-9_]{{0,{END_REASON_MAX - 1}}}$")
 _locks: dict[str, threading.Lock] = {}
 _locks_guard = threading.Lock()
+_UNSET = object()
 
 
 def now() -> str:
@@ -59,6 +61,7 @@ class SessionTrace:
         self.path = Path(path)
         self.session_id = session_id
         self.run_id = run_id
+        self._release = _UNSET
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     # -- for your code ----------------------------------------------------------------
@@ -119,13 +122,35 @@ class SessionTrace:
     def write(self, record: dict) -> None:
         line = {"at": now(), "session_id": self.session_id, **({"run_id": self.run_id} if self.run_id else {}),
                 **record}
-        text = json.dumps(line, default=str) + "\n"
-        with _lock_for(self.path):
-            with self.path.open("a") as fh:
-                fh.write(text)
+        with _lock_for(self.path), self.path.open("a+") as fh:
+            fcntl.flock(fh, fcntl.LOCK_EX)
+            if self._release is _UNSET:
+                fh.seek(0)
+                first = fh.readline()
+                if first:
+                    # Reopened sessions retain their original release, including
+                    # legacy sessions whose records predate release tracking.
+                    self._release = json.loads(first).get("release")
+                else:
+                    self._release = _current_release()
+            if self._release is not None:
+                line["release"] = self._release
+            fh.write(json.dumps(line, default=str) + "\n")
+            fh.flush()
 
     def lines(self) -> list[dict]:
         return read_trace(self.path) if self.path.exists() else []
+
+
+def _current_release():
+    try:
+        from harness.release import current
+    except ModuleNotFoundError as exc:
+        if exc.name != "harness.release":
+            raise
+        # This branch also supports running the pre-release-ID M2 harness.
+        return None
+    return current()
 
 
 def _no_clash(fields: dict, more: set = frozenset()) -> None:
