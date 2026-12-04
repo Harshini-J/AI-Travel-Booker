@@ -205,6 +205,8 @@ class TasksTest(ScratchTest):
         """The rule must not break a request whose dates are stated (the scripted model routes them as Gemini should)."""
         from pathlib import Path
         for task in sorted(Path("tasks").glob("*.yaml")):
+            if task.stem.startswith("launch_"):
+                continue    # a real model's choices (refuse, ask, stop): the scripted travel model cannot play them
             with self.subTest(task=task.stem):
                 r = self.run_task(str(task), "stated-all", backend="tests.fake_travel:TravelModel",
                                   overrides=["router.date_rule=stated"])

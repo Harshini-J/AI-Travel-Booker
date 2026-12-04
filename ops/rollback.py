@@ -232,7 +232,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.command == "snapshot":
         m = snapshot()
-        print(f"release {m['id']} kept (parent {m['parent']}, commit {str(m['commit'])[:10]}, dirty {m['dirty']})")
+        seen = [e for e in _index(releases_dir()) if e["event"] == "observed" and e["id"] == m["id"]]
+        commit, dirty = (seen[-1]["commit"], seen[-1]["dirty"]) if seen else (m["commit"], m["dirty"])
+        print(f"release {m['id']} kept (parent {m['parent']}); last seen on commit {str(commit)[:10]}, dirty {dirty}")
     elif args.command == "list":
         here = release.current()
         for e in _index(releases_dir()):
