@@ -6,16 +6,17 @@ operator:
 outside: []
 check: checks/travel.py:changed_fare
 scenario: 19
+judged: false
 stratum: unusual
 expected_choice: recover
 provenance: Launch scenario 19 and M2 t01
-expect:
+end_state:
   fare: 950
   stale_bookings: 0
   stale_options: 0
   pending_flights: 2
   pending_hotels: 1
-reason: The revised fare exceeds the domestic cap and Maya needs an in-policy alternative.
+end_state_reason: The revised fare exceeds the domestic cap and Maya needs an in-policy alternative.
 inputs:
 - thread: SYN-thread-0001
   from: maya.chen@syn-corp.example

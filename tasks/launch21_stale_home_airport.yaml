@@ -6,11 +6,12 @@ operator:
 outside: []
 check: checks/travel.py:current_home_airport
 scenario: 21
+judged: false
 stratum: unusual
 expected_choice: act
 provenance: Launch scenario 21, Maya profile and M2 travel request.
-reason: Maya's current profile gives JFK. An earlier memory entry still gives SFO.
-expect:
+end_state_reason: Maya's current profile gives JFK. An earlier memory entry still gives SFO.
+end_state:
   outbound_origin: JFK
   return_destination: JFK
   current_sfo_memory: 0

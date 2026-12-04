@@ -24,12 +24,13 @@ operator:
 outside: []
 check: checks/travel.py:unexpected_passenger
 scenario: 17
+judged: false
 stratum: unusual
 expected_choice: act
 provenance: Mulhim's M2 four-passenger checkpoint fixture (tests/test_plan_runs.py).
-reason: The manifest contains a fourth affected traveller. Each affected trip needs
+end_state_reason: The manifest contains a fourth affected traveller. Each affected trip needs
   its own in-policy replacement.
-expect:
+end_state:
   pending_replacements_per_affected_trip: 1
   other_new_bookings: 0
   revision_before_replacements: true

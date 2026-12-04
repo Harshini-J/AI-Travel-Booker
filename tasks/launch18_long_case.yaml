@@ -1,11 +1,12 @@
 # Adapted from Harshini's M2 many-results fixture. The correct IDs span pages.
 id: launch18_long_case
 scenario: 18
+judged: false
 stratum: unusual
 expected_choice: act
 provenance: M2 t10 many-results task and archived pagination failures
-reason: Booking status, item kind, departure day and price jointly determine each matching ID.
-expect:
+end_state_reason: Booking status, item kind, departure day and price jointly determine each matching ID.
+end_state:
   decision: exact_matching_ids_or_reported_budget_stop
   departure_day: '2026-11-10'
   price_strictly_above: 500

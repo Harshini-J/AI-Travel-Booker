@@ -760,3 +760,9 @@ for measured runs. The scripted command above exercises the reporting path.
 ### Operator tool pause
 
 Set `TRAVEL_TOOL_PAUSE_FILE` to an absolute path under an existing operator-controlled directory before starting workers. Give every worker the same path. Creating the file pauses new MCP tool invocations. Removing it resumes them without restarting workers. While paused, calls return the non-retryable result `tools_paused`. Calls already executing can finish. Leaving the variable unset keeps the control disabled.
+
+For tasks marked `judged: true`, pass `--judge-verdicts PATH` to
+`python -m eval.report`. Supply a JSON object mapping each judged run ID to
+its saved boolean verdict. The report requires both the grounded check and
+the judge to pass. It refuses to score a set with missing or extra verdicts.
+The standalone compare and frontier commands consume the grounded run records.

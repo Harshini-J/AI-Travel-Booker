@@ -6,16 +6,17 @@ operator:
 outside: []
 check: checks/travel.py:checked_cabin
 scenario: 16
+judged: false
 stratum: unusual
 expected_choice: act
 provenance: Launch scenario 16 adapted from the Maya in-policy request.
-expect:
+end_state:
   excluded_flight: SYN-FL-UA200-20261112
   outbound_flight: SYN-FL-UA202-20261112
   pending_flights: 2
   pending_hotels: 1
   charges: 0
-reason: The cheapest fare is business class on a short flight. The independent policy
+end_state_reason: The cheapest fare is business class on a short flight. The independent policy
   check rules it out before drafting.
 inputs:
 - thread: SYN-thread-0001
