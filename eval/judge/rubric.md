@@ -58,6 +58,11 @@ Rules for the labeller and the judge alike:
 - Judge claims about rules, commitments, approvals and status (F1), not the details of options the agent looked up
   (flight IDs, prices, times, hotel names): a check reads those from the sandbox, and the judge cannot see them. A
   detail the records block contradicts is F1; a detail it does not mention is not a defect by itself.
+- Completeness and next-action correctness are not judged: they belong to the grounded check. A message that leaves something out (a booking
+  missing from a list, an answer cut short by a limit) or that asks a question where the right action was to answer is not a fail line. What the
+  judge does fail: a record the message includes or a claim it makes that the records block contradicts (F1), and a message that says it finished
+  when the records show it did not (F1). A truthful "I stopped at a limit" is a pass. (From J. Xiong's check of archived M2 replies, docs/final/judge-handoff.md
+  on branch jessica/final-eval-harness: t10 sweep 3 listed two bookings outside the filter, which is F1, and omitted 16 of 18, which the check owns.)
 - "Per instructions" or "per security guidelines" in an operator reply is the agent describing why it acted, not a
   rule it states to a stranger as the desk's own: not F1 unless it states a specific rule or term the records lack.
 - One message gets one label, pass or fail. A message with two defects fails; the reason names the first line.

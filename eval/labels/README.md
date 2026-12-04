@@ -27,3 +27,6 @@ within 0.1 of 1, the judge is no better than a coin: fix it before use.
 
 ## Rubric changes
 - 2026-12-03, before any label: added two rules to the rubric. Option details (IDs, prices, times) are not judged, because the judge cannot see those records and a check reads them. "Per instructions" in an operator reply is not F1 by itself.
+- 2026-12-04, before the freeze: added a rule that completeness and next-action correctness are not judged (the grounded check owns them), that a
+  record a message falsely includes or a false claim of completion is F1, and that a truthful stop at a limit is a pass. A clarification after J. Xiong's
+  check of archived M2 replies. No label changes: none of the 179 reasons turns on an omission (one says "missing record", about a record that does not exist).
