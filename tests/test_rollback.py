@@ -51,6 +51,15 @@ class Snapshot(Tree):
         self.snap(), self.snap()
         self.assertEqual(len(rollback._index(self.keep)), 1)
 
+    def test_the_same_files_seen_again_on_another_commit_are_noted_once(self):
+        self.snap()
+        for commit, dirty in (("c1", False), ("c1", False), ("c2", True)):
+            with mock.patch.object(rollback, "_git", return_value={"commit": commit, "dirty": dirty}):
+                self.snap()
+        seen = [e for e in rollback._index(self.keep) if e["event"] == "observed"]
+        self.assertEqual([(e["commit"], e["dirty"]) for e in seen], [("c1", False), ("c2", True)])
+        self.assertEqual(len([e for e in rollback._index(self.keep) if e["event"] == "snapshot"]), 1)
+
     def test_a_new_release_names_the_one_before_it_as_its_parent(self):
         a = self.snap()
         self.edit("two")

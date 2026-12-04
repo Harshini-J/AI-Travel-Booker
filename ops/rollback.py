@@ -80,7 +80,14 @@ def snapshot(root: Path | None = None, folder: Path | None = None) -> dict:
     rid = release.identify(files)
     target = folder / rid
     if (target / "manifest.json").exists():
-        return json.loads((target / "manifest.json").read_text())
+        kept = json.loads((target / "manifest.json").read_text())
+        git = _git(root)
+        last = [e for e in _index(folder) if e["event"] == "observed" and e["id"] == rid]
+        known = (last[-1]["commit"], last[-1]["dirty"]) if last else (kept.get("commit"), kept.get("dirty"))
+        if (git["commit"], git["dirty"]) != known:
+            # The same files, now committed (or on another commit): note it, so the release is tied to the commit it ran from.
+            _append(folder, {"event": "observed", "id": rid, "at": now(), "commit": git["commit"], "dirty": git["dirty"]})
+        return kept
     seen = [e for e in _index(folder) if e["event"] == "snapshot"]
     parent = seen[-1]["id"] if seen else None
     for name in files:
@@ -230,7 +237,9 @@ def main(argv=None) -> int:
         here = release.current()
         for e in _index(releases_dir()):
             mark = "  <- on disk now" if e["id"] == here and e["event"] == "snapshot" else ""
-            print(f"{e['at']}  {e['event']:9} {e['id']}" + (f" -> {e['to']}" if e["event"] == "rollback" else "") + mark)
+            extra = (f" -> {e['to']}" if e["event"] == "rollback"
+                     else f" on commit {str(e['commit'])[:10]}, dirty {e['dirty']}" if e["event"] == "observed" else "")
+            print(f"{e['at']}  {e['event']:9} {e['id']}{extra}{mark}")
     elif args.command == "rollback":
         try:
             r = rollback(args.to, apply=args.yes)
