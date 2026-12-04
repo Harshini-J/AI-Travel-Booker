@@ -678,3 +678,36 @@ sweeps 6/6 each; all clean records, no measured harm. Full suite 866 passed,
 31 targeted tests on a fresh checkout passed, all four checks passed. Total
 recorded paid validation across builds 4–7 and strict probes: $0.964066.
 Updated Jess's contribution bullets to include this audit and the resulting fixes.
+
+## Final milestone in progress — Jess Xiong (B), 2026-12-01
+
+Codex implemented the first offline evaluation calculations for Jess and ran their
+unit tests. Reliability reads the saved grounded check for each task and sweep.
+Run python -m eval.reliability results/m2-build-7 --k 3 to reproduce the M2
+example. The example predates the final golden set and pilot. Intervals for
+pooled k-run metrics use variation across tasks. The trajectory calculations
+adapt the metric definitions from Jess's Assignment 7 eval/metrics.py to Travel
+Booker call records. Orphans estimate observable reuse of returned strings.
+
+Scenario 19 uses a synthetic supplier fare change after a search returns its
+snapshot. The existing workflow reads current policy inputs and selects another
+flight. Codex adapted the M2 Maya fixture and grounded check for Jess and ran the
+new regression against the scripted model. Its 21-call development trace is
+the task's reference. This is separate from the measured pilot.
+
+Jess's final evaluation work with Codex adds saved-arm comparisons and a
+task-labelled report. Scenario 16 exercises the cabin check before drafting.
+Scenario 18 reuses Harshini's M2 many-results fixture and grounded answer check
+and adds a session usage check. The scenario 18 tool reference comes from
+the M2 build 7 t10 sweep 2 trace (12 calls). These scripted development checks
+are separate from the measured pilot.
+
+Jess's scenario 21 work with Codex exercises a traveller whose remembered home
+airport conflicts with the current profile. Before planner recall the bridge
+retires a conflicting cached home airport using the profile in SQLite. The
+scenario checks the actual itinerary and the historical memory entry's status.
+
+Scenario 17 reuses Mulhim's four-passenger fixture and scripted reviser. Jess's
+new grounded check compares every replacement with the seeded manifest and
+requires the checkpoint and revision before a booking attempt. Codex implemented
+the check and ran it on both the revising and non-revising scripted models.

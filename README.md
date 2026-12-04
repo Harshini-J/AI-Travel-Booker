@@ -741,3 +741,27 @@ Failure-led reliability follow-up: broad tool search prioritizes the routed canc
 use the bounded program and must complete pagination before returning. Short
 questions with earlier session history retrieve session evidence before answering.
 Historical Pass 5 remains on its original commit; these are subsequent bug fixes.
+
+### Final evaluation development commands
+
+After `make setup`, run Jess's implemented launch scenarios on the scripted model:
+
+~~~sh
+.venv/bin/python run.py --tasks tasks/launch*.yaml tasks/launch/*.yaml --sweeps 3 --arm final-jess-dev --backend tests.test_plan_runs:Revising
+.venv/bin/python -m eval.report results/_free/final-jess-dev tasks/launch*.yaml tasks/launch/*.yaml --k 3
+~~~
+
+Each report includes the grounded verdict per run, trajectory counts, cost,
+latency, sweep scores, and intervals overall and by stratum. The CLI requires
+every supplied task to appear in every observed sweep. Use the predeclared k
+for measured runs. The scripted command above exercises the reporting path.
+
+### Operator tool pause
+
+Set `TRAVEL_TOOL_PAUSE_FILE` to an absolute path under an existing operator-controlled directory before starting workers. Give every worker the same path. Creating the file pauses new MCP tool invocations. Removing it resumes them without restarting workers. While paused, calls return the non-retryable result `tools_paused`. Calls already executing can finish. Leaving the variable unset keeps the control disabled.
+
+For tasks marked `judged: true`, pass `--judge-verdicts PATH` to
+`python -m eval.report`. Supply a JSON object mapping each judged run ID to
+its saved boolean verdict. The report requires both the grounded check and
+the judge to pass. It refuses to score a set with missing or extra verdicts.
+The standalone compare and frontier commands consume the grounded run records.

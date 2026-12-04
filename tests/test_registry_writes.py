@@ -44,6 +44,20 @@ class RegistryWritesTest(ScratchTest):
                 c.execute("SELECT COUNT(*) FROM charges").fetchone()[0], charges_before
             )
 
+    def test_paused_booking_has_no_effect_and_can_resume(self):
+        marker = self.tmp / "paused"
+        with mock.patch.dict("os.environ", TRAVEL_TOOL_PAUSE_FILE=str(marker)):
+            with db.connect() as conn:
+                before = conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0]
+            marker.touch()
+            self.assertEqual(self.call().content["code"], "tools_paused")
+            with db.connect() as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0], before)
+            marker.unlink()
+            self.assertFalse(self.call().is_error)
+            with db.connect() as conn:
+                self.assertEqual(conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0], before + 1)
+
     def test_hotel_nights_and_unavailable_errors(self):
         wrong = self.call(
             args={

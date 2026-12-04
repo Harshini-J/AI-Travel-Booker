@@ -28,6 +28,7 @@ SEED = "seed"          # the stamp of every row the seed writes
 MANUAL = "manual"      # the stamp of a write made by hand on a product page
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS scripted_fares (flight_id TEXT PRIMARY KEY, fare INTEGER NOT NULL, applied INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS airports (
     code TEXT PRIMARY KEY, city TEXT NOT NULL, country TEXT NOT NULL,
     stamp TEXT NOT NULL, created_at TEXT NOT NULL);

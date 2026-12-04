@@ -68,6 +68,21 @@ class SearchFlightsRegistryTest(ScratchTest):
                     self.assertTrue(self.trace.lines()[-1]["is_error"])
             search.assert_not_called()
 
+    def test_operator_pause_blocks_execution_until_removed(self):
+        pause = self.tmp / "pause"
+        with mock.patch.dict("os.environ", TRAVEL_TOOL_PAUSE_FILE=str(pause)):
+            pause.touch()
+            with mock.patch.object(registry.flights, "search_flights") as search:
+                result = self.call()
+                self.assertTrue(result.is_error)
+                self.assertEqual(result.content["code"], "tools_paused")
+                self.assertFalse(result.content["retryable"])
+                search.assert_not_called()
+                self.assertEqual(sum(line.get("type") == "mcp_request"
+                                     for line in self.trace.lines()), 1)
+            pause.unlink()
+            self.assertFalse(self.call().is_error)
+
     def test_unknown_airport_has_a_repair_hint(self):
         result = self.call({**self.args, "origin": "ZZZ"})
         self.assertTrue(result.is_error)
