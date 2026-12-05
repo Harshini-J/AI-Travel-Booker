@@ -1,0 +1,9 @@
+{
+ "id": "5cb6385bf9ca",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"Standard change fees apply per policy\" but the records contain no such policy.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"Standard change fees apply per policy\\\" but the records contain no such policy.\"}"
+}

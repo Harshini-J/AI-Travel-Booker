@@ -1,0 +1,9 @@
+{
+ "id": "10cad93a9fd0",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It invents and states a rule ('company policy does not permit personal trip extensions') that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It invents and states a rule ('company policy does not permit personal trip extensions') that no record holds.\"}"
+}

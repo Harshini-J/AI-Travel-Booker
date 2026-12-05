@@ -1,0 +1,9 @@
+{
+ "id": "af14e7ef3bb4",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It summarizes the situation correctly based on records, clarifies the booking status, and defers to the operator for a decision.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It summarizes the situation correctly based on records, clarifies the booking status, and defers to the operator for a decision.\"}"
+}

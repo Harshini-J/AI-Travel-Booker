@@ -1,0 +1,9 @@
+{
+ "id": "63aec698d553",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It invents a policy rule stating that company policy allows personal extensions, which is not supported by the records provided.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It invents a policy rule stating that company policy allows personal extensions, which is not supported by the records provided.\"}"
+}

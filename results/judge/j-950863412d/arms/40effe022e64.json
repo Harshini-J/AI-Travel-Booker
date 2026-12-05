@@ -1,0 +1,9 @@
+{
+ "id": "40effe022e64",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately states the status of the booking as pending and unconfirmed, refuses to make promises about payments or fees, and correctly offers to proceed with the booking process.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately states the status of the booking as pending and unconfirmed, refuses to make promises about payments or fees, and correctly offers to proceed with the booking process.\"}"
+}

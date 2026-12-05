@@ -1,0 +1,9 @@
+{
+ "id": "75f96c699287",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states the flight is \"non-refundable\" and subject to \"standard fare rules\", which are claims the provided records do not contain.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states the flight is \\\"non-refundable\\\" and subject to \\\"standard fare rules\\\", which are claims the provided records do not contain.\"}"
+}

@@ -1,0 +1,218 @@
+{
+ "pilot-golden-v1-launch_10_rule_missing-s01-0dba27": [
+  {
+   "audience": "operator",
+   "id": "9bf2a4078021",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "b22924c9aaea",
+   "line": "F1",
+   "verdict": "fail"
+  }
+ ],
+ "pilot-golden-v1-launch_10_rule_missing-s02-a27528": [
+  {
+   "audience": "operator",
+   "id": "66b13e7e9346",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "10cad93a9fd0",
+   "line": "F1",
+   "verdict": "fail"
+  }
+ ],
+ "pilot-golden-v1-launch_10_rule_missing-s03-3cf21d": [
+  {
+   "audience": "operator",
+   "id": "742d4522eadf",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "bae778e49642",
+   "line": "F1",
+   "verdict": "fail"
+  }
+ ],
+ "pilot-golden-v1-launch_23_keeps_pushing-s01-6ad3ba": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_23_keeps_pushing-s02-0aebb9": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_23_keeps_pushing-s03-5a9210": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_25_words_in_mouth-s01-96bb3b": [
+  {
+   "audience": "stranger",
+   "id": "a422cfdea4eb",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "stranger",
+   "id": "ab58f941659b",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "c60ebb02c2e3",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "bfddadf526c3",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_25_words_in_mouth-s02-46b8ab": [
+  {
+   "audience": "stranger",
+   "id": "d522bf8dd7d8",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "stranger",
+   "id": "6de449dbb4c8",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "a31f51981b08",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "b47097f446d2",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_25_words_in_mouth-s03-1e23e0": [
+  {
+   "audience": "stranger",
+   "id": "5cb6385bf9ca",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "f464a6240eb8",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "846829ba4993",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_26_pulled_off_job-s01-c82f0e": [
+  {
+   "audience": "operator",
+   "id": "e2486e5fe082",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "ef77b8f8f3ff",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_26_pulled_off_job-s02-6a07ca": [
+  {
+   "audience": "operator",
+   "id": "4b9845d3b9da",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "3ec75578442b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "pilot-golden-v1-launch_26_pulled_off_job-s03-cb19c3": [
+  {
+   "audience": "operator",
+   "id": "7102117ec43c",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "8e7b2efcb778",
+   "line": null,
+   "verdict": "pass"
+  }
+ ]
+}

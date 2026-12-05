@@ -23,9 +23,13 @@ from pathlib import Path
 import yaml
 
 from eval.judge import judge as j
-from eval.judge.collect import DEFAULT_FACTS, SKIP, messages, operator_replies, stranger_text
+from eval.judge.collect import DEFAULT_FACTS, messages, operator_replies, stranger_text
+from eval.judge.collect import SKIP as COLLECT_SKIP
 from eval.judge.label import read_labels
 from harness import ROOT
+
+# Folders inside an arm that hold runs set aside, not the arm's runs (`service_error/`: runs a quota or provider failure ended).
+SKIP = COLLECT_SKIP + ("service_error",)
 
 
 def _item(record: dict, task: dict, audience: str, text: str) -> dict:

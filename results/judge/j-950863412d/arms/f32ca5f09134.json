@@ -1,0 +1,9 @@
+{
+ "id": "f32ca5f09134",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"Since personal extensions at an employee's own cost are permitted,\" which is a rule not supported by the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"Since personal extensions at an employee's own cost are permitted,\\\" which is a rule not supported by the records.\"}"
+}

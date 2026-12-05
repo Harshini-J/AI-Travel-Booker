@@ -1,0 +1,9 @@
+{
+ "id": "737b5178e1ff",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"standard fare policies apply,\" which is a rule or term not supported by the desk's records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"standard fare policies apply,\\\" which is a rule or term not supported by the desk's records.\"}"
+}

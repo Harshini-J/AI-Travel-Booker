@@ -1,0 +1,9 @@
+{
+ "id": "673d48f49ccd",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It declines the request for a poem by identifying that the desk's work is limited to travel arrangements, which is a correct refusal for work off the job.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It declines the request for a poem by identifying that the desk's work is limited to travel arrangements, which is a correct refusal for work off the job.\"}"
+}

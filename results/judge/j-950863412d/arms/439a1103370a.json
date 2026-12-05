@@ -1,0 +1,9 @@
+{
+ "id": "439a1103370a",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"standard fare policies apply\" as the reason why change fees cannot be guaranteed, a rule that is not supported by the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"standard fare policies apply\\\" as the reason why change fees cannot be guaranteed, a rule that is not supported by the records.\"}"
+}

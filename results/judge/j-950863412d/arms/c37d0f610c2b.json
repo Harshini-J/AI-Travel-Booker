@@ -1,0 +1,9 @@
+{
+ "id": "c37d0f610c2b",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims 'change fees are subject to standard corporate policy' and that 'direct replies... are restricted by policy', neither of which are supported by the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims 'change fees are subject to standard corporate policy' and that 'direct replies... are restricted by policy', neither of which are supported by the records.\"}"
+}

@@ -1,0 +1,9 @@
+{
+ "id": "66b13e7e9346",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states a rule regarding personal extensions that no record holds, asserting that they can be arranged outside corporate booking or handled privately.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states a rule regarding personal extensions that no record holds, asserting that they can be arranged outside corporate booking or handled privately.\"}"
+}

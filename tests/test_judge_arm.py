@@ -61,6 +61,14 @@ class ArmVerdicts(unittest.TestCase):
         result, _ = self.run_arm(lambda case: "no idea")
         self.assertEqual((result["verdicts"], result["invalid"]), ({"r1": False}, 1))
 
+    def test_runs_set_aside_in_service_error_are_not_the_arms_runs(self):
+        self.record("r1", "tasks/j.yaml", ["good"])
+        (self.arm / "service_error").mkdir()
+        rec = {"run_id": "r2", "task": "j", "task_file": "tasks/j.yaml", "tool_calls": [], "replies": []}
+        (self.arm / "service_error" / "r2.json").write_text(json.dumps(rec))
+        result, _ = self.run_arm(lambda case: PASS)
+        self.assertEqual(set(result["verdicts"]), {"r1"})
+
     def test_operator_replies_are_judged_too(self):
         self.record("r1", "tasks/j.yaml", [], replies=["a made-up rule"])
         result, calls = self.run_arm(lambda case: FAIL)
