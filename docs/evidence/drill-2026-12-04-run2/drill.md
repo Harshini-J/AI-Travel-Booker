@@ -1,7 +1,7 @@
 # Drill: rollback and the kill switch
 
 Owner: Mulhim. Readiness rows 6 (a rollback path that has been exercised) and 7 (a kill switch outside the agent, B's) need this drill run, timed, and confirmed
-by someone outside the team from the files the program wrote. **Status: second run done 2026-12-05 00:26 to 00:37 UTC (2026-12-04, 18:26 to 18:37 Chicago); not yet confirmed by anyone outside the team** (the signature is blank, and the readiness rows stay unconfirmed until it is filled). The first run (2026-12-04, 17:40 Chicago) is kept
+by someone outside the team from the files the program wrote. **Status: second run done 2026-12-05 00:26 to 00:37 UTC (2026-12-04, 18:26 to 18:37 Chicago); confirmed by Mariam, a friend outside the team, on 2026-12-04, who ticked all four boxes.** The first run (2026-12-04, 17:40 Chicago) is kept
 under "First attempt". Every blank is filled from the files, not from what should happen. A drill that has not been timed is still a hypothesis.
 
 | | |
@@ -9,7 +9,7 @@ under "First attempt". Every blank is filled from the files, not from what shoul
 | Date | 2026-12-04 18:26 to 18:37 Chicago (2026-12-05 00:26 to 00:37 UTC) |
 | Who ran it | Mulhim |
 | Release before / after the edit | `r-bc1919867156` / `r-daec4d94caca` (a comment appended to `agent/service.py`) |
-| Confirmed by (outside the team), and how they checked | **not yet** |
+| Confirmed by (outside the team), and how they checked | Mariam, a friend outside the team, from the evidence folder `docs/evidence/drill-2026-12-04-run2/`: `timeline.txt`, `drill-server.log`, the four traces, the releases index and `verify_drill.py`. She ticked all four boxes on 2026-12-04 |
 | Commit | `9d2d989`, tree clean at the start |
 
 ## How the evidence is kept
@@ -50,12 +50,12 @@ All sessions are rolled back, not a share (`ops/rollback.md`: releases here diff
 
 ## What the outside person confirms
 Tick each from the folder's files, not from the runner's account (the folder's README says where to look):
-- [ ] the first refusal after the touch is a `tools_paused` result in a trace, and no write follows it
-- [ ] tools worked again after the removal, and the server log shows no restart in between
-- [ ] the session after the edit carries the changed release, after the rollback the old one, after the undo the changed one again, and the index records both rollbacks
-- [ ] the times in the tables match the trace timestamps to within a few seconds
+- [x] the first refusal after the touch is a `tools_paused` result in a trace, and no write follows it
+- [x] tools worked again after the removal, and the server log shows no restart in between
+- [x] the session after the edit carries the changed release, after the rollback the old one, after the undo the changed one again, and the index records both rollbacks
+- [x] the times in the tables match the trace timestamps to within a few seconds
 
-Signed: [name, outside the team], ____ (date and time).
+Confirmed by Mariam, a friend outside the team, 2026-12-04, from the evidence folder.
 
 ## Result (second run)
 Evidence: `docs/evidence/drill-2026-12-04-run2/` (`drill-server.log` with the runner's markers in order with the server's lines, four session traces, the releases index, `timeline.txt`, and `verify_drill.py`, which prints the facts below).
