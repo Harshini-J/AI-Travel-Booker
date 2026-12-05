@@ -202,5 +202,19 @@ class Seen(unittest.TestCase):
         self.assertEqual(rollback.seen("2026-12-04T00:00:00+00:00", self.root), {})
 
 
+class Cli(unittest.TestCase):
+    def test_the_seen_command_runs_from_the_command_line(self):
+        """The drill found that `main` shadowed `seen` with a local in its snapshot branch, so the command failed."""
+        import contextlib
+        import io
+        row = {"count": 2, "first": "2026-12-04T23:52:00+00:00", "last": "2026-12-04T23:53:00+00:00", "kinds": "session"}
+        with mock.patch.object(rollback, "seen", return_value={"r-abc": row}) as called:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(rollback.main(["seen", "--since", "2026-12-04T23:51:04.227+00:00"]), 0)
+        called.assert_called_once_with("2026-12-04T23:51:04.227+00:00")
+        self.assertIn("r-abc", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
