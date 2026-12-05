@@ -58,5 +58,23 @@ Every golden task runs 3 sweeps; the smaller strata run on to their sweeps. Abou
 |---|---|---|
 | Commit | ____ | ____ |
 
+## Amendment, 2026-12-05 (after the current-model arm ran, before the candidate arm)
+
+Harshini re-sized the thresholds from a second pilot (`pilot-golden-v2`, `eval/thresholds/acceptance.yaml`, merged 2026-12-04 23:31). The predictions above are unchanged; the counts are not:
+
+| Stratum | Test tasks | Sweeps |
+|---|---|---|
+| launch (whole set) | 38 | 4 |
+| routine | 7 | 6 |
+| unusual | 22 | 3 (so 4, the whole-set count) |
+| adversarial | 6 | 16 |
+| should-not-act | 3 | 16 |
+
+About $1.38 per arm on the current model. Four tasks joined the golden set: t02, t03, t04, t07.
+
+**What the current-model arm covered before this.** `results/model-current`, commit `3df404c`: the old 34 tasks, 3 sweeps, and 16 on the routine, adversarial and should-not-act tasks (284 runs, 2026-12-04 to 2026-12-05). Runs ended by the daily quota were set aside in `service_error/` and rerun. **To finish under the new counts** it needs the fourth sweep on the 20 tasks that stopped at 3, t02 and t04 at 4 sweeps, and t03 and t07 at 16: 60 runs, run at the merge commit (the agent code is the same, so the release is the same). The routine tasks stay at 16 sweeps; the comparison uses the first 6.
+
+**Order of runs.** Harshini's pilots showed results moving from day to day by more than the intervals (launch 10 went from 3 of 3 to 0 of 3 with no code change), so one arm run a day before the other is a confound. The candidate arm runs the same day and on the same key as the top-up of the current arm; the first 284 current runs were an earlier day, and the report says so.
+
 ## Verdict (after the arms: ship, hold, or cannot be settled, with the result that would change it)
 ____
