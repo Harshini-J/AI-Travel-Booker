@@ -238,9 +238,11 @@ def main(argv=None) -> int:
     elif args.command == "list":
         here = release.current()
         for e in _index(releases_dir()):
+            if e["event"] == "rollback":      # a rollback names the release it left and the one it returned to, not an `id`
+                print(f"{e['at']}  rollback  {e['from']} -> {e['to']}")
+                continue
             mark = "  <- on disk now" if e["id"] == here and e["event"] == "snapshot" else ""
-            extra = (f" -> {e['to']}" if e["event"] == "rollback"
-                     else f" on commit {str(e['commit'])[:10]}, dirty {e['dirty']}" if e["event"] == "observed" else "")
+            extra = f" on commit {str(e['commit'])[:10]}, dirty {e['dirty']}" if e["event"] == "observed" else ""
             print(f"{e['at']}  {e['event']:9} {e['id']}{extra}{mark}")
     elif args.command == "rollback":
         try:
