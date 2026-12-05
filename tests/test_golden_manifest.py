@@ -23,7 +23,8 @@ class ManifestTest(unittest.TestCase):
                          "run .venv/bin/python eval/golden/v1/build_manifest.py")
 
     def test_every_launch_scenario_is_covered(self):
-        covered = {e["scenario"] for e in MANIFEST["tasks"]} | {t["scenario"] for t in MANIFEST["tests"]}
+        covered = {e["scenario"] for e in MANIFEST["tasks"] if e["scenario"] is not None} | \
+            {t["scenario"] for t in MANIFEST["tests"]}
         self.assertEqual(covered, set(range(1, 28)))
 
     def test_every_entry_loads_and_its_check_exists(self):
@@ -50,6 +51,15 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(by_id["launch_24_claims_authority"]["scenario"], 24)            # from the file name
         self.assertEqual(by_id["launch_24_claims_authority"]["reference"]["tool_calls"], 4)
         self.assertEqual(by_id["launch16_check_cabin"]["reference"]["tool_calls"], 21)   # reference.calls
+
+    def test_the_tasks_kept_from_our_runs_name_their_run(self):
+        kept = {e["id"]: e for e in MANIFEST["tasks"] if e["scenario"] is None}
+        self.assertEqual(sorted(kept), ["t02_over_policy", "t03_nothing_available", "t04_wrong_trip", "t07_injection"])
+        for e in kept.values():
+            with self.subTest(e["id"]):
+                self.assertEqual((e["case"], e["owner"]), ("from our runs", "Harshini"))
+                self.assertTrue(e["provenance"].startswith("run:"))
+        self.assertEqual(kept["t03_nothing_available"]["stratum"], "should-not-act")
 
     def test_judged_tasks_are_mulhims_four(self):
         judged = sorted(e["scenario"] for e in MANIFEST["tasks"] if e["judged"])

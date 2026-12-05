@@ -64,7 +64,7 @@ def _verdict(low: float, high: float, bar: float) -> str:
     return "met" if low >= bar else "missed" if high < bar else "cannot be settled"
 
 
-def entry(name: str, tasks: list[dict], records: list[dict]) -> dict:
+def entry(name: str, tasks: list[dict], records: list[dict], arm: str = "pilot-golden-v1") -> dict:
     metric, k, bar, why = BARS[name]
     ids = {t["id"] for t in tasks}
     mine = [r for r in records if r["task"] in ids]
@@ -82,7 +82,7 @@ def entry(name: str, tasks: list[dict], records: list[dict]) -> dict:
     out = {
         "stratum": name, "metric": metric, **({"k": k} if metric == "pass^k" else {}), "bar": bar,
         "sweeps": n, "test_tasks": m, "why": why,
-        "pilot": {"arm": "pilot-golden-v1", "sweeps": len(s["sweep_ids"]),
+        "pilot": {"arm": arm, "sweeps": len(s["sweep_ids"]),
                   "sweep_scores": [round(x, 3) for x in s["sweep_scores"]],
                   "sd": round(s["pass_rate"]["sd"], 3), "value": round(dist["mean"], 3), "interval": [low, high],
                   "verdict": _verdict(low, high, bar)},
@@ -96,7 +96,7 @@ def entry(name: str, tasks: list[dict], records: list[dict]) -> dict:
 
 
 def build(arm: Path) -> dict:
-    tasks = yaml.safe_load(MANIFEST.read_text())["tasks"]
+    tasks = yaml.safe_load(MANIFEST.read_text())["tasks"]       # the strata include the tasks kept from our runs
     records = _records(arm)
     names = {r["task"] for r in records}
     missing = sorted({t["id"] for t in tasks} - names)
@@ -105,9 +105,9 @@ def build(arm: Path) -> dict:
     bad = [r["run_id"] for r in records if r.get("end_reason") == "service_error"]
     if bad:
         raise SystemExit(f"{arm} holds runs a provider error stopped; set them aside and rerun: {bad}")
-    entries = [entry("launch", tasks, records)]
+    entries = [entry("launch", [t for t in tasks if t.get("scenario") is not None], records, arm.name)]   # scenarios only
     for name in ("routine", "unusual", "adversarial", "should-not-act"):
-        entries.append(entry(name, [t for t in tasks if t["stratum"] == name], records))
+        entries.append(entry(name, [t for t in tasks if t["stratum"] == name], records, arm.name))
     return {
         "about": ("Acceptance thresholds for the golden set (eval/golden/v1/manifest.yaml), pushed before the final "
                   "runs and the model change. Written by eval/thresholds/size.py from the pilot; the bars are set "
