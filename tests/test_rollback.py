@@ -202,5 +202,36 @@ class Seen(unittest.TestCase):
         self.assertEqual(rollback.seen("2026-12-04T00:00:00+00:00", self.root), {})
 
 
+class Cli(unittest.TestCase):
+    def test_the_seen_command_runs_from_the_command_line(self):
+        """The drill found that `main` shadowed `seen` with a local in its snapshot branch, so the command failed."""
+        import contextlib
+        import io
+        row = {"count": 2, "first": "2026-12-04T23:52:00+00:00", "last": "2026-12-04T23:53:00+00:00", "kinds": "session"}
+        with mock.patch.object(rollback, "seen", return_value={"r-abc": row}) as called:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(rollback.main(["seen", "--since", "2026-12-04T23:51:04.227+00:00"]), 0)
+        called.assert_called_once_with("2026-12-04T23:51:04.227+00:00")
+        self.assertIn("r-abc", out.getvalue())
+
+    def test_the_list_command_runs_once_a_rollback_is_in_the_index(self):
+        """The second drill found that `list` crashed on a rollback line (it names `from` and `to`, not an `id`)."""
+        import contextlib
+        import io
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            index = Path(tmp) / "index.jsonl"
+            index.write_text("\n".join(json.dumps(e) for e in (
+                {"event": "snapshot", "id": "r-aaa", "at": "2026-12-04T10:00:00+00:00", "parent": None, "commit": "c1"},
+                {"event": "rollback", "from": "r-bbb", "to": "r-aaa", "at": "2026-12-04T10:05:00+00:00", "write": ["a"], "delete": []},
+                {"event": "observed", "id": "r-aaa", "at": "2026-12-04T10:06:00+00:00", "commit": "c2", "dirty": False})) + "\n")
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, {"PROJECT_RELEASES_DIR": tmp}), contextlib.redirect_stdout(out):
+                self.assertEqual(rollback.main(["list"]), 0)
+        self.assertIn("rollback  r-bbb -> r-aaa", out.getvalue())
+        self.assertIn("observed  r-aaa on commit c2", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

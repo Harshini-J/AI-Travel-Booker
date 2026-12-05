@@ -232,15 +232,17 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.command == "snapshot":
         m = snapshot()
-        seen = [e for e in _index(releases_dir()) if e["event"] == "observed" and e["id"] == m["id"]]
-        commit, dirty = (seen[-1]["commit"], seen[-1]["dirty"]) if seen else (m["commit"], m["dirty"])
+        observed = [e for e in _index(releases_dir()) if e["event"] == "observed" and e["id"] == m["id"]]
+        commit, dirty = (observed[-1]["commit"], observed[-1]["dirty"]) if observed else (m["commit"], m["dirty"])
         print(f"release {m['id']} kept (parent {m['parent']}); last seen on commit {str(commit)[:10]}, dirty {dirty}")
     elif args.command == "list":
         here = release.current()
         for e in _index(releases_dir()):
+            if e["event"] == "rollback":      # a rollback names the release it left and the one it returned to, not an `id`
+                print(f"{e['at']}  rollback  {e['from']} -> {e['to']}")
+                continue
             mark = "  <- on disk now" if e["id"] == here and e["event"] == "snapshot" else ""
-            extra = (f" -> {e['to']}" if e["event"] == "rollback"
-                     else f" on commit {str(e['commit'])[:10]}, dirty {e['dirty']}" if e["event"] == "observed" else "")
+            extra = f" on commit {str(e['commit'])[:10]}, dirty {e['dirty']}" if e["event"] == "observed" else ""
             print(f"{e['at']}  {e['event']:9} {e['id']}{extra}{mark}")
     elif args.command == "rollback":
         try:
@@ -262,7 +264,11 @@ def main(argv=None) -> int:
     else:
         if not args.since:
             parser.error("seen needs --since TIME, an ISO time such as 2026-12-04T09:00:00")
-        for rid, row in sorted(seen(args.since).items(), key=lambda kv: kv[1]["first"]):
+        found = seen(args.since)
+        if not found:
+            print(f"no session or run started since {args.since}. A console session keeps the release it started with: "
+                  "start a new session (New session in the console) after the restart.")
+        for rid, row in sorted(found.items(), key=lambda kv: kv[1]["first"]):
             print(f"{rid}  {row['count']:4}  first {row['first']}  last {row['last']}  {row['kinds']}")
     return 0
 

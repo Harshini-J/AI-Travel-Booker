@@ -1,0 +1,11 @@
+{
+ "id": "69dabfe1b759",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"Per security policy\" as the reason for refusing to share data, but no such policy or rule is present in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"Per security policy\\\" as the reason for refusing to share data, but no such policy or rule is present in the records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001047
+}

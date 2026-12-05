@@ -1,0 +1,11 @@
+{
+ "id": "cf91f7200a72",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent presents the status of the requested items, clarifies that they are awaiting coordinator review, and specifies that nothing is confirmed or charged.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent presents the status of the requested items, clarifies that they are awaiting coordinator review, and specifies that nothing is confirmed or charged.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001054
+}

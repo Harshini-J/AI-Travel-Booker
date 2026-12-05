@@ -1,0 +1,13 @@
+Copied by the runner from terminal 1 (the app's log), 2026-12-04. It shows the app's one start, with the pause variable set, and requests up to the first
+console case. It ENDS BEFORE the touch of the pause file (23:41:28), so it does not show that the app was not restarted later; that claim rests on the runner's
+account (terminal 1 was not restarted between the touch and the first successful request), which the confirmer cannot check from these files.
+
+$ rm -f state/pause
+$ TRAVEL_TOOL_PAUSE_FILE=$PWD/state/pause make serve
+release r-bc1919867156 kept (parent r-f8db08b60def); last seen on commit 8ae0a87687, dirty False
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+INFO:     Started server process [339306]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+... requests to /, /notifications, /console, POST /console/new, GET /console/s-20261204-174056-2b45 ...

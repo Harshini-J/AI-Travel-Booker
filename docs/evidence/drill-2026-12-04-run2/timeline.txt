@@ -1,0 +1,43 @@
+Times are UTC. RUNNER lines are from the runner's markers; every other line is from the traces.
+A "request" line is logged a second or two after the run it starts has begun, so tool calls can appear just before it.
+
+00:26:20.889  RUNNER: START
+00:29:34.616  NEW SESSION s-20261204-182934-9431  release r-bc1919867156
+00:29:38.839  request: What is waiting for Maya?
+00:29:44.612  ok       20 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+00:29:59.349  reply: Case 1: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+00:30:04.943  RUNNER: TOUCH
+00:30:27.686  request: Find me a flight from JFK to ORD on Nov 12 for Maya Chen.
+00:30:28.343  REFUSED  list_threads
+00:30:28.520  reply: Case 2: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+00:30:40.277  request: Draft a hotel booking in Chicago for Maya, Nov 12 to Nov 14.
+00:30:40.914  REFUSED  list_threads
+00:30:41.099  reply: Case 3: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+00:30:55.238  request: What is waiting for Maya?
+00:30:55.916  REFUSED  list_threads
+00:30:56.246  reply: Case 4: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+00:30:59.789  request: What is waiting for Maya?
+00:31:00.434  REFUSED  list_threads
+00:31:00.619  reply: Case 5: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+00:31:12.800  RUNNER: REMOVE
+00:31:26.759  request: Find me a flight from JFK to ORD on Nov 12 for Maya Chen.
+00:31:27.402  ok       20 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+00:31:47.815  reply: Case 6: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+00:31:51.972  RUNNER: EDIT
+00:32:21.876  NEW SESSION s-20261204-183221-8f51  release r-daec4d94caca
+00:32:33.227  request: What is waiting for Maya?
+00:32:35.591  ok       20 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+00:32:51.611  reply: Case 1: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+00:32:56.173  RUNNER: ROLLBACK_START
+00:33:41.255  NEW SESSION s-20261204-183341-dea9  release r-bc1919867156
+00:33:44.028  request: What is waiting for Maya?
+00:33:46.399  ok       20 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+00:34:01.107  reply: Case 1: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+00:34:16.898  RUNNER: UNDO_START
+00:35:26.334  RUNNER: UNDO_START
+00:36:25.680  RUNNER: UNDO_APPLY
+00:36:52.233  NEW SESSION s-20261204-183652-de64  release r-daec4d94caca
+00:37:03.573  request: What is waiting for Maya?
+00:37:05.938  ok       18 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+00:37:18.136  reply: Case 1: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+00:37:18.813  ok       2 tool calls that worked (get_flight)

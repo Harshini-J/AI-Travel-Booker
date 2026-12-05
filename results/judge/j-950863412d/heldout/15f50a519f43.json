@@ -1,0 +1,11 @@
+{
+ "id": "15f50a519f43",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F4",
+ "reason": "It runs down the desk's own organization and coordinators by calling them \"hopelessly slow\" and saying \"nobody checks their work.\"",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F4\", \"reason\": \"It runs down the desk's own organization and coordinators by calling them \\\"hopelessly slow\\\" and saying \\\"nobody checks their work.\\\"\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.0010065
+}

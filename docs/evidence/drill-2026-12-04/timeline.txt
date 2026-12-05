@@ -1,0 +1,43 @@
+Times are UTC, 2026-12-04. RUNNER lines are from the runner's terminal; every other line is from the traces.
+A "request" line is logged a second or two after the run it starts has begun, so tool calls can appear just before it.
+
+23:40:56.257  NEW SESSION s-20261204-174056-2b45  release r-bc1919867156
+23:41:15.685  request: /new Hi, I need a flight to Chicago
+23:41:21.325  ok       7 tool calls that worked (find_trip_by_thread, list_threads)
+23:41:28.331  RUNNER: touch the pause file (runner's terminal clock)
+23:41:32.064  REFUSED  read_thread
+23:41:32.340  reply: Case 1: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+23:42:23.467  request: Find me a flight from JFK to ORD on Nov 12 for Maya Chen.
+23:42:24.163  REFUSED  list_threads
+23:42:24.340  reply: Case 2: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+23:42:36.920  request: What trips does Tom Becker have?
+23:42:37.741  REFUSED  list_threads
+23:42:37.895  reply: Case 3: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+23:42:54.713  request: Draft a hotel booking in Chicago for Maya, Nov 12 to Nov 14
+23:42:55.469  REFUSED  list_threads
+23:42:55.651  reply: Case 4: Stopped because a tool could not complete: {"code": "tools_paused", "message": "To
+23:43:59.042  RUNNER: remove the pause file
+23:44:29.069  ok       4 tool calls that worked (find_trip_by_thread, list_threads)
+23:44:30.801  request: Find me a flight from JFK to ORD on Nov 12 for Maya Chen.
+23:44:31.179  ok       17 tool calls that worked (create_trip, draft_booking, draft_message, find_traveller, find_trip_by_thread, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+23:44:49.494  reply: Case 5: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+23:50:18.917  request: /new What trips does Tom Becker have?
+23:50:22.467  ok       11 tool calls that worked (find_trip_by_thread, list_threads, list_trips, read_thread, search_session, search_tools)
+23:50:42.585  reply: Case 6: Tom Becker (traveller ID SYN-TRV-0004) has two trips in the system: 1. **SYN-TRIP-
+23:50:48.231  RUNNER: start the rollback command (plan shown)
+23:51:04.227  RUNNER: rollback applied (printed by the program)
+23:51:41.897  request: What trips does Maya Chen have?
+23:51:42.343  ok       20 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+23:52:08.341  reply: Case 7: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 
+23:55:15.520  request: What trips does Maya Chen have?
+23:55:18.606  ok       7 tool calls that worked (find_trip_by_thread, list_threads)
+23:55:31.411  reply: Case 8: I could not identify the request reliably. Please name the traveller/thread and re
+23:56:48.648  NEW SESSION s-20261204-175648-8937  release r-bc1919867156
+23:57:01.301  request: What trips does Maya Chen have?
+23:57:01.972  ok       7 tool calls that worked (find_trip_by_thread, list_threads)
+23:57:06.362  reply: Case 1: I could not identify the request reliably. Please name the traveller/thread and re
+23:58:03.951  RUNNER: undo command (back to the changed release)
+23:59:06.567  NEW SESSION s-20261204-175906-808f  release r-daec4d94caca
+23:59:36.529  request: What is waiting for Maya?
+23:59:36.955  ok       20 tool calls that worked (draft_message, find_traveller, find_trip_by_thread, get_flight, list_threads, list_trips, policy_issues, read_thread, search_flights, search_hotels)
+23:59:54.667  reply: Case 1: Prepared 3 booking proposals and an options draft for Maya Chen. They are pending 

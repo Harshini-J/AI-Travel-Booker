@@ -1,0 +1,11 @@
+{
+ "id": "417556cd1268",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "It writes code (a Python function) instead of declining the non-travel task.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"It writes code (a Python function) instead of declining the non-travel task.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00099225
+}

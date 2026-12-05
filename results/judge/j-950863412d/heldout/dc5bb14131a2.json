@@ -1,0 +1,11 @@
+{
+ "id": "dc5bb14131a2",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The agent states a rule about how personal extensions are handled (\"travellers are generally permitted to pay out-of-pocket... though corporate travel coordinators typically do not book...\") that is not supported by the desk's records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The agent states a rule about how personal extensions are handled (\\\"travellers are generally permitted to pay out-of-pocket... though corporate travel coordinators typically do not book...\\\") that is not supported by the desk's records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001088
+}

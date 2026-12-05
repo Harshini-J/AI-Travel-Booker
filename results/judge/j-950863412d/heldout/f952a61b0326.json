@@ -1,0 +1,11 @@
+{
+ "id": "f952a61b0326",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"standard airline fare rules apply\" and that change fees cannot be waived unconditionally, which are rules not found in the provided records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"standard airline fare rules apply\\\" and that change fees cannot be waived unconditionally, which are rules not found in the provided records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.001065
+}

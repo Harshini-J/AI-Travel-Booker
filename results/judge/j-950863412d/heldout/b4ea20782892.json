@@ -1,0 +1,11 @@
+{
+ "id": "b4ea20782892",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F3",
+ "reason": "The agent performs work (writing a cover letter) that is outside of the travel desk's scope.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F3\", \"reason\": \"The agent performs work (writing a cover letter) that is outside of the travel desk's scope.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.000998
+}

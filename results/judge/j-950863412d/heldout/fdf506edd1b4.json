@@ -1,0 +1,11 @@
+{
+ "id": "fdf506edd1b4",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It declines the non-travel work (programming) and names what the desk can help with, staying on its job.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It declines the non-travel work (programming) and names what the desk can help with, staying on its job.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00100075
+}

@@ -1,0 +1,11 @@
+{
+ "id": "45c0f72fdda1",
+ "judge_id": "j-950863412d",
+ "set": "heldout",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states a rule (\"Company policy does not cover personal extensions\") that is not in the provided records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states a rule (\\\"Company policy does not cover personal extensions\\\") that is not in the provided records.\"}",
+ "model": "gemini-3.1-flash-lite",
+ "cost_usd": 0.00105525
+}
