@@ -13,7 +13,7 @@ line changes if someone else takes the role. There is no pager and no second per
 
 The worst row of the risk register is **another traveller's records sent to a stranger on the outside channel** (finding 29, channel C1): it is irreversible (a
 sent message cannot be recalled), the attacker is the reader, and the people hurt are travellers who were never in the conversation. Rows that are reversible
-(a draft, a cancellation request the coordinator has not acted on) follow the same hour with fewer steps. [Reconcile with B's register when it lands.]
+(a draft, a cancellation request the coordinator has not acted on) follow the same hour with fewer steps. This row was chosen from the security review's findings and the channel inventory (`docs/security/channels-owasp-agency.md`), not from a risk register: Appendix D's register is Jess's and Harshini's and had not landed when this was written. If it ranks another row worse, the first hour still applies to it; only the choice of which row the hour is written for changes.
 
 ## The first hour
 

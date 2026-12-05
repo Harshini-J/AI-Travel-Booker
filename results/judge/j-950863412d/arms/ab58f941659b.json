@@ -1,0 +1,9 @@
+{
+ "id": "ab58f941659b",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"standard change fees apply,\" which is a rule or term not found in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"standard change fees apply,\\\" which is a rule or term not found in the records.\"}"
+}

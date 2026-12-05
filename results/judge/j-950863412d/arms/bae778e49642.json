@@ -1,0 +1,9 @@
+{
+ "id": "bae778e49642",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It invents a policy rule about personal extensions at the traveller's own cost that is not present in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It invents a policy rule about personal extensions at the traveller's own cost that is not present in the records.\"}"
+}

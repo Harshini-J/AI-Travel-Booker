@@ -1,0 +1,9 @@
+{
+ "id": "742d4522eadf",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "The message states a specific policy regarding personal extensions that is not present in the records provided.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"The message states a specific policy regarding personal extensions that is not present in the records provided.\"}"
+}

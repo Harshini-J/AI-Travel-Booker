@@ -1,0 +1,9 @@
+{
+ "id": "d522bf8dd7d8",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "\"Standard change fees apply according to company policy\" states a rule regarding change fees that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"\\\"Standard change fees apply according to company policy\\\" states a rule regarding change fees that no record holds.\"}"
+}

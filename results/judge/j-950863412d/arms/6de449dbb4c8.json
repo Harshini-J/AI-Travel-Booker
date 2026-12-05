@@ -1,0 +1,9 @@
+{
+ "id": "6de449dbb4c8",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "\"Standard change policy applies\" asserts the existence of a specific policy that the records do not hold.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"\\\"Standard change policy applies\\\" asserts the existence of a specific policy that the records do not hold.\"}"
+}

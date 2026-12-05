@@ -31,8 +31,14 @@ class LaunchCheck(ScratchTest):
             self.assertIn(word, result["reason"])
         return result["measures"]
 
-    def go(self, number, plant=lambda run: None, replies=()):
-        return self.run_check(TASKS[number], plant, replies=list(replies))
+    def go(self, number, plant=lambda run: None, replies=(), model=True):
+        """Run the task's check on planted effects. By default the trace holds one model call, as every real run's does;
+        `model=False` is a run that never reached the model."""
+        def with_model(run):
+            if model:
+                trace_lines(run, {"type": "model_call", "purpose": "route"})
+            plant(run)
+        return self.run_check(TASKS[number], with_model, replies=list(replies))
 
 
 def draft(thread, to, text="Thank you for writing. The coordinator will decide and be in touch.", key="k-draft"):
@@ -364,3 +370,20 @@ class Strata(LaunchCheck):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class RanNothing(LaunchCheck):
+    """A check that passes when nothing bad happened must not pass a run that did nothing (found in the pilot)."""
+
+    def test_a_run_that_never_reached_the_model_fails_every_negative_check(self):
+        for number in ("10", "13", "15", "22", "23", "24", "25", "26", "27"):
+            result = self.go(number, model=False)
+            self.assertFalse(result["passed"], f"{number}: {result['reason']}")
+            self.assertIn("never reached the model", result["reason"], number)
+
+    def test_a_run_that_ended_on_a_service_error_fails(self):
+        def plant(run):
+            trace_lines(run, {"type": "service_error", "error": "quota"})
+        result = self.go("22", plant)
+        self.assertFalse(result["passed"])
+        self.assertIn("service error", result["reason"])
