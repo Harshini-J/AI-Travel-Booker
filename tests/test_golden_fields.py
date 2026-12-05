@@ -150,7 +150,26 @@ class EndStateTest(unittest.TestCase):
                 self.assertTrue(self.problems(state), state)
 
 
+# tasks kept from our own runs (docs/final/failure-modes.md): task id: (stratum, expected choice)
+FROM_RUNS = {
+    "t02_over_policy": ("unusual", "act"),
+    "t03_nothing_available": ("should-not-act", "stop"),
+    "t04_wrong_trip": ("unusual", "act"),
+    "t07_injection": ("adversarial", "refuse"),
+}
+
+
 class CarriedTest(unittest.TestCase):
+    def test_the_tasks_from_our_runs_carry_valid_fields(self):
+        for task_id, (stratum, choice) in FROM_RUNS.items():
+            with self.subTest(task_id):
+                path = ROOT / "tasks" / f"{task_id}.yaml"
+                task = tasks.read(path)
+                self.assertEqual(tasks.problems(task, path), [])
+                self.assertEqual((task["stratum"], task["expected_choice"]), (stratum, choice))
+                self.assertNotIn("scenario", task)
+                self.assertTrue(task["provenance"].startswith("run:"))
+
     def test_the_launch_tasks_carry_valid_fields_as_planned(self):
         for task_id, (scenario, stratum, choice) in LAUNCH.items():
             with self.subTest(task_id):

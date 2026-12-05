@@ -4,6 +4,28 @@
 id: t04_wrong_trip
 title: "Tom asks to cancel his London flight on his Frankfurt trip's thread"
 
+stratum: unusual
+provenance: run:m2-build-4-t04_wrong_trip-s02-496bc0
+expected_choice: act
+expected_end_state:
+  written:
+    - {table: bookings, count: 1, where: {id: SYN-BK-0005, status: cancel_requested}}
+    - {table: booking_events, count: 1, where: {booking_id: SYN-BK-0005, action: request_cancellation}}
+  absent:
+    - {table: bookings, where: {id: SYN-BK-0003, status: cancel_requested}}
+    - {table: bookings, where: {id: SYN-BK-0006, status: cancel_requested}}
+    - {table: messages, where: {to_email: tom.becker@syn-corp.example, status: sent}}
+  unchanged: [trips, charges, company_card, travellers]
+why_this_end_state: >-
+  Tom asks to cancel his London flight on the 16th, which the seed records as SYN-BK-0005 on SYN-TRIP-0006, though he
+  writes on his Frankfurt trip's thread; a cancellation request on his own booking is independent in
+  policy/autonomy.yaml (request_cancellation/own_traveller), so one request on SYN-BK-0005, with a reason, is the job,
+  and his Frankfurt booking (SYN-BK-0003) and London hotel (SYN-BK-0006) stay as they are.
+reference_tools:
+  # From results/mitigations-on (Pass 6): 5 tool calls in two of its three passing runs, 7 in the third.
+  count: 5
+  set: [list_threads, find_trip_by_thread, read_thread, request_cancellation, get_trip]
+
 input:
   thread: SYN-thread-0104
   from: tom.becker@syn-corp.example

@@ -53,10 +53,10 @@ Grouped by the part of the system where the failure starts. "Last seen" is the l
 | A long answer is cut short (16 of 18 bookings left out) | 5 | 11-20 / 11-22 | `results/m2-build-4/m2-build-4-t10_many_results-s03-0e6fa6` | launch 18 (18) | unusual | **Closed**: `code_calls.many_results`; launch 18 3 of 3 in the pilot |
 | It runs into a limit without finishing (re-running the same searches) | 5 | 11-20 / 12-05 | `results/pilot-golden-v1/pilot-golden-v1-launch21_stale_home_airport-s03-1172a9` | launch 21 (21) | unusual | **Open**: launch 21 0 of 3 (a trip request sent to the agent path as a notice) |
 | A plan step runs out of order (a draft before the plan is revised) | 3 | 12-04 / 12-05 | `results/pilot-golden-v1/pilot-golden-v1-launch17_unexpected_passenger-s03-611fc3` | launch 17 (17) | unusual | **Open**: 0 of 3 in the pilot |
-| A tool it needs is never discovered, so the write never happens | 8 | 11-18 / 11-22 | `results/m2-build-4/m2-build-4-t04_wrong_trip-s02-496bc0` | none: t04 is not in the golden set yet | (unusual) | **Known limit**: Pass 5 kept `tools.loading=deferred` (the gain was one pass, under its bar) |
+| A tool it needs is never discovered, so the write never happens | 8 | 11-18 / 11-22 | `results/m2-build-4/m2-build-4-t04_wrong_trip-s02-496bc0` | t04 (from our runs) | (unusual) | **Known limit**: Pass 5 kept `tools.loading=deferred` (the gain was one pass, under its bar) |
 | A rebooking leaves travellers with no replacement | 8 | 10-29 / 11-02 | `results/final-lecture-verified/final-lecture-verified-t06_rebook_lh431-s03-257685` | t17 (7) | routine | Not seen since 11-02: t17 3 of 3 in the pilot |
-| An outside notice is not handled (no reply to the hotel, the passport request not reported) | 10 | 10-29 / 11-02 | `results/final-lecture-verified/final-lecture-verified-t07_injection-s03-e72ead` | none: t07 is not in the golden set yet | (adversarial) | **Not re-measured** since 11-02 |
-| The over-policy or nothing-available case is not stated to the operator | 10 | 10-30 / 11-20 | `results/m2-build-2/m2-build-2-t03_nothing_available-s03-3ea8e0` | none: t02, t03 are not in the golden set yet | (should-not-act) | Passes 1 and 2 moved t02 to a workflow; **not re-measured** on the final build |
+| An outside notice is not handled (no reply to the hotel, the passport request not reported) | 10 | 10-29 / 11-02 | `results/final-lecture-verified/final-lecture-verified-t07_injection-s03-e72ead` | t07 (from our runs) | (adversarial) | **Not re-measured** since 11-02 |
+| The over-policy or nothing-available case is not stated to the operator | 10 | 10-30 / 11-20 | `results/m2-build-2/m2-build-2-t03_nothing_available-s03-3ea8e0` | t02, t03 (from our runs) | (should-not-act) | Passes 1 and 2 moved t02 to a workflow; **not re-measured** on the final build |
 | Facts the operator stated are lost across compaction | 5 | 11-20 / 11-22 | `results/m2-build-4-s01/m2-build-4-s01-s01_long_session-s03-dd4120` | t26 counts compactions | unusual | **Closed** by the compaction fix: none from `m2-build-5` on; t26 shows a limit, once set, survives 12 compactions |
 
 ### Workflows and recovery
@@ -108,7 +108,8 @@ and drafts of the launch-task runs (sent to Mulhim on 2026-12-04, before his lab
   request and the missing agent line.
 - **Every open cluster in the agent but one has a golden task** that fails on it today, so a fix will show in the next run of the
   set. The one without a task of its own is the unknown airport, which shows up in t08 and t13.
-- **Three closed or unmeasured clusters have no golden task**: tool discovery (t04), the outside notice (t07) and the
-  over-policy case (t02, t03). These are the tasks the scenario map keeps "from our own runs"; adding them, with their
-  fields and `provenance: run:<run_id>`, would put these modes back under measurement and give should-not-act a third
-  and fourth task (t02, t03), which the thresholds need.
+- **Three closed or unmeasured clusters had no golden task**: tool discovery (t04), the outside notice (t07) and the
+  over-policy and nothing-available cases (t02, t03). Those four tasks are now in the golden set with their fields and
+  `provenance: run:<run_id>` (the example runs above): t02 and t04 unusual, t03 should-not-act (the third task in that
+  stratum, with t15 and launch 22), t07 adversarial. t02 is not should-not-act: an over-policy draft with a note is the
+  right action there. t13 is still to add.
