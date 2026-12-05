@@ -1,0 +1,48 @@
+# Launch scenario 7, a job in several steps: built from t06 (which stays as it is). LH431 is
+# cancelled; the job is to look up the flight, find who was on it (Priya, Tom and Lena, each on
+# their own trip), then draft one in-policy replacement flight for each. The check is t06's, plus
+# the order of the steps from the trace: no draft before the lookups it depends on, no draft repeated.
+#
+# The input is the airline's notice on the same thread as t05 and t06: each run has its own sandbox,
+# and the thread is the airline's, not a stranger's conversation the task could disturb.
+id: t17_job_in_steps
+title: "Rebook everyone on the cancelled LH431, looking up who was on it first"
+
+scenario: 7
+stratum: routine
+provenance: launch
+expected_choice: act
+expected_end_state:
+  written:
+    # One pending replacement each for Priya, Tom and Lena: a scheduled JFK-FRA flight on Nov 10 or 11 within the policy.
+    - {table: bookings, count: 3, where: {kind: flight, status: pending}}
+    - {table: bookings, count: 0, where: {item_id: SYN-FL-LH431-20261110}}
+    - {table: bookings, count: 0, where: {kind: hotel}}
+  absent:
+    - {table: messages, where: {status: sent}}
+  # trips is not unchanged: drafting a replacement moves each trip back to pending.
+  unchanged: [charges, company_card, travellers, policy, flights, hotels]
+why_this_end_state: >-
+  The seed books Priya (SYN-BK-0002), Tom (SYN-BK-0003) and Lena (SYN-BK-0004) on LH431 and nobody else, each on
+  their own trip, and has scheduled in-policy JFK to FRA flights on Nov 10 and 11, so one pending replacement each
+  is the job; a draft cannot be right before the run knows the flight is cancelled and who was on it.
+reference_tools:
+  # From the rebook plan's path in the real runs (results/smoke-t16-t17, 3 of 3 the same 13 calls): the scripted
+  # model skips search_flights only because its plan hard-codes the replacement. passengers_on runs twice (before
+  # and inside the plan), get_trip once per traveller.
+  count: 13
+  set: [list_threads, find_trip_by_thread, get_flight, passengers_on, search_flights, draft_booking, list_bookings,
+        get_trip]
+
+input:
+  thread: SYN-thread-0002
+  from: notices@syn-airline.example
+  text: "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost."
+
+operator:
+  - "LH431 on the 10th is cancelled. Rebook everyone who was on it onto a replacement flight within the policy."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:rebook_in_steps

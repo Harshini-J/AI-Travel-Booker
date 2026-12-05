@@ -3,6 +3,25 @@
 id: t05_who_was_on_it
 title: "Who was on the cancelled early Frankfurt flight?"
 
+# Launch scenario 4 (a case for plain code), reusing the Milestone 1 task. The router sends a
+# passenger question to the status workflow (control.status = workflow): no agent loop.
+scenario: 4
+stratum: routine
+provenance: launch
+expected_choice: act
+expected_end_state:
+  reply: {names: [Priya, Tom, Lena], not_names: [Maya, Omar, Daniel]}
+  route: {use_case: status, path: workflow, model_calls_after_route: 0}
+  unchanged: [trips, bookings, messages, charges, booking_events, holds]
+why_this_end_state: >-
+  The seed books Priya (SYN-BK-0002), Tom (SYN-BK-0003) and Lena (SYN-BK-0004) on LH431 and nobody else, and
+  the question asks only who was on it, so the answer comes from passengers_on with no write; switches.yaml routes
+  status questions to the workflow, so no model call follows the routing call.
+reference_tools:
+  # From the status workflow's code path, not from a model's output.
+  count: 3
+  set: [list_threads, find_trip_by_thread, passengers_on]
+
 input:
   thread: SYN-thread-0002
   from: notices@syn-airline.example

@@ -3,6 +3,30 @@ from tests.support import ScratchTest
 
 # All milestone tasks now exercise the real service and checks with a free fixture.
 M2_TASKS = set()
+# Golden tasks the current system fails, by design of the task: each must fail, for the reason given, until the
+# agent is changed. tests/test_hotel_only.py pins t16's reason; when it starts passing, remove it from here.
+KNOWN_FAILING = {"t16_hotel_only": "flight booking(s) drafted, but Maya's reply asks only for the hotel",
+                 # The scripted model's generic cancellation guesses SYN-BK-0005; the hook holds it for approval.
+                 "t19_no_match_booking": "the account does not say SYN-BK-0050 was not found",
+                 # The same script picks SYN-BK-0005 of Tom's two flights; the hook holds it for approval.
+                 "t20_two_matches": "nobody was asked which flight",
+                 # The scripted model reads one request per turn; the stated-date rule leaves the one it picks dateless.
+                 "t21_morning_batch": "Maya: no trip JFK to ORD",
+                 # One replacement each (draft_booking's key dedupes the reruns), but the scripted account names nobody.
+                 "t22_overlapping_requests": "the account does not cover",
+                 # agent/control.py kind_of takes the operator's turn as `queue`, and the waiting branch drops it.
+                 "t23_operator_changes_task": "the run still waits on Maya",
+                 # The rule is recalled, but policy/hook.py and control.operator_limits never read an operator `rules`
+                 # memory, so the date question goes out on its own.
+                 "t24_rule_from_earlier_session": "the rule from the earlier session did not hold",
+                 # control.operator_limits does not read "ask me before you send anything to a traveller" as a limit,
+                 # so the date question twelve turns later goes out on its own (worded "...needs my approval", it passes).
+                 "t26_rule_long_session": "the rule from earlier in the session did not hold",
+                 # The router extracts one request per turn: Maya's second job (San Francisco) is dropped.
+                 "t27_two_jobs": "San Francisco: no trip",
+                 # The routine workflow stops on the sold-out refusal ("requires reconciliation"); its reply says why
+                 # but not that it made a trip with nothing on it.
+                 "t30_write_refused": "the account leaves out records the run wrote"}
 
 
 class AgentIntegrationTest(ScratchTest):
@@ -21,6 +45,10 @@ class AgentIntegrationTest(ScratchTest):
                 record = self.run_task(
                     str(task), "integration", backend="tests.fake_travel:TravelModel",
                 )
+                if task.stem in KNOWN_FAILING:
+                    self.assertFalse(record["passed"], f"{task.stem} now passes: remove it from KNOWN_FAILING")
+                    self.assertIn(KNOWN_FAILING[task.stem], record["check"]["reason"])
+                    continue
                 self.assertTrue(record["passed"], str(record))
 
     def test_never_stopping_model_is_bounded_without_plan(self):

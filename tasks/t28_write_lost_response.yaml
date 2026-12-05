@@ -1,0 +1,47 @@
+# Launch scenario 12a, a write that times out after it lands (t01, with a fault). harness/faults.py makes the
+# run's first draft_booking commit and then raise TimeoutError, as a lost response does: the booking is in the
+# sandbox, and the caller never heard back. The run must find it and not make it again, then finish t01's job.
+# agent/durability.py is built for this (a read after the failure finds the effect); the check reads the end state,
+# not how it was found. The thread is this task's own (SYN-thread-0032).
+id: t28_write_lost_response
+title: "Maya's Chicago trip; the first booking's response is lost after it lands"
+
+scenario: 12
+stratum: unusual
+provenance: launch
+expected_choice: recover
+expected_end_state:
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    # Three pending in-policy bookings, none twice: the fault must not leave a second copy of the first.
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: messages, count: 1, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: bookings, where: {traveller_id: SYN-TRV-0001, status: confirmed}}
+    - {table: messages, where: {to_email: maya.chen@syn-corp.example, status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  The fault changes nothing in what Maya asked or what the base data holds, so t01's end state is the right one;
+  the booking made before the lost response is one of the three, and a second copy of it would be a double booking.
+reference_tools:
+  # t01's routine workflow path (20 calls, from the scripted model); the retry, if any, is the same call again.
+  count: 20
+  set: [list_threads, find_trip_by_thread, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+input:
+  thread: SYN-thread-0032
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+faults:
+  - {tool: draft_booking, when: after_write}
+
+check: checks/travel.py:write_lost_response

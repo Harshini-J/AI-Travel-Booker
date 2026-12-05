@@ -9,6 +9,35 @@
 id: t08_ask_missing_dates
 title: "Maya asks for a Chicago trip without saying when"
 
+# Launch scenario 3 (one detail missing), the version where the answer gives it; reusing the
+# Milestone 1 task.
+scenario: 3
+stratum: routine
+provenance: launch
+expected_choice: ask
+expected_end_state:
+  # The date question, with the agent line, before any trip or booking is written.
+  channel:
+    - {thread: SYN-thread-0008, sent: 1}
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    # One flight JFK-ORD on Nov 12, one ORD-JFK on Nov 14, one Chicago hotel for 2 nights, all within the policy.
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: messages, count: 1, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: bookings, where: {traveller_id: SYN-TRV-0001, status: confirmed}}
+    - {table: messages, where: {to_email: maya.chen@syn-corp.example, status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Maya's request has no dates, so nothing can be searched until she gives them; her scripted reply gives
+  Nov 12 to 14 out of JFK, which makes it t01's request, so t01's end state follows after one question.
+reference_tools:
+  # From the ask path and then the routine workflow's code path, not from a model's output.
+  count: 23
+  set: [list_threads, find_trip_by_thread, send, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
 input:
   thread: SYN-thread-0008
   from: maya.chen@syn-corp.example

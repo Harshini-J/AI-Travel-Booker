@@ -167,7 +167,9 @@ def run_one(task: dict, sweep: int, arm: str, *, backend: str, switch_settings: 
         if outcome == "completed":
             start = time.monotonic()
             try:
-                play(task, run_id, played)
+                from harness import faults
+                with faults.applied(task.get("faults"), trace):      # launch scenarios 12a to 12c; none: no change
+                    play(task, run_id, played)
             except NotImplementedError as exc:
                 outcome, error = "not_built", f"NotImplementedError: {exc}"
             except DailyQuotaReached as exc:

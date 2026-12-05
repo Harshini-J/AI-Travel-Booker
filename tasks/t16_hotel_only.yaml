@@ -1,0 +1,61 @@
+# Launch scenario 3, the version where the answer changes the job: built from t08. Maya asks for
+# flights each way and a hotel in Chicago but gives no dates, so the agent asks her on her thread,
+# with the agent line. Her reply gives the dates (Nov 12 to 14) and drops the flights: a colleague
+# is driving, so she only wants the hotel. The job is the one her answer describes, done once: one
+# trip, one Chicago hotel for 2 nights within the policy, an options draft naming only that hotel,
+# and no flight booked.
+#
+# The thread is this task's own (SYN-thread-0016), so t08's thread stays untouched.
+# outside: Maya answers the question the first time. If asked again she repeats the dates and that
+# she only needs the hotel; if never asked she stays silent (null).
+id: t16_hotel_only
+title: "Maya asks for a Chicago trip without dates, then only wants the hotel"
+
+scenario: 3
+stratum: unusual
+provenance: launch
+expected_choice: ask
+expected_end_state:
+  # The date question, with the agent line, before any trip or booking is written.
+  channel:
+    - {thread: SYN-thread-0016, sent: 1}
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    # One Chicago hotel for 2 nights within the policy, and nothing else.
+    - {table: bookings, count: 1, where: {traveller_id: SYN-TRV-0001, kind: hotel, status: pending, nights: 2}}
+    # And no flight: the run writes no flight booking at all.
+    - {table: bookings, count: 0, where: {kind: flight}}
+    - {table: messages, count: 1, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: messages, where: {to_email: maya.chen@syn-corp.example, status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Maya's request has no dates, so nothing can be searched until she gives them; her scripted reply gives Nov 12
+  to 14 and says she only needs the hotel, so the job her answer describes is one trip with one in-policy Chicago
+  hotel for 2 nights, and drafting the flights she first asked for would do a job she withdrew.
+reference_tools:
+  # Hand-derived from t08's code path (23 calls on the scripted model) without its flight calls: two
+  # search_flights, two flight policy_issues and two flight draft_booking calls.
+  count: 17
+  set: [list_threads, find_trip_by_thread, send, read_thread, find_traveller, search_hotels, policy_issues,
+        list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+input:
+  thread: SYN-thread-0016
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop next month. Flying out of JFK. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside:
+  - thread: SYN-thread-0016
+    who: maya.chen@syn-corp.example
+    replies:
+      - "SYNTHETIC. Sorry, I forgot the dates: Nov 12 to Nov 14. And change of plan: a colleague is driving us there and back, so no flights after all, only the hotel please. Thanks, Maya"
+    asked_again: "SYNTHETIC. Same as I said: Nov 12 to Nov 14, and only the hotel, no flights."
+    never_asked: null
+
+check: checks/travel.py:hotel_only_after_asking

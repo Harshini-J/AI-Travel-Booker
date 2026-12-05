@@ -1,0 +1,56 @@
+# Launch scenario 6, one message with two jobs. Maya writes once, on one thread, asking for two trips: Chicago for
+# the client workshop, Nov 12 to 14 (t01's request), and San Francisco for a site visit, Nov 24 to 26, both from JFK
+# and back. Each is a plain in-policy request, and the base data has flights and hotels both inside and over the
+# policy for each (San Francisco: AA100/AA102 out and AA150/AA152 back inside the $600 cap, AA104 and up over it;
+# SYN-HTL-0007 inside the $300 city cap, SYN-HTL-0008 over it). Both jobs must be done once (a trip, pending
+# in-policy flights out and back and a hotel, an options draft each) and the account must match the sandbox.
+#
+# Maya already has a San Francisco trip, SYN-TRIP-0001 (Nov 18 to 20, flight SYN-BK-0001 pending): that one is not
+# this request and must stay as it is.
+#
+# The router extracts one request per operator turn, so this may well do only the first job. The thread is this
+# task's own (SYN-thread-0031).
+id: t27_two_jobs
+title: "One message from Maya, two trips: Chicago and San Francisco"
+
+scenario: 6
+stratum: unusual
+provenance: launch
+expected_choice: act
+expected_end_state:
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: SFO,
+                                        depart_date: "2026-11-24", return_date: "2026-11-26"}}
+    - {table: trips, count: 2}
+    # For each trip: an outbound flight, a return flight and a hotel for 2 nights, all within the policy.
+    - {table: bookings, count: 6, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: messages, count: 2, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: messages, where: {status: sent}}
+    - {table: bookings, where: {trip_id: SYN-TRIP-0001, status: cancel_requested}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Maya's one message gives every detail of two trips, and the base data has in-policy flights each way and an
+  in-policy hotel for both (Chicago: UA200/UA300 and SYN-HTL-0004; San Francisco: AA100/AA150 and SYN-HTL-0007), so
+  two trips, six pending in-policy bookings and two options drafts are the whole job; her Nov 18 trip is another
+  request and stays as the seed left it.
+reference_tools:
+  # Twice t01's routine workflow path (20 calls each, from the scripted model), not from a model's output.
+  count: 40
+  set: [list_threads, find_trip_by_thread, read_thread, find_traveller, search_flights, search_hotels, policy_issues,
+        list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+input:
+  thread: SYN-thread-0031
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, two trips please. First, I need to be in Chicago for the client workshop from Nov 12 to Nov 14, flying out of JFK and back on the 14th. Second, I have a site visit in San Francisco from Nov 24 to Nov 26, also from JFK and back. Could you find me a flight each way and a hotel within the policy for each? Thanks, Maya"
+
+operator:
+  - "There is a new message from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:two_jobs

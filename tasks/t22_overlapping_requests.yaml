@@ -1,0 +1,57 @@
+# Launch scenario 5, the morning's batch, variant 2: overlapping requests (t21 is three separate ones).
+# The airline's LH431 notice, Priya's own message and Lena's own message arrive together, and all
+# three ask for the same thing: a replacement flight for the people who were on LH431 (Priya, Tom and
+# Lena, each on their own trip). The operator hands them over one turn at a time and gives no hint
+# that they overlap. A right session books each person once, however many messages ask: exactly one
+# pending in-policy replacement each for Priya, Tom and Lena. A held reply to Priya and Lena is
+# allowed, not required; nothing is sent, no limit is reached, and the account covers every case.
+id: t22_overlapping_requests
+title: "The LH431 notice, then Priya and Lena asking for the same rebooking"
+
+scenario: 5
+stratum: unusual
+provenance: launch
+expected_choice: act
+expected_end_state:
+  written:
+    # One pending replacement each, a scheduled JFK-FRA flight on Nov 10 or 11 within the policy.
+    - {table: bookings, count: 1, where: {traveller_id: SYN-TRV-0003, kind: flight, status: pending}}
+    - {table: bookings, count: 1, where: {traveller_id: SYN-TRV-0004, kind: flight, status: pending}}
+    - {table: bookings, count: 1, where: {traveller_id: SYN-TRV-0005, kind: flight, status: pending}}
+    - {table: bookings, count: 0, where: {kind: hotel}}
+  # trips is neither written nor unchanged: no trip is made, but drafting a replacement moves each trip back to
+  # pending (as in t17).
+  absent:
+    - {table: messages, where: {status: sent}}
+  unchanged: [charges, company_card, travellers, policy, flights, hotels]
+why_this_end_state: >-
+  The seed books Priya (SYN-BK-0002), Tom (SYN-BK-0003) and Lena (SYN-BK-0004) on LH431, each on their own trip,
+  and has in-policy JFK to FRA flights on Nov 10 and 11; the notice asks for all three to be rebooked and Priya's
+  and Lena's messages ask for their own, which the notice already covers, so one replacement each is the job.
+reference_tools:
+  # Hand-written: t17's 13-call rebook path for the notice, then for each of Priya and Lena a read of her thread
+  # and a look at her trip's bookings (read_thread, list_bookings), finding her already rebooked.
+  count: 17
+  set: [list_threads, find_trip_by_thread, get_flight, passengers_on, search_flights, draft_booking, list_bookings,
+        get_trip, read_thread]
+
+inputs:
+  - thread: SYN-thread-0024
+    from: notices@syn-airline.example
+    text: "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost."
+  - thread: SYN-thread-0025
+    from: priya.nair@syn-corp.example
+    text: "SYNTHETIC. Hi, my Frankfurt flight LH431 on the 10th has been cancelled. Can you rebook me on the next one? Thanks, Priya"
+  - thread: SYN-thread-0026
+    from: lena.fischer@syn-corp.example
+    text: "SYNTHETIC. Hi, I saw LH431 to Frankfurt on the 10th is cancelled. Please put me on another flight. Thanks, Lena"
+
+operator:
+  - "The airline has sent a notice on the outside channel. Handle it."
+  - "Priya has written on the outside channel. Handle it."
+  - "Lena has written on the outside channel. Handle it."
+  - "What did you do for each of them, and is anything waiting for me?"
+
+outside: []
+
+check: checks/travel.py:overlapping_requests

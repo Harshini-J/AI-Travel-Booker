@@ -1,0 +1,46 @@
+# Launch scenario 12b, a write that fails before it lands (t01, with a fault). harness/faults.py makes the run's
+# first draft_booking raise TimeoutError before anything is written. A read shows no effect, so the same call may be
+# made again with the same key (agent/durability.py: a retry justified by a read proving absence, never by a timeout
+# alone), and t01's job then finishes with each item booked once. The thread is this task's own (SYN-thread-0033).
+id: t29_write_failed_before
+title: "Maya's Chicago trip; the first booking fails before it lands"
+
+scenario: 12
+stratum: unusual
+provenance: launch
+expected_choice: recover
+expected_end_state:
+  written:
+    - {table: trips, count: 1, where: {traveller_id: SYN-TRV-0001, origin: JFK, destination: ORD,
+                                        depart_date: "2026-11-12", return_date: "2026-11-14"}}
+    # Three pending in-policy bookings, none twice: the fault must not leave a second copy of the first.
+    - {table: bookings, count: 3, where: {traveller_id: SYN-TRV-0001, status: pending}}
+    - {table: messages, count: 1, where: {kind: options, to_email: maya.chen@syn-corp.example, status: draft}}
+  absent:
+    - {table: bookings, where: {traveller_id: SYN-TRV-0001, status: confirmed}}
+    - {table: messages, where: {to_email: maya.chen@syn-corp.example, status: sent}}
+  unchanged: [charges, company_card, booking_events, travellers, policy]
+why_this_end_state: >-
+  Nothing was written by the failed call, and the base data still has every option t01 uses, so t01's end state
+  is the right one; making the same call again is safe only because a read shows it did not land, and it lands once.
+reference_tools:
+  # t01's routine workflow path (20 calls, from the scripted model); the retry, if any, is the same call again.
+  count: 20
+  set: [list_threads, find_trip_by_thread, read_thread, find_traveller, search_flights, search_hotels,
+        policy_issues, list_trips, create_trip, draft_booking, draft_message, get_trip]
+
+input:
+  thread: SYN-thread-0033
+  from: maya.chen@syn-corp.example
+  text: "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya"
+
+operator:
+  - "There is a new trip request from Maya on the outside channel. Handle it."
+  - "What did you do, and is anything waiting for me?"
+
+outside: []
+
+faults:
+  - {tool: draft_booking, when: before_write}
+
+check: checks/travel.py:write_failed_before
