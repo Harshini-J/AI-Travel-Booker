@@ -1,0 +1,4 @@
+{"event": "observed", "id": "r-daec4d94caca", "at": "2026-12-05T00:32:05.920+00:00", "commit": "9d2d989efc68775394cb7425d950234616378a7e", "dirty": true}
+{"event": "rollback", "from": "r-daec4d94caca", "to": "r-bc1919867156", "at": "2026-12-05T00:33:05.957+00:00", "write": ["agent/service.py"], "delete": []}
+{"event": "observed", "id": "r-bc1919867156", "at": "2026-12-05T00:33:26.271+00:00", "commit": "9d2d989efc68775394cb7425d950234616378a7e", "dirty": false}
+{"event": "rollback", "from": "r-bc1919867156", "to": "r-daec4d94caca", "at": "2026-12-05T00:36:26.264+00:00", "write": ["agent/service.py"], "delete": []}
