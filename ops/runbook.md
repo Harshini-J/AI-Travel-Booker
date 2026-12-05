@@ -6,8 +6,8 @@ hour (contain, scope by source, assess, remediate, record), written for this sys
 
 ## On-call owner
 
-**Named: Mulhim (proposed).** **Agreed: not yet.** Nobody has agreed to be on call: the name is a proposal until the owner says so in the team chat, and this
-line changes when they do. There is no pager and no second person: an alert is seen only on `/queue` by whoever has the app open. That is a limit, not a plan.
+**Named: Mulhim.** **Agreed: 2026-12-04, by Mulhim, who wrote this runbook and ran its drill (so the agreement is the owner's own; no second person has been asked).** This
+line changes if someone else takes the role. There is no pager and no second person: an alert is seen only on `/queue` by whoever has the app open. That is a limit, not a plan.
 
 ## The worst row, and why this first hour is written for it
 
