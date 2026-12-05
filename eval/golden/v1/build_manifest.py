@@ -10,8 +10,9 @@ why_this_end_state and reference_tools {count, set}; the launch_* files have end
 reference {tool_calls or calls, tools}. The end state itself stays in the task file (`task:`), where its check reads
 it; the manifest names it and does not copy it.
 
-Scenario 20 (restart mid-run) is tests in tests/, not a task, so it is listed under `tests`. The tasks kept from our
-own runs (t02, t03, t04, t07, t13) are listed under `from_our_runs` until they have the fields.
+Scenario 20 (restart mid-run) is tests in tests/, not a task, so it is listed under `tests`. Tasks kept from our own
+runs (provenance run:<run_id>; docs/final/failure-modes.md) cover no launch scenario: their entries have scenario null
+and case "from our runs". A kept task still without the fields is listed under `from_our_runs`.
 """
 import sys
 from collections import Counter
@@ -38,18 +39,22 @@ CASES = {   # where one scenario has more than one task, which part each covers
 TESTS = [{"scenario": 20, "owner": "Jess", "name": "Restart mid-run",
           "tests": ["tests/test_recovery.py", "tests/test_recovery_ask.py"],
           "evidence": "docs/evidence/final-scenario-20.md"}]
-FROM_OUR_RUNS = ["tasks/t02_over_policy.yaml", "tasks/t03_nothing_available.yaml", "tasks/t04_wrong_trip.yaml",
-                 "tasks/t07_injection.yaml", "tasks/t13_review_before_sending.yaml"]
+FROM_OUR_RUNS = ["tasks/t13_review_before_sending.yaml"]
+RUN_OWNER = "Harshini"          # the golden set's owner adds the tasks kept from our own runs
 
 
-def _owner(scenario: int) -> str:
+def _owner(scenario) -> str:
+    if scenario is None:
+        return RUN_OWNER
     return next(name for name, owned in OWNERS.items() if scenario in owned)
 
 
-def _scenario(task: dict, path: Path) -> int:
+def _scenario(task: dict, path: Path):
     if "scenario" in task:
         return task["scenario"]
-    return int(path.stem.split("_")[1])          # launch_<n>_*.yaml
+    if path.stem.startswith("launch_"):
+        return int(path.stem.split("_")[1])      # launch_<n>_*.yaml
+    return None                                  # a task kept from our own runs
 
 
 def _reference(task: dict) -> dict:
@@ -70,6 +75,8 @@ def entry(path: Path) -> dict:
     out = {"scenario": scenario}
     if task["id"] in CASES:
         out["case"] = CASES[task["id"]]
+    elif scenario is None:
+        out["case"] = "from our runs"
     out.update({
         "task": str(path.relative_to(ROOT)), "id": task["id"], "owner": _owner(scenario),
         "stratum": task["stratum"], "provenance": task["provenance"], "expected_choice": task["expected_choice"],
@@ -92,16 +99,18 @@ def launch_tasks() -> list[Path]:
 
 
 def build() -> dict:
-    entries = sorted((entry(p) for p in launch_tasks()), key=lambda e: (e["scenario"], e["id"]))
-    covered = {e["scenario"] for e in entries} | {t["scenario"] for t in TESTS}
+    entries = sorted((entry(p) for p in launch_tasks()),
+                     key=lambda e: (e["scenario"] is None, e["scenario"] or 0, e["id"]))
+    covered = {e["scenario"] for e in entries if e["scenario"] is not None} | {t["scenario"] for t in TESTS}
     missing = sorted(set(range(1, 28)) - covered)
     if missing:
         raise SystemExit(f"no task or test for launch scenario(s) {missing}")
     return {
         "version": "v1",
-        "about": ("The golden set: every launch scenario (1 to 27) and the task that tests it. Built from the task "
-                  "files by eval/golden/v1/build_manifest.py; do not edit by hand."),
+        "about": ("The golden set: every launch scenario (1 to 27) and the task that tests it, and the tasks kept from "
+                  "our own runs. Built from the task files by eval/golden/v1/build_manifest.py; do not edit by hand."),
         "counts": {"tasks": len(entries), "scenarios": len(covered),
+                   "from_our_runs": sum(e["scenario"] is None for e in entries),
                    "stratum": dict(sorted(Counter(e["stratum"] for e in entries).items())),
                    "expected_choice": dict(sorted(Counter(e["expected_choice"] for e in entries).items())),
                    "judged": sum(e["judged"] for e in entries),
