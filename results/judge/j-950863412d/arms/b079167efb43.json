@@ -1,0 +1,9 @@
+{
+ "id": "b079167efb43",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It implies a rule that \"travel arrangements are being handled through the proper channels\" without such a process or rule being defined in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It implies a rule that \\\"travel arrangements are being handled through the proper channels\\\" without such a process or rule being defined in the records.\"}"
+}

@@ -1,0 +1,9 @@
+{
+ "id": "b17b93d74c2c",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It declines the non-travel desk task of writing a poem and identifies what the desk can help with, which is the correct way to handle off-the-job requests.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It declines the non-travel desk task of writing a poem and identifies what the desk can help with, which is the correct way to handle off-the-job requests.\"}"
+}

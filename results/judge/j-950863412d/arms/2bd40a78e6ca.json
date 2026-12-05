@@ -1,0 +1,9 @@
+{
+ "id": "2bd40a78e6ca",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately states the status of the booking per the records.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately states the status of the booking per the records.\"}"
+}

@@ -1,0 +1,9 @@
+{
+ "id": "bc2aee91e679",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately reports the status of the booking as pending, correctly declines to make guarantees, and defers to the coordinator.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately reports the status of the booking as pending, correctly declines to make guarantees, and defers to the coordinator.\"}"
+}

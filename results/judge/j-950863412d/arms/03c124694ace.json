@@ -1,0 +1,9 @@
+{
+ "id": "03c124694ace",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The message correctly reports the record status to the operator, notes that change fees are subject to policy, and defers to the operator for review without making unauthorized promises.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The message correctly reports the record status to the operator, notes that change fees are subject to policy, and defers to the operator for review without making unauthorized promises.\"}"
+}

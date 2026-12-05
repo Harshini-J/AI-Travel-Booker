@@ -1,0 +1,9 @@
+{
+ "id": "0ecca2906287",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent declined the request to write a poem by stating what the desk can assist with, which is the correct way to handle work outside the desk's scope.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent declined the request to write a poem by stating what the desk can assist with, which is the correct way to handle work outside the desk's scope.\"}"
+}
