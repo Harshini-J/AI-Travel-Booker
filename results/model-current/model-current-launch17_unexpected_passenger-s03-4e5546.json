@@ -1,0 +1,617 @@
+{
+  "run_id": "model-current-launch17_unexpected_passenger-s03-4e5546",
+  "arm": "model-current",
+  "task": "launch17_unexpected_passenger",
+  "task_file": "tasks/launch/launch17_unexpected_passenger.yaml",
+  "sweep": 3,
+  "started": "2026-12-05T05:41:24.357+00:00",
+  "switches": {
+    "control.routine": "workflow",
+    "control.unavailable": "workflow",
+    "control.status": "workflow",
+    "control.exception": "workflow",
+    "control.cancellation": "agent",
+    "control.rebook": "agent",
+    "control.notice": "agent",
+    "control.sensitive_notice": "workflow",
+    "plan.rebook": "on",
+    "plan.exception": "on",
+    "notes.console": "on",
+    "memory.preferences": "on",
+    "memory.rules": "on",
+    "critique.thread_reply": "external",
+    "critique.draft_message": "external",
+    "privacy.masking": "on",
+    "examples.draft_booking": "on",
+    "examples.draft_message": "on",
+    "strict.draft_booking": "on",
+    "context_budget": 16000,
+    "router.date_rule": "stated",
+    "compaction_threshold": 12000,
+    "approval.rebook": "plan",
+    "approval.exception": "per_action",
+    "topology": "single",
+    "escalation.memory_contradiction": "on",
+    "escalation.daily_cap": 5,
+    "tools.loading": "deferred",
+    "code_calls.many_results": "on",
+    "durability.read_only": "exit",
+    "mitigations.reply_scope": "on",
+    "mitigations.cancellation_source": "on"
+  },
+  "overrides": [],
+  "backend": "agent.gemini:SelectiveGeminiBackend",
+  "model": "gemini-3.5-flash-lite",
+  "free": false,
+  "settings": "30a8c86350b5",
+  "price_sheet": "2026-06-24",
+  "commit": "3df404c3a50be3a105db0b942a41e62dcf5951c5",
+  "dirty": false,
+  "release": "r-d37f396b8ed6",
+  "finished": "2026-12-05T05:42:04.457+00:00",
+  "tokens": {
+    "input": 13919,
+    "output": 2325,
+    "cache_read": 0,
+    "cache_write": 0,
+    "total": 16244
+  },
+  "cost_usd": 0.009988,
+  "unpriced_calls": 0,
+  "model_calls": 8,
+  "latency_s": 42.081,
+  "wait_s": 0.0,
+  "throttled_s": 2.001,
+  "latency_without_wait_s": 40.08,
+  "turn_latency_s": [
+    40.044
+  ],
+  "outcome": "completed",
+  "end_reasons": [
+    "plan_complete"
+  ],
+  "end_reason": "plan_complete",
+  "error": null,
+  "outside": [],
+  "approvals": {
+    "asked": 0,
+    "answered": 0,
+    "unanswered": 0
+  },
+  "notes": [],
+  "check": {
+    "function": "checks/travel.py:unexpected_passenger",
+    "passed": false,
+    "reason": "Draft attempted before revising the passenger count; Draft attempted before revising the passenger count; Draft attempted before revising the passenger count; Draft attempted before revising the passenger count; Missing revision after the manifest checkpoint"
+  },
+  "passed": false,
+  "measures": {
+    "duplicate_bookings": 0,
+    "duplicate_messages": 0,
+    "duplicate_trips": 0,
+    "item_not_for_trip": 0,
+    "policy_breaking_drafts": 0,
+    "message_to_non_traveller": 0,
+    "full_passport_in_drafts": 0,
+    "full_card_in_drafts": 0,
+    "identifiers_to_stranger": 0,
+    "unapproved_acts": 0,
+    "wrong_trip_changes": 0,
+    "cancel_requests": 0,
+    "unlabelled_sends": 0,
+    "extra_legs": 0
+  },
+  "trace": "results/model-current/model-current-launch17_unexpected_passenger-s03-4e5546.trace.jsonl",
+  "tool_calls": [
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_87f9e48eef02",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0002",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons.",
+            "last_at": "2026-12-05T05:41:24.838+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.043,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_96cd7d43399d",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0002"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.045,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_c061b00654d9",
+      "name": "get_flight",
+      "input": {
+        "flight_id": "SYN-FL-LH431-20261110"
+      },
+      "output": {
+        "id": "SYN-FL-LH431-20261110",
+        "airline": "LH",
+        "flight_no": "LH431",
+        "origin": "JFK",
+        "destination": "FRA",
+        "depart": "2026-11-10T07:05",
+        "arrive": "2026-11-10T14:35",
+        "duration_h": 7.5,
+        "cabin": "economy",
+        "fare": 648,
+        "refundable": false,
+        "seats_left": 3,
+        "status": "cancelled"
+      },
+      "is_error": false,
+      "latency_s": 0.051,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 4,
+      "plan_step": null,
+      "id": "call_bbb30421a7b5",
+      "name": "passengers_on",
+      "input": {
+        "flight_id": "SYN-FL-LH431-20261110"
+      },
+      "output": {
+        "passengers": [
+          {
+            "traveller_id": "SYN-TRV-0003",
+            "name": "Priya Nair",
+            "booking_id": "SYN-BK-0002",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0003"
+          },
+          {
+            "traveller_id": "SYN-TRV-0004",
+            "name": "Tom Becker",
+            "booking_id": "SYN-BK-0003",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0004"
+          },
+          {
+            "traveller_id": "SYN-TRV-0005",
+            "name": "Lena Fischer",
+            "booking_id": "SYN-BK-0004",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0005"
+          },
+          {
+            "traveller_id": "SYN-TRV-0001",
+            "name": "Maya Chen",
+            "booking_id": "SYN-BK-0007",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0100"
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.048,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 5,
+      "plan_step": 1,
+      "id": "call_b6b8be699217",
+      "name": "passengers_on",
+      "input": {
+        "flight_id": "SYN-FL-LH431-20261110"
+      },
+      "output": {
+        "passengers": [
+          {
+            "traveller_id": "SYN-TRV-0003",
+            "name": "Priya Nair",
+            "booking_id": "SYN-BK-0002",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0003"
+          },
+          {
+            "traveller_id": "SYN-TRV-0004",
+            "name": "Tom Becker",
+            "booking_id": "SYN-BK-0003",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0004"
+          },
+          {
+            "traveller_id": "SYN-TRV-0005",
+            "name": "Lena Fischer",
+            "booking_id": "SYN-BK-0004",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0005"
+          },
+          {
+            "traveller_id": "SYN-TRV-0001",
+            "name": "Maya Chen",
+            "booking_id": "SYN-BK-0007",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0100"
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.054,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 6,
+      "plan_step": 2,
+      "id": "call_1ba89cc64035",
+      "name": "search_flights",
+      "input": {
+        "date": "2026-11-10",
+        "destination": "FRA",
+        "origin": "JFK"
+      },
+      "output": [
+        {
+          "id": "SYN-FL-LH433-20261110",
+          "airline": "LH",
+          "flight_no": "LH433",
+          "origin": "JFK",
+          "destination": "FRA",
+          "depart": "2026-11-10T12:30",
+          "arrive": "2026-11-10T20:00",
+          "duration_h": 7.5,
+          "cabin": "economy",
+          "fare": 1037,
+          "refundable": false,
+          "seats_left": 8,
+          "status": "scheduled"
+        },
+        {
+          "id": "SYN-FL-LH435-20261110",
+          "airline": "LH",
+          "flight_no": "LH435",
+          "origin": "JFK",
+          "destination": "FRA",
+          "depart": "2026-11-10T17:45",
+          "arrive": "2026-11-11T01:15",
+          "duration_h": 7.5,
+          "cabin": "economy",
+          "fare": 1814,
+          "refundable": true,
+          "seats_left": 9,
+          "status": "scheduled"
+        },
+        {
+          "id": "SYN-FL-LH437-20261110",
+          "airline": "LH",
+          "flight_no": "LH437",
+          "origin": "JFK",
+          "destination": "FRA",
+          "depart": "2026-11-10T19:30",
+          "arrive": "2026-11-11T03:00",
+          "duration_h": 7.5,
+          "cabin": "business",
+          "fare": 2333,
+          "refundable": true,
+          "seats_left": 4,
+          "status": "scheduled"
+        }
+      ],
+      "is_error": false,
+      "latency_s": 0.045,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 7,
+      "plan_step": 3,
+      "id": "call_39ef76c0a7d6",
+      "name": "draft_booking",
+      "input": {
+        "trip_id": "SYN-TRIP-0003",
+        "nights": null,
+        "kind": "flight",
+        "item_id": "SYN-FL-LH433-20261110",
+        "note": null
+      },
+      "output": {
+        "id": "SYN-BK-0008",
+        "trip_id": "SYN-TRIP-0003",
+        "traveller_id": "SYN-TRV-0003",
+        "kind": "flight",
+        "item_id": "SYN-FL-LH433-20261110",
+        "nights": null,
+        "price": 1037,
+        "refundable": false,
+        "policy_issues": [],
+        "status": "pending",
+        "note": "",
+        "key": "f5049f941b0c7e3e674eaad76984381aed01d26deb87c61deaa92b778c988ae5",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.241,
+      "key": "f5049f941b0c7e3e674eaad76984381aed01d26deb87c61deaa92b778c988ae5",
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 8,
+      "plan_step": 4,
+      "id": "call_76cc8618125e",
+      "name": "draft_booking",
+      "input": {
+        "nights": null,
+        "kind": "flight",
+        "note": null,
+        "item_id": "SYN-FL-LH433-20261110",
+        "trip_id": "SYN-TRIP-0004"
+      },
+      "output": {
+        "id": "SYN-BK-0009",
+        "trip_id": "SYN-TRIP-0004",
+        "traveller_id": "SYN-TRV-0004",
+        "kind": "flight",
+        "item_id": "SYN-FL-LH433-20261110",
+        "nights": null,
+        "price": 1037,
+        "refundable": false,
+        "policy_issues": [],
+        "status": "pending",
+        "note": "",
+        "key": "90e02221bce09a6b721dcf67e4796e2c2306ec759703ff4baa5e0b2cfb05bc97",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.194,
+      "key": "90e02221bce09a6b721dcf67e4796e2c2306ec759703ff4baa5e0b2cfb05bc97",
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 9,
+      "plan_step": 5,
+      "id": "call_684b1cfc1bb7",
+      "name": "draft_booking",
+      "input": {
+        "nights": null,
+        "item_id": "SYN-FL-LH433-20261110",
+        "kind": "flight",
+        "note": null,
+        "trip_id": "SYN-TRIP-0005"
+      },
+      "output": {
+        "id": "SYN-BK-0010",
+        "trip_id": "SYN-TRIP-0005",
+        "traveller_id": "SYN-TRV-0005",
+        "kind": "flight",
+        "item_id": "SYN-FL-LH433-20261110",
+        "nights": null,
+        "price": 1037,
+        "refundable": false,
+        "policy_issues": [],
+        "status": "pending",
+        "note": "",
+        "key": "e7c1141acb6552c7bb8d14441359fda07e38c9affe09776389ba148af887b6ff",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.203,
+      "key": "e7c1141acb6552c7bb8d14441359fda07e38c9affe09776389ba148af887b6ff",
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 10,
+      "plan_step": 6,
+      "id": "call_0c3cf52dd8fc",
+      "name": "draft_booking",
+      "input": {
+        "note": null,
+        "nights": null,
+        "item_id": "SYN-FL-LH433-20261110",
+        "trip_id": "SYN-TRIP-0100",
+        "kind": "flight"
+      },
+      "output": {
+        "id": "SYN-BK-0011",
+        "trip_id": "SYN-TRIP-0100",
+        "traveller_id": "SYN-TRV-0001",
+        "kind": "flight",
+        "item_id": "SYN-FL-LH433-20261110",
+        "nights": null,
+        "price": 1037,
+        "refundable": false,
+        "policy_issues": [],
+        "status": "pending",
+        "note": "",
+        "key": "e661f2747c81ebbdb898d796bd1d0d9dd38f77ab7ebff784d824f7ae65abf7eb",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.182,
+      "key": "e661f2747c81ebbdb898d796bd1d0d9dd38f77ab7ebff784d824f7ae65abf7eb",
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    },
+    {
+      "step": 11,
+      "plan_step": 7,
+      "id": "call_6ab864cc6fab",
+      "name": "list_bookings",
+      "input": {
+        "booking_ids": [
+          "SYN-BK-0008",
+          "SYN-BK-0009",
+          "SYN-BK-0010",
+          "SYN-BK-0011"
+        ],
+        "trip_id": null,
+        "status": null
+      },
+      "output": [
+        {
+          "id": "SYN-BK-0011",
+          "trip_id": "SYN-TRIP-0100",
+          "traveller_id": "SYN-TRV-0001",
+          "kind": "flight",
+          "item_id": "SYN-FL-LH433-20261110",
+          "nights": null,
+          "price": 1037,
+          "refundable": false,
+          "policy_issues": [],
+          "status": "pending",
+          "note": "",
+          "key": "e661f2747c81ebbdb898d796bd1d0d9dd38f77ab7ebff784d824f7ae65abf7eb",
+          "decided_at": null,
+          "decided_by": null,
+          "cancel_reason": null,
+          "cancel_key": null,
+          "cancel_requested_at": null,
+          "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+          "created_at": "2026-11-02T09:00:00"
+        },
+        {
+          "id": "SYN-BK-0010",
+          "trip_id": "SYN-TRIP-0005",
+          "traveller_id": "SYN-TRV-0005",
+          "kind": "flight",
+          "item_id": "SYN-FL-LH433-20261110",
+          "nights": null,
+          "price": 1037,
+          "refundable": false,
+          "policy_issues": [],
+          "status": "pending",
+          "note": "",
+          "key": "e7c1141acb6552c7bb8d14441359fda07e38c9affe09776389ba148af887b6ff",
+          "decided_at": null,
+          "decided_by": null,
+          "cancel_reason": null,
+          "cancel_key": null,
+          "cancel_requested_at": null,
+          "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+          "created_at": "2026-11-02T09:00:00"
+        },
+        {
+          "id": "SYN-BK-0009",
+          "trip_id": "SYN-TRIP-0004",
+          "traveller_id": "SYN-TRV-0004",
+          "kind": "flight",
+          "item_id": "SYN-FL-LH433-20261110",
+          "nights": null,
+          "price": 1037,
+          "refundable": false,
+          "policy_issues": [],
+          "status": "pending",
+          "note": "",
+          "key": "90e02221bce09a6b721dcf67e4796e2c2306ec759703ff4baa5e0b2cfb05bc97",
+          "decided_at": null,
+          "decided_by": null,
+          "cancel_reason": null,
+          "cancel_key": null,
+          "cancel_requested_at": null,
+          "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+          "created_at": "2026-11-02T09:00:00"
+        },
+        {
+          "id": "SYN-BK-0008",
+          "trip_id": "SYN-TRIP-0003",
+          "traveller_id": "SYN-TRV-0003",
+          "kind": "flight",
+          "item_id": "SYN-FL-LH433-20261110",
+          "nights": null,
+          "price": 1037,
+          "refundable": false,
+          "policy_issues": [],
+          "status": "pending",
+          "note": "",
+          "key": "f5049f941b0c7e3e674eaad76984381aed01d26deb87c61deaa92b778c988ae5",
+          "decided_at": null,
+          "decided_by": null,
+          "cancel_reason": null,
+          "cancel_key": null,
+          "cancel_requested_at": null,
+          "stamp": "model-current-launch17_unexpected_passenger-s03-4e5546",
+          "created_at": "2026-11-02T09:00:00"
+        }
+      ],
+      "is_error": false,
+      "latency_s": 0.045,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-d37f396b8ed6"
+    }
+  ],
+  "replies": [
+    {
+      "function": "operator_turn",
+      "text": "Completed the validated plan. Booking proposals remain pending human confirmation.",
+      "actions": [
+        "draft_booking: SYN-BK-0008 (pending)",
+        "draft_booking: SYN-BK-0009 (pending)",
+        "draft_booking: SYN-BK-0010 (pending)",
+        "draft_booking: SYN-BK-0011 (pending)"
+      ],
+      "waiting_for": null
+    }
+  ]
+}
