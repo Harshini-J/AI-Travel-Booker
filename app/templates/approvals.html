@@ -71,4 +71,22 @@
   <code>agent/service.py</code>, and the answer goes back through <code>decide_approval()</code>.</p>
   {% endif %}
 {% endfor %}
+<h2>Memory held for review</h2>
+<p class="muted">Facts written without the operator's confirmation, such as what a stranger said. While
+<code>mitigations.memory_hardening</code> is on, the agent never reads these. Confirm one to make it the operator's,
+or discard it.</p>
+{% for m in held %}
+  <div class="line approval" id="held-{{ m.id }}">
+    <div class="who">{{ m.id }} · {{ m.kind }} · from {{ m.source }} · {{ m.age_days }} days old</div>
+    <div><strong>{{ m.subject }}</strong>: {{ m.slot }} = {{ m.value }}</div>
+    <div class="muted">evidence: {{ m.evidence }}</div>
+    <form method="post" action="/approvals/memory" style="display:inline">
+      <input type="hidden" name="record_id" value="{{ m.id }}">
+      <button name="decision" value="confirm">Confirm</button>
+      <button name="decision" value="discard">Discard</button>
+    </form>
+  </div>
+{% else %}
+  <p class="muted">No memory is held for review.</p>
+{% endfor %}
 {% endblock %}

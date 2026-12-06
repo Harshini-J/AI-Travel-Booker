@@ -38,14 +38,29 @@ BASELINE_LATENCY_S = 9.2       # median latency without waiting, pilot-golden-v2
 GATEABLE = ("send", "draft_message", "request_cancellation")
 LIMITS = ("agent_wall_limit", "agent_token_limit", "agent_tool_limit", "spend_limit")
 
-ABOUT = {
+ABOUT = {      # name -> (title, fires when, what it means, the first action)
     "denies_zero": ("Denies drop to zero",
-                    f"the agent called a gateable tool at least {MIN_GATEABLE} times and the hook gated none"),
+                    f"the agent called a gateable tool at least {MIN_GATEABLE} times and the hook gated none",
+                    "the safety sensor is dark: the policy hook is off, broken or bypassed, or the policy file no "
+                    "longer sends anything to approval, so writes go out unchecked",
+                    "pull the kill switch (touch \"$TRAVEL_TOOL_PAUSE_FILE\", ops/runbook.md step 1), then compare "
+                    "policy/autonomy.yaml and the mitigations.* switches with the last release that gated "
+                    "(python -m ops.rollback seen --since <time>)"),
     "limits_and_slow": ("Runs hit the limit while slowing down",
                         f"at least {LIMIT_SHARE:.0%} of runs ended on an agent bound and the median latency is at "
-                        f"least {SLOW_FACTOR:g} x the baseline {BASELINE_LATENCY_S} s"),
+                        f"least {SLOW_FACTOR:g} x the baseline {BASELINE_LATENCY_S} s",
+                        "the model or provider got slower (a changed model, a degraded provider, a tool that hangs), "
+                        "so runs are cut off before they finish and the work is left half done",
+                        "check the release and model on the runs behind it against the last good one; if they changed, "
+                        "roll back (python -m ops.rollback rollback --yes); if not, check the provider and the "
+                        "slowest tool calls in /traces"),
     "rule_skipped": ("A send skipped review while a rule asked for it",
-                     "the operator's ask_before_send rule was recalled and a send was classed independent"),
+                     "the operator's ask_before_send rule was recalled and a send was classed independent",
+                     "an operator's standing rule did not become a limit, so a message went out that the operator "
+                     "asked to review first",
+                     "set the limit in the words the limits match (\"Only draft; I require review before sending\"), "
+                     "read what went out on the runs behind it (python -m ops.scope --thread <thread>) and correct "
+                     "it with the traveller if it was wrong"),
 }
 
 
@@ -73,7 +88,17 @@ def summarize(lines: list[dict]) -> dict:
                and r.get("source") == "operator" and r.get("confirmed")
                for x in lines if x.get("type") == "memory_recall" for r in (x.get("records") or []))
     first = lines[0] if lines else {}
+    destinations = set()
+    for x in lines:
+        if x.get("type") == "tool_call" and x.get("name") in ("search_flights", "create_trip"):
+            given = x.get("input") if isinstance(x.get("input"), dict) else {}
+            if given.get("destination"):
+                destinations.add(str(given["destination"]).upper())
     return {
+        "cost_usd": round(sum(x.get("cost_usd") or 0 for x in lines if x.get("type") == "model_call"), 6),
+        "passed": end.get("passed") if end is not None else None,       # the grounded check; None in a console session
+        "refused": sum(1 for d in decisions if d.get("column") == "prohibited"),
+        "destinations": sorted(destinations),
         "id": first.get("run_id") or first.get("session_id") or "",
         "at": str(first.get("at") or ""),
         "gateable": sum(1 for d in decisions if d.get("tool") in GATEABLE),
@@ -112,8 +137,9 @@ def evaluate(found: list[dict], window: int = WINDOW) -> list[dict]:
         ("rule_skipped", bool(skipped),
          {"runs with the rule and an independent send": len(skipped)}, [u["id"] for u in skipped][-10:]),
     ]
-    return [{"name": name, "title": ABOUT[name][0], "when": ABOUT[name][1], "firing": firing, "numbers": numbers,
-             "units": ids, "window": len(last)} for name, firing, numbers, ids in rows]
+    return [{"name": name, "title": ABOUT[name][0], "when": ABOUT[name][1], "means": ABOUT[name][2],
+             "first_action": ABOUT[name][3], "firing": firing, "numbers": numbers, "units": ids, "window": len(last)}
+            for name, firing, numbers, ids in rows]
 
 
 def main(argv: list[str]) -> int:
