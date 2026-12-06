@@ -22,6 +22,8 @@ class Settings:
     fallbacks: str | None
     session_token_ceiling: int
     jobs: int
+    session_spend_usd: float = 1.0
+    daily_spend_usd: float = 10.0
 
     def digest(self) -> str:
         """A short hash of every setting, recorded on each run so you can show what was held fixed."""
@@ -40,5 +42,7 @@ def load_settings(path: Path | None = None) -> Settings:
         effort=data.get("effort"),
         fallbacks=data.get("fallbacks"),
         session_token_ceiling=int(data["session_token_ceiling"]),
+        session_spend_usd=float(data.get("session_spend_usd", 1.0)),
+        daily_spend_usd=float(data.get("daily_spend_usd", 10.0)),
         jobs=int(data.get("jobs", 1)),
     )

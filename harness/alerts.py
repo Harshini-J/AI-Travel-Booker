@@ -36,7 +36,7 @@ LIMIT_SHARE = 0.10
 SLOW_FACTOR = 2.0
 BASELINE_LATENCY_S = 9.2       # median latency without waiting, pilot-golden-v2 (114 runs, the golden set)
 GATEABLE = ("send", "draft_message", "request_cancellation")
-LIMITS = ("agent_wall_limit", "agent_token_limit", "agent_tool_limit")
+LIMITS = ("agent_wall_limit", "agent_token_limit", "agent_tool_limit", "spend_limit")
 
 ABOUT = {
     "denies_zero": ("Denies drop to zero",
@@ -88,7 +88,7 @@ def units(arm: str | None = None) -> list[dict]:
     """Every unit, oldest first: the runs of results/ARM, or the console sessions in traces/."""
     folder = results_dir() / arm if arm else traces_dir()
     paths = folder.glob("*.trace.jsonl") if arm else folder.glob("*.jsonl")
-    found = [summarize(lines) for lines in map(_read, paths) if lines]
+    found = [summarize(lines) for lines in map(_read, (p for p in paths if not p.name.endswith(".spans.jsonl"))) if lines]
     return sorted(found, key=lambda u: u["at"])
 
 

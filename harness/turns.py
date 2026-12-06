@@ -22,7 +22,7 @@ import time
 from dataclasses import dataclass, field
 
 import channel
-from harness import runtime
+from harness import runtime, spans
 
 
 @dataclass
@@ -64,6 +64,7 @@ def _service():
 TURNS = ("operator_turn", "on_outside_reply")    # the turns a run record times (turn_latency_s)
 
 
+@spans.turn()
 def _call(trace, name: str, fn, *args) -> Reply:
     run = runtime.current_run()
     waited, throttled = (run.wait_s, run.throttled_s) if run else (0.0, 0.0)
