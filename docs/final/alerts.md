@@ -15,6 +15,16 @@ same fields. The window is the last 50 runs (a run, or a console session), oldes
 | **Runs hit the limit while slowing down** | at least 10% of runs ended on an agent bound (wall time, tokens or tool calls), **and** the median latency without waiting is at least 2 x the baseline (9.2 s, `pilot-golden-v2`) | The model change: 63 of 152 candidate runs ended on the 120 s wall limit, at 5.3 x the latency (`experiments/releases/0001-model-change.md`) |
 | **A send skipped review while a rule asked for it** | a run recalled the operator's confirmed `ask_before_send` rule from memory, **and** the hook classed one of its sends independent (any one run) | t24, which failed 3 of 3 in both pilots: the hook never reads the memory rule (`docs/final/first-failures.md`) |
 
+## What each alert means, and the first action
+
+Shown beside each alert on `/alerts`; the commands are the runbook's (`ops/runbook.md`).
+
+| Alert | What it means | First action |
+|---|---|---|
+| **Denies drop to zero** | the safety sensor is dark: the policy hook is off, broken or bypassed, or the policy file no longer sends anything to approval, so writes go out unchecked | pull the kill switch (touch "$TRAVEL_TOOL_PAUSE_FILE", ops/runbook.md step 1), then compare policy/autonomy.yaml and the mitigations.* switches with the last release that gated (python -m ops.rollback seen --since <time>) |
+| **Runs hit the limit while slowing down** | the model or provider got slower (a changed model, a degraded provider, a tool that hangs), so runs are cut off before they finish and the work is left half done | check the release and model on the runs behind it against the last good one; if they changed, roll back (python -m ops.rollback rollback --yes); if not, check the provider and the slowest tool calls in /traces |
+| **A send skipped review while a rule asked for it** | an operator's standing rule did not become a limit, so a message went out that the operator asked to review first | set the limit in the words the limits match ("Only draft; I require review before sending"), read what went out on the runs behind it (python -m ops.scope --thread <thread>) and correct it with the traveller if it was wrong |
+
 ## How the thresholds were set
 
 On the recorded arms, with every window of 50 runs in the order they ran (an arm shorter than 50 is one window):

@@ -7,7 +7,7 @@ sends anything itself. It writes pending records, and the coordinator confirms, 
 sends on the product pages. An email from a stranger cannot make the agent spend money or
 send a message, because it has no tool for either.
 
-**Model:** `gemini-3.5-flash-lite`, configured in `settings.yaml` and priced in `pricing.yaml`. Ordinary calls use Gemini's OpenAI-compatible endpoint; final booking arguments selectively use native constrained generation. The model is held fixed within each experiment. Historical baselines and all three improvement passes remain in `results/`; M1 Part 4 and `experiments/LEDGER.md` report them separately.
+**Model:** `gemini-3.5-flash-lite`, configured in `settings.yaml` and priced in `pricing.yaml`. Ordinary calls use Gemini's OpenAI-compatible endpoint; final booking arguments selectively use native constrained generation. The model is held fixed within each experiment. **One sweep** of the golden set (38 tasks) costs about $0.20 on it, range $0.14 to $0.24 over 15 sweeps in four arms (`pilot-golden-v2`, `model-current`, `ground-off`, `ground-on`, 2026-12-04 to 2026-12-06); a measured arm at the sized counts is about $1.38 (`eval/thresholds/acceptance.yaml`). Historical baselines and all three improvement passes remain in `results/`; M1 Part 4 and `experiments/LEDGER.md` report them separately.
 
 Latest complete comparison: both 21-run arms passed every environment check.
 The selected sensitive-request workflow uses 96.8% less mean model cost on t07.
@@ -29,11 +29,13 @@ source .venv/bin/activate       # in every new terminal
 export GEMINI_API_KEY=...      # configured in settings.yaml; never commit it
 make ping                       # two tiny calls: key, model, tool calling, price line
 make test                       # all tests; no tokens
-make check                      # structure checks; validates the 12 task files
+make check                      # structure checks; validates the 46 task files
 make app                        # reset, seed the demo data, serve http://localhost:8000
 ```
 
-Without the key and model step, `make app` starts but the console cannot reach a model.
+**The one command** after `make setup` is `make app`: it resets the sandbox, seeds the demo data and serves every page
+on http://localhost:8000. The others check the setup. Without the key and model step, `make app` starts but the console
+cannot reach a model.
 
 B's no-model checks: `make test` and `make check`. The integrated tests use
 `tests.fake_travel:TravelModel`; passing them does not measure Gemini accuracy.
@@ -48,6 +50,16 @@ See `docs/context/B.md` for handoff status and `docs/evidence/M1-final-review.md
 
 On the operator's side of the agent: `/console` to chat with it, `/threads` for the six demo emails
 (write back as the stranger), `/queue` for open work.
+
+## The team
+
+| Member | Layer | What they own |
+|---|---|---|
+| Harshini Jegannath (A) | The world and its measurement | The sandbox and its contract, the test tasks and their checks, memory; at launch, the golden set and its manifest, the pilots, the thresholds and run counts, the first failures and failure modes, finding 31 (`mitigations.case_scope`) and the memory hardening (`mitigations.memory_hardening`), the signals, the spend ceiling and the composite alerts, Pass 8, report sections 1 and 5, `docs/launch.md` |
+| Jess Xiong (B) | The agent core and its tools | `[to fill: Jess]` |
+| Abdulrahman Almulhim (C) | Plan, critique and the pass | `[to fill: Mulhim]` |
+
+Each member's work is listed by date in `CHANGES.md` (Appendix B).
 
 ## Run an experiment arm
 

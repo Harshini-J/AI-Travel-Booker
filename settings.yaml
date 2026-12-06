@@ -50,5 +50,8 @@ session_token_ceiling: 400000
 jobs: 1
 
 # Metered admission limits in USD, shared across workers using the same spend database.
-session_spend_usd: 1.00
-daily_spend_usd: 10.00
+# Set from our own runs (docs/final/signals.md): on the current model a run's spend plus its next call's
+# reservation reached P99 $0.094 and at most $0.101 over 2,100 runs ($0.156 in one a provider error cut off), so the session ceiling is twice that P99,
+# rounded up; no recorded run would have hit it. The day's ceiling is about twice our busiest day ($2.40).
+session_spend_usd: 0.20
+daily_spend_usd: 5.00

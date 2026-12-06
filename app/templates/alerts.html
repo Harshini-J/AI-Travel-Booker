@@ -11,20 +11,35 @@
   </label>
   <noscript><button type="submit">Show</button></noscript>
 </form>
+<h2>Signals</h2>
+<table>
+  <tr><th>Signal</th><th>Last {{ signals.window }} runs</th></tr>
+  <tr><td>Cost per run</td><td>P50 ${{ signals.cost_p50_usd }}, P99 ${{ signals.cost_p99_usd }};
+      <strong>{{ signals.over_ceiling }}</strong> over the ${{ signals.ceiling_usd }} session ceiling</td></tr>
+  <tr><td>Latency without waiting</td><td>P50 {{ signals.latency_p50_s }} s, P99 {{ signals.latency_p99_s }} s</td></tr>
+  <tr><td>Grounded outcome</td><td>{{ signals.grounded }}</td></tr>
+  <tr><td>Denies</td><td>{{ signals.refused }} refused, {{ signals.to_approval }} put to approval</td></tr>
+  <tr><td>Destinations seen first here</td><td>{{ signals.first_seen | join(', ') or 'none' }}{% if signals.unknown_destinations %};
+      <strong>not in the sandbox: {{ signals.unknown_destinations | join(', ') }}</strong>{% endif %}</td></tr>
+</table>
+<h2>Alerts</h2>
 {% set firing = alerts | selectattr('firing') | list %}
 <p class="{{ 'notice' if firing else 'muted' }}">{{ firing | length }} of {{ alerts | length }} alerts firing over the
   last {{ alerts[0].window if alerts else 0 }} runs.</p>
 <table>
-  <tr><th>Alert</th><th>State</th><th>Fires when</th><th>Now</th><th>Runs behind it</th></tr>
+  <tr><th>Alert</th><th>State</th><th>Fires when</th><th>What it means</th><th>First action</th><th>Now</th><th>Runs behind it</th></tr>
   {% for a in alerts %}
     <tr id="alert-{{ a.name }}">
       <td>{{ a.title }}</td>
       <td><strong>{{ 'FIRING' if a.firing else 'ok' }}</strong></td>
       <td>{{ a.when }}</td>
+      <td>{{ a.means }}</td>
+      <td>{{ a.first_action }}</td>
       <td>{% for k, v in a.numbers.items() %}{{ k }}: {{ v }}<br>{% endfor %}</td>
       <td>{% if a.firing %}{% for id, href in a.links %}<a href="{{ href }}">{{ id }}</a><br>{% endfor %}{% else %}<span class="muted">none</span>{% endif %}</td>
     </tr>
   {% endfor %}
 </table>
-<p class="muted">Each alert needs both of its signals at once. Thresholds and how they were set: <code>harness/alerts.py</code>.</p>
+<p class="muted">Each alert needs both of its signals at once. Thresholds and how they were set: <code>harness/alerts.py</code>,
+  <code>docs/final/alerts.md</code>; the signals and the ceiling: <code>docs/final/signals.md</code>.</p>
 {% endblock %}

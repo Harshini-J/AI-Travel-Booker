@@ -738,3 +738,35 @@ work, labelled every judge item, and chose each decision.
 Reuse: no assignment code; everything above was written for this project.
 Not done at this entry: [fill at the tag].
 
+
+## Final (launch week) — Harshini Jegannath (Person A), 2026-12-06
+
+The golden set: 38 tasks in `eval/golden/v1/manifest.yaml`, written from the task files by its builder and checked by
+a test; launch scenarios 1 to 9, 11, 12 and 14 as tasks with their checks (reusing t01 to t13 where they covered one),
+the code those scenarios needed, and four tasks kept from our own runs (t02, t03, t04, t07), each naming its run. Two
+golden-set pilots (102 and 114 runs); the acceptance thresholds and run counts sized from the second
+(`eval/thresholds/size.py`, `acceptance.yaml`), pushed before the model change; every failed pilot run marked at its
+first wrong step and tallied (`docs/final/first-failures.md`), our runs' failures clustered into failure modes
+(`docs/final/failure-modes.md`). Pass 8, the re-run of Pass 4 at the sized count (keep `router.date_rule=stated`).
+Finding 31 (someone else's records): its chain and a register test run first on the M2 build, then
+`mitigations.case_scope`, enforced in `policy/scope.py` on every tool result. Finding 32 and the memory
+hardening (`mitigations.memory_hardening`, `docs/security/finding-32.md`): a poisoned-memory test for each way the store
+is written (told to, by policy, by compaction, as a saved skill, the last two shown refused in code), compaction
+summaries that keep the source of outside text, held writes listed on the approvals page to confirm or discard, and one
+kind of fact held back and one let through. The signals
+(`harness/signals.py`), the spend ceiling set from our own P99, and three composite alerts (`harness/alerts.py`), each
+with what it means and the first action, on the `/alerts` page. Report section 5 (draft), the alerts paragraph in
+section 7, and readiness rows 1 and 4.
+
+Changed behaviour: in a run on a verified traveller's own thread the read tools return only that traveller's records
+(another traveller's are left out of a list and refused by ID as `outside_case`); the session spend ceiling is $0.20
+and the day's $5.00 (were $1.00 and $10.00); the app has an `/alerts` page, and `/approvals` lists memory held for
+review; a compaction summary says whose words each older turn held instead of an empty line for a tool result.
+
+AI assistance: Claude Code (Claude Opus) wrote code, tests and drafts under Harshini's direction and checked their
+numbers against the records. Harshini ran every paid arm and pilot, read and committed the work, and chose each
+decision.
+
+Reuse: no assignment code; everything above was written for this project.
+Not done at this entry: game day, the final runs, section 5 on the final runs, report section 1 and the launch-call
+paragraph, `docs/launch.md` beyond its draft, and Appendix A rows 1, 2, 7 and 10.

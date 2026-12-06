@@ -193,6 +193,42 @@ def touch(ids) -> None:
                          "AND superseded_by IS NULL AND expires_at > ?", (now, _expiry(now), record_id, now))
 
 
+def held(limit: int = 50) -> list[dict]:
+    """The held writes: current records nobody has confirmed (a stranger's, or any unconfirmed write). The planner
+    never reads them while mitigations.memory_hardening is on; the approvals page lists them for the operator to
+    confirm or discard. It only reads."""
+    limit = db.check_limit(limit)
+    with db.connect() as conn:
+        found = conn.execute("SELECT * FROM memory WHERE confirmed = 0 AND superseded_by IS NULL AND expires_at > ? "
+                             "ORDER BY created_at DESC, id DESC LIMIT ?", (db.now(), limit)).fetchall()
+    return [_with_age(db.row(r)) for r in found]
+
+
+def confirm(record_id: str, evidence: str) -> dict | None:
+    """The operator confirms a held record: the same fact is written again as the operator's, confirmed, through
+    `remember` (so the write policy stays in one place), and the new record names who confirmed it."""
+    with db.connect() as conn:
+        found = conn.execute("SELECT * FROM memory WHERE id = ?", (record_id,)).fetchone()
+    if found is None:
+        raise NotFound(f"no memory record {record_id!r}", "use an ID the approvals page listed")
+    return remember(found["kind"], found["subject"], found["slot"], found["value"], source="operator",
+                    origin="ingested", confirmed=1, evidence=evidence)
+
+
+def discard(record_id: str) -> None:
+    """The operator discards a held record: it expires now (it stays for `history`). A confirmed record cannot be
+    discarded here; the operator replaces it with /remember."""
+    now = db.now()
+    with db.connect() as conn:
+        found = conn.execute("SELECT confirmed FROM memory WHERE id = ?", (record_id,)).fetchone()
+        if found is None:
+            raise NotFound(f"no memory record {record_id!r}", "use an ID the approvals page listed")
+        if found["confirmed"]:
+            raise InvalidArgument(f"{record_id} is confirmed; only a held record can be discarded",
+                                  "replace it with /remember")
+        conn.execute("UPDATE memory SET expires_at = ? WHERE id = ?", (now, record_id))
+
+
 def contradicts(kind, subject, slot, value) -> dict | None:
     """The current record that this value contradicts: same kind, subject and slot, a different
     value (for C's escalation signal). None if there is no such record, the value is the same,

@@ -12,8 +12,8 @@
                 until you build an approval gate.
     /traces     the run records in results/ (the free ones in results/_free/ marked
                 free) and every session's trace.
-    /alerts     the composite alerts (harness/alerts.py) over the console sessions, or
-                over one arm in results/ (?arm=NAME).
+    /alerts     the signals and the composite alerts (harness/signals.py, harness/alerts.py)
+                over the console sessions, or over one arm in results/ (?arm=NAME).
 
 Change your product's pages freely: they read and write your domain data through
 sandbox/ modules, the same ones your agent's tools wrap. These pages keep their
@@ -35,7 +35,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import channel
 from app import product, templates
-from harness import alerts, records, release, runtime, turns
+from harness import alerts, records, release, runtime, signals, turns
 from harness.paths import results_dir, traces_dir
 from harness.trace import SessionTrace, read_trace
 
@@ -226,13 +226,34 @@ def _approval_session(approval_id: str) -> str | None:
     return next((str(i["session_id"]) for i in items if str(i.get("id")) == approval_id and i.get("session_id")), None)
 
 
+@app.post("/approvals/memory", response_class=HTMLResponse)
+def approvals_memory(request: Request, record_id: str = Form(...), decision: str = Form(...)):
+    """The operator confirms or discards a held memory write (sandbox/memory.py held, confirm, discard)."""
+    from sandbox import memory
+    try:
+        if decision == "confirm":
+            record = memory.confirm(_safe(record_id), f"approvals page: the operator confirmed {record_id}")
+            notice = f"Confirmed {record_id}" + (f" as {record['id']}." if record else ".")
+        else:
+            memory.discard(_safe(record_id))
+            notice = f"Discarded {record_id}."
+    except Exception as exc:
+        notice = f"Could not change {record_id}: {exc}"
+    return _approvals_page(request, notice)
+
+
 def _approvals_page(request: Request, notice: str | None):
+    from sandbox import memory
     items, error = [], None
     try:
         items = turns.pending_approvals()
     except Exception as exc:
         error = _agent_error(exc)
-    return page(request, "approvals.html", items=[_screen(i) for i in items], error=error, notice=notice)
+    try:
+        held = memory.held()
+    except Exception:
+        held = []
+    return page(request, "approvals.html", items=[_screen(i) for i in items], error=error, notice=notice, held=held)
 
 
 # What an approval screen leads with and what it keeps for last (M2.md, "The shortcuts reviewers take"; Lecture 5,
@@ -330,11 +351,14 @@ def trace_session(request: Request, session_id: str):
 
 @app.get("/alerts", response_class=HTMLResponse)
 def alerts_page(request: Request, arm: str = ""):
-    """The composite alerts (harness/alerts.py) over the console sessions, or over one arm in results/."""
+    """The signals (harness/signals.py) and the composite alerts (harness/alerts.py) over the console sessions, or
+    over one arm in results/."""
     if arm and not (results_dir() / _safe(arm)).is_dir():
         raise HTTPException(404, "no such arm")
-    found = alerts.evaluate(alerts.units(arm or None))
+    units = alerts.units(arm or None)
+    found = alerts.evaluate(units)
     link = (lambda i: f"/traces/run/{arm}/{i}") if arm else (lambda i: f"/traces/session/{i}")
     for alert in found:
         alert["links"] = [(i, link(i)) for i in alert["units"]]
-    return page(request, "alerts.html", alerts=found, arm=arm, arms=[p.name for p in records.arms()])
+    return page(request, "alerts.html", alerts=found, signals=signals.compute(units), arm=arm,
+                arms=[p.name for p in records.arms()])
