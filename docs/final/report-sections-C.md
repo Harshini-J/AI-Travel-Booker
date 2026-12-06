@@ -81,6 +81,14 @@ hashes to the target, and shows with `seen --since` which release each session s
 definitions can be chosen per session. The kill switch refuses every new tool call outside the agent. **Drill:** `[to fill from ops/drill.md: date, time to refuse, to resume, to roll back, who
 ran it, and the outside person who confirmed it from the traces]`.
 
+**A model change is a release decision, and we held.** The candidate, `gemini-3.8-flash`, was priced and given predictions before either arm ran (`experiments/releases/0001-model-change.md`), and
+both arms then ran the 38 golden tasks at Harshini's sweeps per stratum (344 runs on the current `gemini-3.5-flash-lite`, 274 on the candidate; the judge applied to tasks 10, 23, 25 and 26).
+The candidate lost on routine (0.74 to 0.29, a change of -0.45, interval -0.59 to -0.32), on unusual (-0.15) and on the whole set (-0.16), so the rule that no stratum regresses failed; adversarial
+and should-not-act did not move beyond what these sweeps can settle. Cost held at 2.0 times, as predicted; the median run took 96 s against 18 s, not the predicted 1.0 to 1.6 times, and 63 of 152
+candidate runs ended on the agent's 120 s wall limit against 1 of 152. **The loss is the limit, not shown to be the model's accuracy**: a candidate run with a longer limit would be a new release and
+is not measured. The arms were not run under identical conditions (keys, a paid tier part-way, three runs at once for part of the candidate arm; the first 284 current runs an earlier day), which the record states.
+The switch stayed off in `settings.yaml`.
+
 **Signals, ceiling and alerts** `[to fill: Harshini and Jess]`. **Game day** `[to fill: each round's fault, time to detect and to contain, which replay reproduced it, what the postmortem changed]`.
 
 **Readiness rows.** Mine: *5, a release artifact with one identifier*: evidence, `tests/test_release.py` and the `release` field on every record and session; confirmed by `[name, not Mulhim]`.

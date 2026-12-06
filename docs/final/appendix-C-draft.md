@@ -12,6 +12,6 @@ Written for: whoever assembles the report (the table is shared, each owner fills
 
 **The other passes' rows** (copy the pattern; each owner writes theirs from their own ledger entry): Pass 2 (Jess), Pass 3 (Jess), Pass 5 (Jess), and any re-run or new pass each of you adds.
 
-**Decisions in sections 1 to 7 that rest on an entry** (C's): the architecture's workflow-or-agent choice for t02 rests on Pass 2 (Jess's) and Pass 1; the autonomy model's mitigation rows (section 4) rest on Pass 6; operations (section 7) rests on no entry (its evidence is the drill and the register tests). `[to fill: any others]`.
+**Decisions in sections 1 to 7 that rest on an entry** (C's): the architecture's workflow-or-agent choice for t02 rests on Pass 2 (Jess's) and Pass 1; the autonomy model's mitigation rows (section 4) rest on Pass 6; operations (section 7) rests on no ledger entry (its evidence is the drill and the register tests), except its model-change paragraph, which rests on release record `experiments/releases/0001-model-change.md` (a release decision, not a pass: no ledger entry, no row above; verdict hold, 2026-12-05). Decisions in sections 3, 5 and 6 that rest on an entry are Jess's and Harshini's to add.
 
 **Pilot verdicts a re-run overturned:** Pass 1's pass pattern on t02 (3 of 3 off, 2 of 3 on) came out 0 of 3 off, 2 of 3 on in Pass 7; the keep verdict stands on cost. Others: `[to fill after the other re-runs]`. **Accuracy-against-cost plot:** `[Jess's plot, once the re-runs exist]`.
