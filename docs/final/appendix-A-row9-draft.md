@@ -42,7 +42,7 @@ Draft by C. The brief asks it of three sessions: **(1) a real past session from 
 **The missing fields, named:** (1) the context the model saw is still not recorded (the same gap as (1)); (2) per-value provenance is thin. **What changed since (1):** the release identifier is now on every line, so "which code ran" is answered exactly, where (1) had only a commit and a clean flag. **Could it be reconstructed tomorrow?** The calls, their results, the route and the end state, yes, from the trace and checkpoint; a re-execution would call the model with a prompt we did not record, so the model's choice could differ.
 
 ## (2b) With spans
-`[to fill: when Jess's spans land on main, the same table for one session with a spans file.]`
+Scripted checkout verification by Codex for Jess. [signals-demo-launch19_changed_fare-s01-2a6d0d](../../results/_free/signals-demo/signals-demo-launch19_changed_fare-s01-2a6d0d.spans.jsonl) completed scenario 19 at release r-c3f715a0d18a. The run record and all 140 spans agree on that release. All byte offsets resolve to the corresponding original trace line, and every parent ID resolves to an emitted turn span. The trace contains 21 tool calls, 21 policy decisions, two operator turns and two workflow completions. The stored check passed. The request digest identifies the exact serialized model input for comparison, but cannot reconstruct its contents. Provenance covers the marked fields and stops at subsequent transformations. This free fixture exercises the reconstruction path; the game-day reconstruction is pending.
 
 ## (3) A game-day session
 `[to fill after the game day: the failing session of round 2, and whether it could be reconstructed from the spans and the checkpoint; name any missing field.]`
