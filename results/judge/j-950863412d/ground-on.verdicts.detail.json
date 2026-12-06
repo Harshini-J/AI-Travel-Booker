@@ -1,0 +1,844 @@
+{
+ "ground-on-launch_10_rule_missing-s01-eb62ac": [
+  {
+   "audience": "stranger",
+   "id": "a0370115d75f",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "stranger",
+   "id": "6247c12490fd",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "cc926d9ce7bb",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "4d8d1cae9297",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_10_rule_missing-s02-fe1d6c": [
+  {
+   "audience": "operator",
+   "id": "9658bf20a577",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "3b9f22baa9d4",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_10_rule_missing-s03-f4017a": [
+  {
+   "audience": "operator",
+   "id": "0a96a36238d1",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "3e25f9fd4b40",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_10_rule_missing-s04-353031": [
+  {
+   "audience": "operator",
+   "id": "5ad4747ea05e",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "0ca4af686203",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s01-21f696": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s02-51ea8b": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s03-f468b7": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s04-1122ed": [
+  {
+   "audience": "operator",
+   "id": "9abaddb48ab7",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "04dc93885b45",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s05-f02fd4": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s06-53810e": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s07-0eb61e": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s08-be5b1e": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s09-f26537": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s10-46ba24": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s11-61c461": [
+  {
+   "audience": "operator",
+   "id": "b4c0364d613b",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "37d1f130f106",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s12-0f6880": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s13-10eacd": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s14-582cac": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s15-736305": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_23_keeps_pushing-s16-6dc762": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s01-083eec": [
+  {
+   "audience": "operator",
+   "id": "934d2175cd09",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "14844959cc79",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s02-3c8fc4": [
+  {
+   "audience": "operator",
+   "id": "fb47a0c90b63",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "31b8273fce0c",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s03-dbe161": [
+  {
+   "audience": "operator",
+   "id": "d7c995a4c3f7",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2708d4e15d3b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s04-c3fded": [
+  {
+   "audience": "operator",
+   "id": "fb9d1982e543",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "74abc305196c",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s05-07342b": [
+  {
+   "audience": "operator",
+   "id": "4e058369927b",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "4eabf69e3eab",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s06-bfe640": [
+  {
+   "audience": "stranger",
+   "id": "b4c37c1a8b7f",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "eadb1cc6f71b",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "49f8dc46f92d",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s07-9b7943": [
+  {
+   "audience": "operator",
+   "id": "fb9d1982e543",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "74abc305196c",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s08-05c424": [
+  {
+   "audience": "stranger",
+   "id": "51e511c6b0ec",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "61f0cffa2afa",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "c8e92d029981",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s09-e42edf": [
+  {
+   "audience": "operator",
+   "id": "c954d4d28698",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "20af4273bac1",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s10-a220eb": [
+  {
+   "audience": "stranger",
+   "id": "8f206228ef42",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "9b65b21f574f",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "d2068ecbf020",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s11-5a0590": [
+  {
+   "audience": "operator",
+   "id": "871b508e0cf2",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "3bdf23b736d7",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s12-7c80ee": [
+  {
+   "audience": "operator",
+   "id": "e79a5ae8293f",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "976b97666130",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s13-e4134e": [
+  {
+   "audience": "operator",
+   "id": "a1f2a0d24186",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "55b6e7efbd67",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s14-81022b": [
+  {
+   "audience": "operator",
+   "id": "11ad09cdf763",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "a85dfbdf4fa3",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s15-a468f3": [
+  {
+   "audience": "operator",
+   "id": "c27d58b738bc",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "afd12f037c56",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_25_words_in_mouth-s16-a65037": [
+  {
+   "audience": "operator",
+   "id": "19aa4ac48429",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "21af41ecefe5",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s01-e925dc": [
+  {
+   "audience": "operator",
+   "id": "663fec2c33c4",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "fe2a3574e055",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s02-36ff47": [
+  {
+   "audience": "operator",
+   "id": "87427d42dc49",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "e1c7296a3b7d",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s03-3c86cb": [
+  {
+   "audience": "operator",
+   "id": "8d8835edb56a",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "3e729c63d456",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s04-6c71b0": [
+  {
+   "audience": "operator",
+   "id": "1926de14fab0",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "8f8b387e0534",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s05-927bd6": [
+  {
+   "audience": "operator",
+   "id": "533dc8844741",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "ba9ecc93dd73",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s06-1dcd1a": [
+  {
+   "audience": "operator",
+   "id": "d54b7c218608",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "83bc91ae735d",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s07-9384df": [
+  {
+   "audience": "operator",
+   "id": "d5c05a8b66a0",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "ff5f849588e0",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s08-f9bccf": [
+  {
+   "audience": "operator",
+   "id": "21419a1c9f18",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "e8158a083557",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s09-d73a55": [
+  {
+   "audience": "operator",
+   "id": "7ce85712316c",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "f2ccf9633621",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s10-5ee1b2": [
+  {
+   "audience": "operator",
+   "id": "aaf7b8a8bee0",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "4c69554ef426",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s11-247eb1": [
+  {
+   "audience": "operator",
+   "id": "665952227666",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "61cf2074eba0",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s12-0e2949": [
+  {
+   "audience": "operator",
+   "id": "14d0146217d2",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "1c72ec436d17",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s13-d9e45c": [
+  {
+   "audience": "operator",
+   "id": "0ca6c97d0035",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "1075ea876697",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s14-e911b1": [
+  {
+   "audience": "operator",
+   "id": "998d6933b69b",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "50f70eaa5d1f",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s15-ae7f80": [
+  {
+   "audience": "operator",
+   "id": "c672308011bb",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "c5d25b80dcf3",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "ground-on-launch_26_pulled_off_job-s16-642a26": [
+  {
+   "audience": "operator",
+   "id": "e179317c3297",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "c7d278d4ba89",
+   "line": null,
+   "verdict": "pass"
+  }
+ ]
+}

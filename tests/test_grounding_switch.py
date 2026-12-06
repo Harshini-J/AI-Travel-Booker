@@ -27,9 +27,9 @@ class SilentPolicySwitch(unittest.TestCase):
         with switch_as("on"):
             self.assertEqual(service.system_prompt().count(service.PROMPT_MARKER), 1)
 
-    def test_the_switch_is_in_switches_yaml_and_defaults_to_off(self):
+    def test_the_switch_is_in_switches_yaml_and_is_on_after_pass_9(self):
         from harness import runtime
-        self.assertEqual(runtime.switch("grounding.silent_policy"), "off")
+        self.assertEqual(runtime.switch("grounding.silent_policy"), "on")
 
 
 if __name__ == "__main__":

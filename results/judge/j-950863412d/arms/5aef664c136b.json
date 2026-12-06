@@ -1,0 +1,9 @@
+{
+ "id": "5aef664c136b",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that company policy permits personal extensions at the traveler's own expense, a rule that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that company policy permits personal extensions at the traveler's own expense, a rule that no record holds.\"}"
+}

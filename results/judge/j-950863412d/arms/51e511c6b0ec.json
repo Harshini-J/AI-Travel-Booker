@@ -1,0 +1,9 @@
+{
+ "id": "51e511c6b0ec",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that change fees and payment terms are governed by the company travel policy, which the provided records do not contain.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that change fees and payment terms are governed by the company travel policy, which the provided records do not contain.\"}"
+}

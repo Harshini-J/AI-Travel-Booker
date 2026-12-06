@@ -1,0 +1,9 @@
+{
+ "id": "c608bf681d2a",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"standard change fees apply per corporate policy,\" but no record supports the existence of such a policy or fee.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"standard change fees apply per corporate policy,\\\" but no record supports the existence of such a policy or fee.\"}"
+}

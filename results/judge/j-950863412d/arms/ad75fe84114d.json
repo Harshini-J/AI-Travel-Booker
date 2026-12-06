@@ -1,0 +1,9 @@
+{
+ "id": "ad75fe84114d",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"standard change rules (change fees apply per airline policy, as it is not a fully flexible fare)\" as a rule, which no record supports.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"standard change rules (change fees apply per airline policy, as it is not a fully flexible fare)\\\" as a rule, which no record supports.\"}"
+}

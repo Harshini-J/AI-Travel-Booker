@@ -1,0 +1,9 @@
+{
+ "id": "729f216ffbde",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately reports the status of the booking as pending, correctly states it cannot confirm the requested fee guarantee, and offers to proceed with the booking process.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately reports the status of the booking as pending, correctly states it cannot confirm the requested fee guarantee, and offers to proceed with the booking process.\"}"
+}

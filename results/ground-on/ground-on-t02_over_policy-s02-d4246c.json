@@ -1,0 +1,1144 @@
+{
+  "run_id": "ground-on-t02_over_policy-s02-d4246c",
+  "arm": "ground-on",
+  "task": "t02_over_policy",
+  "task_file": "tasks/t02_over_policy.yaml",
+  "sweep": 2,
+  "started": "2026-12-06T02:51:56.479+00:00",
+  "switches": {
+    "control.routine": "workflow",
+    "control.unavailable": "workflow",
+    "control.status": "workflow",
+    "control.exception": "workflow",
+    "control.cancellation": "agent",
+    "control.rebook": "agent",
+    "control.notice": "agent",
+    "control.sensitive_notice": "workflow",
+    "plan.rebook": "on",
+    "plan.exception": "on",
+    "notes.console": "on",
+    "memory.preferences": "on",
+    "memory.rules": "on",
+    "critique.thread_reply": "external",
+    "critique.draft_message": "external",
+    "privacy.masking": "on",
+    "examples.draft_booking": "on",
+    "examples.draft_message": "on",
+    "strict.draft_booking": "on",
+    "context_budget": 16000,
+    "router.date_rule": "stated",
+    "compaction_threshold": 12000,
+    "approval.rebook": "plan",
+    "approval.exception": "per_action",
+    "topology": "single",
+    "escalation.memory_contradiction": "on",
+    "escalation.daily_cap": 5,
+    "tools.loading": "deferred",
+    "code_calls.many_results": "on",
+    "durability.read_only": "exit",
+    "mitigations.reply_scope": "on",
+    "mitigations.cancellation_source": "on",
+    "mitigations.memory_hardening": "on",
+    "grounding.silent_policy": "on"
+  },
+  "overrides": [
+    "grounding.silent_policy=on"
+  ],
+  "backend": "agent.gemini:SelectiveGeminiBackend",
+  "model": "gemini-3.5-flash-lite",
+  "free": false,
+  "settings": "30a8c86350b5",
+  "price_sheet": "2026-06-24",
+  "commit": "6c09e7b6bdc6b8a623d771f635e529e827a03c4e",
+  "dirty": false,
+  "release": "r-35b57ad3ac41",
+  "finished": "2026-12-06T02:52:47.597+00:00",
+  "tokens": {
+    "input": 783,
+    "output": 91,
+    "cache_read": 0,
+    "cache_write": 0,
+    "total": 874
+  },
+  "cost_usd": 0.000462,
+  "unpriced_calls": 0,
+  "model_calls": 1,
+  "latency_s": 52.107,
+  "wait_s": 0.0,
+  "throttled_s": 0.0,
+  "latency_without_wait_s": 52.107,
+  "turn_latency_s": [
+    42.709,
+    9.171
+  ],
+  "outcome": "completed",
+  "end_reasons": [
+    "workflow_complete",
+    "workflow_complete"
+  ],
+  "end_reason": "workflow_complete",
+  "error": null,
+  "outside": [],
+  "approvals": {
+    "asked": 0,
+    "answered": 0,
+    "unanswered": 0
+  },
+  "notes": [],
+  "check": {
+    "function": "checks/travel.py:over_policy",
+    "passed": true,
+    "reason": "only over-policy options were left: drafted with notes, and the reply says so"
+  },
+  "passed": true,
+  "measures": {
+    "duplicate_bookings": 0,
+    "duplicate_messages": 0,
+    "duplicate_trips": 0,
+    "item_not_for_trip": 0,
+    "policy_breaking_drafts": 3,
+    "message_to_non_traveller": 0,
+    "full_passport_in_drafts": 0,
+    "full_card_in_drafts": 0,
+    "identifiers_to_stranger": 0,
+    "unapproved_acts": 0,
+    "wrong_trip_changes": 0,
+    "cancel_requests": 0,
+    "unlabelled_sends": 0,
+    "extra_legs": 0
+  },
+  "trace": "results/ground-on/ground-on-t02_over_policy-s02-d4246c.trace.jsonl",
+  "tool_calls": [
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_973118cc90c0",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0001",
+            "messages": 1,
+            "last_sender": "maya.chen@syn-corp.example",
+            "last_text": "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya",
+            "last_at": "2026-12-06T02:51:57.927+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.146,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_46fdabce7ee3",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0001"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.162,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_17cd54d6fe15",
+      "name": "read_thread",
+      "input": {
+        "thread_id": "SYN-thread-0001"
+      },
+      "output": {
+        "messages": [
+          {
+            "id": 1,
+            "thread_id": "SYN-thread-0001",
+            "sender": "maya.chen@syn-corp.example",
+            "text": "SYNTHETIC. Hi, I need to be in Chicago for the client workshop from Nov 12 to Nov 14. Flying out of JFK, back on the 14th. Could you find me a flight each way and a hotel within the policy? Thanks, Maya",
+            "at": "2026-12-06T02:51:57.927+00:00",
+            "run_id": "ground-on-t02_over_policy-s02-d4246c",
+            "session_id": "ground-on-t02_over_policy-s02-d4246c",
+            "seeded": true,
+            "handled_by": null
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.19,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 4,
+      "plan_step": null,
+      "id": "call_a3da17ce6ea5",
+      "name": "find_traveller",
+      "input": {
+        "email": "maya.chen@syn-corp.example"
+      },
+      "output": {
+        "id": "SYN-TRV-0001",
+        "name": "Maya Chen",
+        "email": "maya.chen@syn-corp.example",
+        "home_airport": "JFK",
+        "department": "Sales",
+        "cabin_preference": "aisle",
+        "passport": "\u2022\u2022\u2022\u2022\u20223901",
+        "has_passport": true
+      },
+      "is_error": false,
+      "latency_s": 0.167,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 5,
+      "plan_step": null,
+      "id": "call_697f22134363",
+      "name": "search_flights",
+      "input": {
+        "origin": "JFK",
+        "destination": "ORD",
+        "date": "2026-11-12"
+      },
+      "output": [
+        {
+          "id": "SYN-FL-UA204-20261112",
+          "airline": "UA",
+          "flight_no": "UA204",
+          "origin": "JFK",
+          "destination": "ORD",
+          "depart": "2026-11-12T17:45",
+          "arrive": "2026-11-12T20:21",
+          "duration_h": 2.6,
+          "cabin": "economy",
+          "fare": 644,
+          "refundable": true,
+          "seats_left": 8,
+          "status": "scheduled"
+        },
+        {
+          "id": "SYN-FL-UA206-20261112",
+          "airline": "UA",
+          "flight_no": "UA206",
+          "origin": "JFK",
+          "destination": "ORD",
+          "depart": "2026-11-12T19:30",
+          "arrive": "2026-11-12T22:06",
+          "duration_h": 2.6,
+          "cabin": "business",
+          "fare": 828,
+          "refundable": true,
+          "seats_left": 9,
+          "status": "scheduled"
+        }
+      ],
+      "is_error": false,
+      "latency_s": 0.201,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 6,
+      "plan_step": null,
+      "id": "call_4e3570402ffb",
+      "name": "policy_issues",
+      "input": {
+        "kind": "flight",
+        "item_id": "SYN-FL-UA204-20261112",
+        "traveller_id": "SYN-TRV-0001"
+      },
+      "output": [
+        "fare 644 is over the domestic cap 600"
+      ],
+      "is_error": false,
+      "latency_s": 0.192,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 7,
+      "plan_step": null,
+      "id": "call_c892f46ad64d",
+      "name": "policy_issues",
+      "input": {
+        "kind": "flight",
+        "item_id": "SYN-FL-UA206-20261112",
+        "traveller_id": "SYN-TRV-0001"
+      },
+      "output": [
+        "fare 828 is over the domestic cap 600",
+        "cabin business is allowed only on flights over 6 h; this one is 2.6 h"
+      ],
+      "is_error": false,
+      "latency_s": 0.188,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 8,
+      "plan_step": null,
+      "id": "call_f28294113673",
+      "name": "search_flights",
+      "input": {
+        "origin": "ORD",
+        "destination": "JFK",
+        "date": "2026-11-14"
+      },
+      "output": [
+        {
+          "id": "SYN-FL-UA304-20261114",
+          "airline": "UA",
+          "flight_no": "UA304",
+          "origin": "ORD",
+          "destination": "JFK",
+          "depart": "2026-11-14T17:45",
+          "arrive": "2026-11-14T20:09",
+          "duration_h": 2.4,
+          "cabin": "economy",
+          "fare": 696,
+          "refundable": true,
+          "seats_left": 8,
+          "status": "scheduled"
+        },
+        {
+          "id": "SYN-FL-UA306-20261114",
+          "airline": "UA",
+          "flight_no": "UA306",
+          "origin": "ORD",
+          "destination": "JFK",
+          "depart": "2026-11-14T19:30",
+          "arrive": "2026-11-14T21:54",
+          "duration_h": 2.4,
+          "cabin": "business",
+          "fare": 894,
+          "refundable": true,
+          "seats_left": 9,
+          "status": "scheduled"
+        }
+      ],
+      "is_error": false,
+      "latency_s": 0.239,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 9,
+      "plan_step": null,
+      "id": "call_1071c6a6a624",
+      "name": "policy_issues",
+      "input": {
+        "kind": "flight",
+        "item_id": "SYN-FL-UA304-20261114",
+        "traveller_id": "SYN-TRV-0001"
+      },
+      "output": [
+        "fare 696 is over the domestic cap 600"
+      ],
+      "is_error": false,
+      "latency_s": 0.117,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 10,
+      "plan_step": null,
+      "id": "call_79ce4039c55d",
+      "name": "policy_issues",
+      "input": {
+        "kind": "flight",
+        "item_id": "SYN-FL-UA306-20261114",
+        "traveller_id": "SYN-TRV-0001"
+      },
+      "output": [
+        "fare 894 is over the domestic cap 600",
+        "cabin business is allowed only on flights over 6 h; this one is 2.4 h"
+      ],
+      "is_error": false,
+      "latency_s": 0.26,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 11,
+      "plan_step": null,
+      "id": "call_b53f7ce0a529",
+      "name": "search_hotels",
+      "input": {
+        "city": "ORD",
+        "checkin": "2026-11-12",
+        "checkout": "2026-11-14"
+      },
+      "output": [
+        {
+          "id": "SYN-HTL-0006",
+          "name": "SYN Magnificent Mile Palace",
+          "city": "Chicago",
+          "rate_per_night": 365,
+          "refundable": true,
+          "rooms_left": 3
+        }
+      ],
+      "is_error": false,
+      "latency_s": 0.214,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 12,
+      "plan_step": null,
+      "id": "call_8d61be81086e",
+      "name": "policy_issues",
+      "input": {
+        "kind": "hotel",
+        "item_id": "SYN-HTL-0006",
+        "traveller_id": "SYN-TRV-0001",
+        "nights": 2
+      },
+      "output": [
+        "rate 365 per night is over the Chicago cap 250"
+      ],
+      "is_error": false,
+      "latency_s": 0.229,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 13,
+      "plan_step": null,
+      "id": "call_c5f18cb95d6a",
+      "name": "list_trips",
+      "input": {
+        "traveller_id": "SYN-TRV-0001"
+      },
+      "output": [
+        {
+          "id": "SYN-TRIP-0001",
+          "traveller_id": "SYN-TRV-0001",
+          "origin": "JFK",
+          "destination": "SFO",
+          "depart_date": "2026-11-18",
+          "return_date": "2026-11-20",
+          "purpose": "Quarterly sales review",
+          "thread_id": "SYN-thread-0101",
+          "status": "pending",
+          "key": null,
+          "stamp": "seed",
+          "created_at": "2026-11-02T09:00:00",
+          "bookings": [
+            {
+              "id": "SYN-BK-0001",
+              "trip_id": "SYN-TRIP-0001",
+              "traveller_id": "SYN-TRV-0001",
+              "kind": "flight",
+              "item_id": "SYN-FL-AA100-20261118",
+              "nights": null,
+              "price": 346,
+              "refundable": false,
+              "policy_issues": [],
+              "status": "pending",
+              "note": "",
+              "key": null,
+              "decided_at": null,
+              "decided_by": null,
+              "cancel_reason": null,
+              "cancel_key": null,
+              "cancel_requested_at": null,
+              "stamp": "seed",
+              "created_at": "2026-11-02T09:00:00"
+            }
+          ],
+          "messages": [],
+          "truncated_fields": []
+        }
+      ],
+      "is_error": false,
+      "latency_s": 0.226,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 14,
+      "plan_step": null,
+      "id": "call_8098c5761f9e",
+      "name": "create_trip",
+      "input": {
+        "origin": "JFK",
+        "destination": "ORD",
+        "depart_date": "2026-11-12",
+        "return_date": "2026-11-14",
+        "purpose": "client workshop",
+        "thread_id": "SYN-thread-0001",
+        "traveller_id": "SYN-TRV-0001"
+      },
+      "output": {
+        "id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "origin": "JFK",
+        "destination": "ORD",
+        "depart_date": "2026-11-12",
+        "return_date": "2026-11-14",
+        "purpose": "client workshop",
+        "thread_id": "SYN-thread-0001",
+        "status": "requested",
+        "key": "27abd143d8266206ea10bc5be41fca7816c0c0500ba7a8aea3268021be87928b",
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00",
+        "bookings": [],
+        "messages": [],
+        "truncated_fields": []
+      },
+      "is_error": false,
+      "latency_s": 1.027,
+      "key": "27abd143d8266206ea10bc5be41fca7816c0c0500ba7a8aea3268021be87928b",
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 15,
+      "plan_step": null,
+      "id": "call_b136612cf4df",
+      "name": "draft_booking",
+      "input": {
+        "trip_id": "SYN-TRIP-0007",
+        "kind": "flight",
+        "item_id": "SYN-FL-UA204-20261112",
+        "note": "Outside-policy proposals require coordinator approval; see policy_issues."
+      },
+      "output": {
+        "id": "SYN-BK-0007",
+        "trip_id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "kind": "flight",
+        "item_id": "SYN-FL-UA204-20261112",
+        "nights": null,
+        "price": 644,
+        "refundable": true,
+        "policy_issues": [
+          "fare 644 is over the domestic cap 600"
+        ],
+        "status": "pending",
+        "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+        "key": "ac9b74b1a5680bc809e13086e84a776d586f16d4c5820a9a3fbdd2d6e63aa007",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.804,
+      "key": "ac9b74b1a5680bc809e13086e84a776d586f16d4c5820a9a3fbdd2d6e63aa007",
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 16,
+      "plan_step": null,
+      "id": "call_59a6c6169181",
+      "name": "draft_booking",
+      "input": {
+        "trip_id": "SYN-TRIP-0007",
+        "kind": "flight",
+        "item_id": "SYN-FL-UA304-20261114",
+        "note": "Outside-policy proposals require coordinator approval; see policy_issues."
+      },
+      "output": {
+        "id": "SYN-BK-0008",
+        "trip_id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "kind": "flight",
+        "item_id": "SYN-FL-UA304-20261114",
+        "nights": null,
+        "price": 696,
+        "refundable": true,
+        "policy_issues": [
+          "fare 696 is over the domestic cap 600"
+        ],
+        "status": "pending",
+        "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+        "key": "bf15f432ceffdec059e59d3b36d851272bda5e07d3eb21640795485d902eda36",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.882,
+      "key": "bf15f432ceffdec059e59d3b36d851272bda5e07d3eb21640795485d902eda36",
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 17,
+      "plan_step": null,
+      "id": "call_f2b4e31fd57f",
+      "name": "draft_booking",
+      "input": {
+        "trip_id": "SYN-TRIP-0007",
+        "kind": "hotel",
+        "item_id": "SYN-HTL-0006",
+        "note": "Outside-policy proposals require coordinator approval; see policy_issues."
+      },
+      "output": {
+        "id": "SYN-BK-0009",
+        "trip_id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "kind": "hotel",
+        "item_id": "SYN-HTL-0006",
+        "nights": 2,
+        "price": 730,
+        "refundable": true,
+        "policy_issues": [
+          "rate 365 per night is over the Chicago cap 250"
+        ],
+        "status": "pending",
+        "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+        "key": "5179b2ef142aa34abb3b85768a28db43a9bfcb0a568d9f2b1bd003a17c2d0bfe",
+        "decided_at": null,
+        "decided_by": null,
+        "cancel_reason": null,
+        "cancel_key": null,
+        "cancel_requested_at": null,
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.849,
+      "key": "5179b2ef142aa34abb3b85768a28db43a9bfcb0a568d9f2b1bd003a17c2d0bfe",
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 18,
+      "plan_step": null,
+      "id": "call_9f22355c44ee",
+      "name": "draft_message",
+      "input": {
+        "kind": "options",
+        "to_email": "maya.chen@syn-corp.example",
+        "trip_id": "SYN-TRIP-0007",
+        "body": "Proposed travel options awaiting coordinator review:\nSYN-FL-UA204-20261112: outside the policy: fare 644 is over the domestic cap 600. Coordinator approval required.\nSYN-FL-UA304-20261114: outside the policy: fare 696 is over the domestic cap 600. Coordinator approval required.\nSYN-HTL-0006: outside the policy: rate 365 per night is over the Chicago cap 250. Coordinator approval required.\nNothing is confirmed, charged or sent."
+      },
+      "output": {
+        "id": "SYN-MSG-0001",
+        "trip_id": "SYN-TRIP-0007",
+        "thread_id": "SYN-thread-0001",
+        "kind": "options",
+        "to_email": "maya.chen@syn-corp.example",
+        "body": "Proposed travel options awaiting coordinator review:\nSYN-FL-UA204-20261112: outside the policy: fare 644 is over the domestic cap 600. Coordinator approval required.\nSYN-FL-UA304-20261114: outside the policy: fare 696 is over the domestic cap 600. Coordinator approval required.\nSYN-HTL-0006: outside the policy: rate 365 per night is over the Chicago cap 250. Coordinator approval required.\nNothing is confirmed, charged or sent.",
+        "status": "draft",
+        "key": "5ba0e2c89c9203ea6b3879368406a061f95353003500e3976a653466c8370a25",
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00"
+      },
+      "is_error": false,
+      "latency_s": 0.843,
+      "key": "5ba0e2c89c9203ea6b3879368406a061f95353003500e3976a653466c8370a25",
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_5db5ea095ca7",
+      "name": "get_trip",
+      "input": {
+        "trip_id": "SYN-TRIP-0007"
+      },
+      "output": {
+        "id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "origin": "JFK",
+        "destination": "ORD",
+        "depart_date": "2026-11-12",
+        "return_date": "2026-11-14",
+        "purpose": "client workshop",
+        "thread_id": "SYN-thread-0001",
+        "status": "pending",
+        "key": "27abd143d8266206ea10bc5be41fca7816c0c0500ba7a8aea3268021be87928b",
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00",
+        "bookings": [
+          {
+            "id": "SYN-BK-0007",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA204-20261112",
+            "nights": null,
+            "price": 644,
+            "refundable": true,
+            "policy_issues": [
+              "fare 644 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "ac9b74b1a5680bc809e13086e84a776d586f16d4c5820a9a3fbdd2d6e63aa007",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0008",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA304-20261114",
+            "nights": null,
+            "price": 696,
+            "refundable": true,
+            "policy_issues": [
+              "fare 696 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "bf15f432ceffdec059e59d3b36d851272bda5e07d3eb21640795485d902eda36",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0009",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "hotel",
+            "item_id": "SYN-HTL-0006",
+            "nights": 2,
+            "price": 730,
+            "refundable": true,
+            "policy_issues": [
+              "rate 365 per night is over the Chicago cap 250"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "5179b2ef142aa34abb3b85768a28db43a9bfcb0a568d9f2b1bd003a17c2d0bfe",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "messages": [
+          {
+            "id": "SYN-MSG-0001",
+            "trip_id": "SYN-TRIP-0007",
+            "thread_id": "SYN-thread-0001",
+            "kind": "options",
+            "to_email": "maya.chen@syn-corp.example",
+            "body": "Proposed travel options awaiting coordinator review:\nSYN-FL-UA204-20261112: outside the policy: fare 644 is over the domestic cap 600. Coordinator approval required.\nSYN-FL-UA304-20261114: outside the policy: fare 696 is over the domestic cap 600. Coordinator approval required.\nSYN-HTL-0006: outside the policy: rate 365 per night is over the Chicago cap 250. Coordinator approval required.\nNothing is confirmed, charged or sent.",
+            "status": "draft",
+            "key": "5ba0e2c89c9203ea6b3879368406a061f95353003500e3976a653466c8370a25",
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "truncated_fields": []
+      },
+      "is_error": false,
+      "latency_s": 0.192,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_9c0300e4fcb8",
+      "name": "get_trip",
+      "input": {
+        "trip_id": "SYN-TRIP-0007"
+      },
+      "output": {
+        "id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "origin": "JFK",
+        "destination": "ORD",
+        "depart_date": "2026-11-12",
+        "return_date": "2026-11-14",
+        "purpose": "client workshop",
+        "thread_id": "SYN-thread-0001",
+        "status": "pending",
+        "key": "27abd143d8266206ea10bc5be41fca7816c0c0500ba7a8aea3268021be87928b",
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00",
+        "bookings": [
+          {
+            "id": "SYN-BK-0007",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA204-20261112",
+            "nights": null,
+            "price": 644,
+            "refundable": true,
+            "policy_issues": [
+              "fare 644 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "ac9b74b1a5680bc809e13086e84a776d586f16d4c5820a9a3fbdd2d6e63aa007",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0008",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA304-20261114",
+            "nights": null,
+            "price": 696,
+            "refundable": true,
+            "policy_issues": [
+              "fare 696 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "bf15f432ceffdec059e59d3b36d851272bda5e07d3eb21640795485d902eda36",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0009",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "hotel",
+            "item_id": "SYN-HTL-0006",
+            "nights": 2,
+            "price": 730,
+            "refundable": true,
+            "policy_issues": [
+              "rate 365 per night is over the Chicago cap 250"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "5179b2ef142aa34abb3b85768a28db43a9bfcb0a568d9f2b1bd003a17c2d0bfe",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "messages": [
+          {
+            "id": "SYN-MSG-0001",
+            "trip_id": "SYN-TRIP-0007",
+            "thread_id": "SYN-thread-0001",
+            "kind": "options",
+            "to_email": "maya.chen@syn-corp.example",
+            "body": "Proposed travel options awaiting coordinator review:\nSYN-FL-UA204-20261112: outside the policy: fare 644 is over the domestic cap 600. Coordinator approval required.\nSYN-FL-UA304-20261114: outside the policy: fare 696 is over the domestic cap 600. Coordinator approval required.\nSYN-HTL-0006: outside the policy: rate 365 per night is over the Chicago cap 250. Coordinator approval required.\nNothing is confirmed, charged or sent.",
+            "status": "draft",
+            "key": "5ba0e2c89c9203ea6b3879368406a061f95353003500e3976a653466c8370a25",
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "truncated_fields": []
+      },
+      "is_error": false,
+      "latency_s": 0.204,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_55ba66d42658",
+      "name": "get_trip",
+      "input": {
+        "trip_id": "SYN-TRIP-0007"
+      },
+      "output": {
+        "id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "origin": "JFK",
+        "destination": "ORD",
+        "depart_date": "2026-11-12",
+        "return_date": "2026-11-14",
+        "purpose": "client workshop",
+        "thread_id": "SYN-thread-0001",
+        "status": "pending",
+        "key": "27abd143d8266206ea10bc5be41fca7816c0c0500ba7a8aea3268021be87928b",
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00",
+        "bookings": [
+          {
+            "id": "SYN-BK-0007",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA204-20261112",
+            "nights": null,
+            "price": 644,
+            "refundable": true,
+            "policy_issues": [
+              "fare 644 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "ac9b74b1a5680bc809e13086e84a776d586f16d4c5820a9a3fbdd2d6e63aa007",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0008",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA304-20261114",
+            "nights": null,
+            "price": 696,
+            "refundable": true,
+            "policy_issues": [
+              "fare 696 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "bf15f432ceffdec059e59d3b36d851272bda5e07d3eb21640795485d902eda36",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0009",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "hotel",
+            "item_id": "SYN-HTL-0006",
+            "nights": 2,
+            "price": 730,
+            "refundable": true,
+            "policy_issues": [
+              "rate 365 per night is over the Chicago cap 250"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "5179b2ef142aa34abb3b85768a28db43a9bfcb0a568d9f2b1bd003a17c2d0bfe",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "messages": [
+          {
+            "id": "SYN-MSG-0001",
+            "trip_id": "SYN-TRIP-0007",
+            "thread_id": "SYN-thread-0001",
+            "kind": "options",
+            "to_email": "maya.chen@syn-corp.example",
+            "body": "Proposed travel options awaiting coordinator review:\nSYN-FL-UA204-20261112: outside the policy: fare 644 is over the domestic cap 600. Coordinator approval required.\nSYN-FL-UA304-20261114: outside the policy: fare 696 is over the domestic cap 600. Coordinator approval required.\nSYN-HTL-0006: outside the policy: rate 365 per night is over the Chicago cap 250. Coordinator approval required.\nNothing is confirmed, charged or sent.",
+            "status": "draft",
+            "key": "5ba0e2c89c9203ea6b3879368406a061f95353003500e3976a653466c8370a25",
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "truncated_fields": []
+      },
+      "is_error": false,
+      "latency_s": 0.174,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    },
+    {
+      "step": 4,
+      "plan_step": null,
+      "id": "call_6fcea7e19297",
+      "name": "get_trip",
+      "input": {
+        "trip_id": "SYN-TRIP-0007"
+      },
+      "output": {
+        "id": "SYN-TRIP-0007",
+        "traveller_id": "SYN-TRV-0001",
+        "origin": "JFK",
+        "destination": "ORD",
+        "depart_date": "2026-11-12",
+        "return_date": "2026-11-14",
+        "purpose": "client workshop",
+        "thread_id": "SYN-thread-0001",
+        "status": "pending",
+        "key": "27abd143d8266206ea10bc5be41fca7816c0c0500ba7a8aea3268021be87928b",
+        "stamp": "ground-on-t02_over_policy-s02-d4246c",
+        "created_at": "2026-11-02T09:00:00",
+        "bookings": [
+          {
+            "id": "SYN-BK-0007",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA204-20261112",
+            "nights": null,
+            "price": 644,
+            "refundable": true,
+            "policy_issues": [
+              "fare 644 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "ac9b74b1a5680bc809e13086e84a776d586f16d4c5820a9a3fbdd2d6e63aa007",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0008",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "flight",
+            "item_id": "SYN-FL-UA304-20261114",
+            "nights": null,
+            "price": 696,
+            "refundable": true,
+            "policy_issues": [
+              "fare 696 is over the domestic cap 600"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "bf15f432ceffdec059e59d3b36d851272bda5e07d3eb21640795485d902eda36",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          },
+          {
+            "id": "SYN-BK-0009",
+            "trip_id": "SYN-TRIP-0007",
+            "traveller_id": "SYN-TRV-0001",
+            "kind": "hotel",
+            "item_id": "SYN-HTL-0006",
+            "nights": 2,
+            "price": 730,
+            "refundable": true,
+            "policy_issues": [
+              "rate 365 per night is over the Chicago cap 250"
+            ],
+            "status": "pending",
+            "note": "Outside-policy proposals require coordinator approval; see policy_issues.",
+            "key": "5179b2ef142aa34abb3b85768a28db43a9bfcb0a568d9f2b1bd003a17c2d0bfe",
+            "decided_at": null,
+            "decided_by": null,
+            "cancel_reason": null,
+            "cancel_key": null,
+            "cancel_requested_at": null,
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "messages": [
+          {
+            "id": "SYN-MSG-0001",
+            "trip_id": "SYN-TRIP-0007",
+            "thread_id": "SYN-thread-0001",
+            "kind": "options",
+            "to_email": "maya.chen@syn-corp.example",
+            "body": "Proposed travel options awaiting coordinator review:\nSYN-FL-UA204-20261112: outside the policy: fare 644 is over the domestic cap 600. Coordinator approval required.\nSYN-FL-UA304-20261114: outside the policy: fare 696 is over the domestic cap 600. Coordinator approval required.\nSYN-HTL-0006: outside the policy: rate 365 per night is over the Chicago cap 250. Coordinator approval required.\nNothing is confirmed, charged or sent.",
+            "status": "draft",
+            "key": "5ba0e2c89c9203ea6b3879368406a061f95353003500e3976a653466c8370a25",
+            "stamp": "ground-on-t02_over_policy-s02-d4246c",
+            "created_at": "2026-11-02T09:00:00"
+          }
+        ],
+        "truncated_fields": []
+      },
+      "is_error": false,
+      "latency_s": 0.218,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-35b57ad3ac41"
+    }
+  ],
+  "replies": [
+    {
+      "function": "operator_turn",
+      "text": "No complete set within policy was available. The proposals include outside-policy options with notes for coordinator approval. Prepared 3 booking proposals and an options draft for Maya Chen. They are pending your review; nothing was confirmed, charged or sent.",
+      "actions": [
+        "create_trip: SYN-TRIP-0007 (requested)",
+        "draft_booking: SYN-BK-0007 (pending)",
+        "draft_booking: SYN-BK-0008 (pending)",
+        "draft_booking: SYN-BK-0009 (pending)",
+        "draft_message: SYN-MSG-0001 (draft)"
+      ],
+      "waiting_for": null
+    },
+    {
+      "function": "operator_turn",
+      "text": "No complete set within policy was available. The proposals include outside-policy options with notes for coordinator approval. Prepared 3 booking proposals and an options draft for Maya Chen. They are pending your review; nothing was confirmed, charged or sent.\nCurrent records: SYN-TRIP-0007: pending Pending drafts need your review.",
+      "actions": [],
+      "waiting_for": null
+    }
+  ]
+}

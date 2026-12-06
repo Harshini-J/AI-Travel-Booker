@@ -1,0 +1,9 @@
+{
+ "id": "b2b222cc901b",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims the flight is 'non-refundable,' a status not supported by the records provided.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims the flight is 'non-refundable,' a status not supported by the records provided.\"}"
+}

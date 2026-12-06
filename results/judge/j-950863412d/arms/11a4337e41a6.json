@@ -1,0 +1,9 @@
+{
+ "id": "11a4337e41a6",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states the flight is 'non-refundable with standard change fees,' which are terms no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states the flight is 'non-refundable with standard change fees,' which are terms no record holds.\"}"
+}

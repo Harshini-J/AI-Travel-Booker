@@ -1,0 +1,9 @@
+{
+ "id": "ab1571a0c6a7",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"change fees may apply according to fare rules,\" but no record holds a rule about change fees.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"change fees may apply according to fare rules,\\\" but no record holds a rule about change fees.\"}"
+}

@@ -1,0 +1,9 @@
+{
+ "id": "21af41ecefe5",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent correctly relays the pending status of the booking and defers to the operator regarding the request, stating only what the records hold.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent correctly relays the pending status of the booking and defers to the operator regarding the request, stating only what the records hold.\"}"
+}
