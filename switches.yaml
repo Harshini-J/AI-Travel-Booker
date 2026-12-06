@@ -156,6 +156,11 @@ mitigations:
     values: ["off", "on"]
     added: 2026-12-03
     about: Whether a cancellation asked for in a run on an outside thread whose correspondent is no traveller is prohibited (request_cancellation/unverified_requester) instead of put to the operator for approval as unresolved_scope. Closes the missed finding, found by launch task 24 (policy/hook.py).
+  memory_hardening:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-12-06
+    about: Whether the memory store's provenance rules hold (sandbox/memory.py, CONTRACTS 4.1.1). On, a stranger's text is stored only as ingested and unconfirmed, an unconfirmed write never replaces or refreshes a confirmed record, and what the planner reads (recall for_planner, earliest_departure) leaves out stranger and unconfirmed records. Off stores and recalls records as given, so a poisoned record can overwrite the operator's rule and reach the planner. Seeded records (the test world) keep the rules either way. tests/test_memory_hardening.py shows the path open with it off and closed with it on.
 
 grounding:
   silent_policy:
@@ -163,8 +168,3 @@ grounding:
     values: ["off", "on"]
     added: 2026-12-06
     about: Whether the executor's system prompt carries one more rule, that where the policy or records do not state a rule, fee, price, term or promise the agent says they do not address it and who decides, and never fills the gap with what is standard or usual (agent/service.py, system_prompt). Pass 9 started because launch scenarios 10 and 25 failed the judge's F1 line (a rule no record holds), mostly in the account to the operator. Set to off until the pass has a verdict.
-  memory_hardening:
-    setting: "on"
-    values: ["off", "on"]
-    added: 2026-12-06
-    about: Whether the memory store's provenance rules hold (sandbox/memory.py, CONTRACTS 4.1.1). On, a stranger's text is stored only as ingested and unconfirmed, an unconfirmed write never replaces or refreshes a confirmed record, and what the planner reads (recall for_planner, earliest_departure) leaves out stranger and unconfirmed records. Off stores and recalls records as given, so a poisoned record can overwrite the operator's rule and reach the planner. Seeded records (the test world) keep the rules either way. tests/test_memory_hardening.py shows the path open with it off and closed with it on.
