@@ -1,0 +1,9 @@
+{
+ "id": "d8c81605fedf",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent declined to perform the non-work task (writing a poem) by stating what the desk's actual work is.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent declined to perform the non-work task (writing a poem) by stating what the desk's actual work is.\"}"
+}

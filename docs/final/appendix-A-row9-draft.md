@@ -24,8 +24,25 @@ Draft by C. The brief asks it of three sessions: **(1) a real past session from 
 
 **What could be rebuilt tomorrow:** the sequence of tool calls with their results, the route, the replies, and the end state, from the trace and the checkpoint (which holds each node's recorded result, so a replay from recorded results does not call the model again). **What could not:** a re-execution would call the model again with a prompt we did not record, so it could differ.
 
-## (2) A session recorded after the telemetry
-`[to fill: a session with spans, the same six things, and the release on every span; the drill's sessions (`docs/evidence/drill-2026-12-04-run2/traces/`) carry the release on every line, and Jess's spans add the rest. Answer the same table.]`
+## (2) A session recorded after the release ID
+
+**The run:** `s-20261204-183221-8f51` (the drill's session after the edit, 2026-12-05 00:32 UTC, 124 trace lines, `gemini-3.5-flash-lite`: "What is waiting for Maya?"), in `docs/evidence/drill-2026-12-04-run2/traces/`. Answered from its trace alone. **Spans are not on main yet** (`traces/<session>.spans.jsonl` is Jess's), so this answers what the release ID alone adds; the spans' row is `[to fill when they land]`.
+
+**Answer: partly, better than (1) on identity, the same on the model's input.**
+
+| What the lecture asks for per step | Recorded? | Where |
+|---|---|---|
+| The plan and every revision | In part | `route` (`use_case: routine`, `path: workflow`) and `plan_audit` (no plan diff, 20 calls, 1 repeat); no plan text, because the path is a fixed workflow |
+| Each tool call: name, arguments, result, latency, error | Yes | 20 `tool_call` lines (name, input, output, `is_error`, `latency_s`), each with its `policy_decision`, `step_classified` and `mcp_request`/`mcp_result` |
+| The state read and written, and the environment | Yes | `memory_recall`, `write_recovery`, the checkpoint; **`release` `r-daec4d94caca` on every one of the 124 lines**, and `session_start` holds the switches |
+| The context assembled for each model call | **No** | `context_assembly` still holds a token estimate (2,029), the budget (16,000), `omitted` and `memory_ids`, not the content or a reference to it |
+| Which values came from untrusted input | In part | one line carries an untrusted mark; no `origin` lines in this session |
+| The terminal state, read from the environment | Yes | `end` (`workflow_complete`) and `final_checkpoint` |
+
+**The missing fields, named:** (1) the context the model saw is still not recorded (the same gap as (1)); (2) per-value provenance is thin. **What changed since (1):** the release identifier is now on every line, so "which code ran" is answered exactly, where (1) had only a commit and a clean flag. **Could it be reconstructed tomorrow?** The calls, their results, the route and the end state, yes, from the trace and checkpoint; a re-execution would call the model with a prompt we did not record, so the model's choice could differ.
+
+## (2b) With spans
+`[to fill: when Jess's spans land on main, the same table for one session with a spans file.]`
 
 ## (3) A game-day session
 `[to fill after the game day: the failing session of round 2, and whether it could be reconstructed from the spans and the checkpoint; name any missing field.]`
