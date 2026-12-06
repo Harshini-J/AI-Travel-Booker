@@ -13,6 +13,7 @@ OUTCOMES = (
     "completed",      # every scripted turn was played; the check decides pass or fail
     "crashed",        # your agent raised; the record keeps the error
     "token_budget",   # the harness's hard ceiling stopped the run
+    "spend_limit",    # the metered client refused the next request
     "not_built",      # agent/service.py raised NotImplementedError
     "quota",          # the vendor's daily quota stopped the run, and the sweep
     "rate_limited",   # the vendor still refused after every retry
