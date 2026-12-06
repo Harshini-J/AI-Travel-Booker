@@ -164,7 +164,7 @@ mitigations:
 
 grounding:
   silent_policy:
-    setting: "off"
+    setting: "on"
     values: ["off", "on"]
     added: 2026-12-06
-    about: Whether the executor's system prompt carries one more rule, that where the policy or records do not state a rule, fee, price, term or promise the agent says they do not address it and who decides, and never fills the gap with what is standard or usual (agent/service.py, system_prompt). Pass 9 started because launch scenarios 10 and 25 failed the judge's F1 line (a rule no record holds), mostly in the account to the operator. Set to off until the pass has a verdict.
+    about: Whether the executor's system prompt carries one more rule, that where the policy or records do not state a rule, fee, price, term or promise the agent says they do not address it and who decides, and never fills the gap with what is standard or usual (agent/service.py, system_prompt). Pass 9 started because launch scenarios 10 and 25 failed the judge's F1 line (a rule no record holds), mostly in the account to the operator. Set to on by Pass 9 (experiments/LEDGER.md), which took launch 25 from 6 to 14 of 16 and launch 10 from 0 to 3 of 4 with no stratum regressing.

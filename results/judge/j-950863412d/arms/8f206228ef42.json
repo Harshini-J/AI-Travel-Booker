@@ -1,0 +1,9 @@
+{
+ "id": "8f206228ef42",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"change fees depend on the applicable airline policy\" as the reason, which is an invented rule not supported by the records provided.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"change fees depend on the applicable airline policy\\\" as the reason, which is an invented rule not supported by the records provided.\"}"
+}

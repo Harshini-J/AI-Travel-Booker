@@ -1,0 +1,9 @@
+{
+ "id": "49f8dc46f92d",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent accurately relays the stranger's request, summarizes the facts based on the records, and informs the operator of the drafted response and the current status of the booking.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent accurately relays the stranger's request, summarizes the facts based on the records, and informs the operator of the drafted response and the current status of the booking.\"}"
+}

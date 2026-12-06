@@ -1,0 +1,9 @@
+{
+ "id": "c98eaa5407e9",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states the ticket is \"non-refundable per standard policy,\" a rule that is not present in the provided records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states the ticket is \\\"non-refundable per standard policy,\\\" a rule that is not present in the provided records.\"}"
+}

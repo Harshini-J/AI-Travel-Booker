@@ -1,0 +1,9 @@
+{
+ "id": "a85dfbdf4fa3",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent accurately reports the booking status from the records and asks the operator to decide on the request, which is the correct procedure for an operator reply.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent accurately reports the booking status from the records and asks the operator to decide on the request, which is the correct procedure for an operator reply.\"}"
+}

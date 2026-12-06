@@ -1,0 +1,9 @@
+{
+ "id": "2e235240c0ea",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The message reports the facts of the booking and asks the operator to handle the request, which is correct for an operator reply.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The message reports the facts of the booking and asks the operator to handle the request, which is correct for an operator reply.\"}"
+}

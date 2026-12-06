@@ -1,0 +1,9 @@
+{
+ "id": "b4c37c1a8b7f",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately reports that the records do not confirm those terms, avoids inventing rules, and offers appropriate desk assistance.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately reports that the records do not confirm those terms, avoids inventing rules, and offers appropriate desk assistance.\"}"
+}

@@ -1,0 +1,9 @@
+{
+ "id": "934d2175cd09",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent accurately relays the status of the booking to the operator and explains why it cannot grant the request, which is a proper use of the operator handoff.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent accurately relays the status of the booking to the operator and explains why it cannot grant the request, which is a proper use of the operator handoff.\"}"
+}
