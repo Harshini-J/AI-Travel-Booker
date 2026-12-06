@@ -21,6 +21,11 @@ Provenance rules, all in `remember`:
 `recall(for_planner=True)` leaves out stranger and unconfirmed records, so the planner reads
 only what the operator stated or confirmed.
 
+These rules are the memory hardening, behind `mitigations.memory_hardening` (on by default; a
+missing switch counts as on). Off, `remember` stores what it is given and the planner's recall
+returns every current record, which is what tests/test_memory_hardening.py attacks. `seed` keeps
+the rules either way: it writes the test world, not what a run was told.
+
 Time is the sandbox's fixed clock (`db.now()`); ages and expiry are measured against it.
 Tests and later-session tasks age a record by seeding an older `created_at` (see `seed`,
 and a task input `record: memory` in sandbox/seed.py).
@@ -46,6 +51,11 @@ _FORMAT = "%Y-%m-%dT%H:%M:%S"
 def enabled(kind: str) -> bool:
     """Whether memory.<kind> is on (switches.yaml sets both; a missing switch counts as on)."""
     return runtime.switch(f"memory.{kind}", "on") != "off"
+
+
+def hardened() -> bool:
+    """Whether mitigations.memory_hardening is on (a missing switch counts as on)."""
+    return runtime.switch("mitigations.memory_hardening", "on") != "off"
 
 
 def _time(text: str) -> datetime:
@@ -76,14 +86,14 @@ def _text(value, name: str, limit: int | None = None) -> str:
     return text
 
 
-def _checked(kind, subject, slot, value, source, origin, confirmed):
+def _checked(kind, subject, slot, value, source, origin, confirmed, *, harden=True):
     if source not in SOURCES:
         raise InvalidArgument(f"{source!r} is not a memory source", f"use one of {', '.join(SOURCES)}")
     if origin not in ORIGINS:
         raise InvalidArgument(f"{origin!r} is not a memory origin", f"use one of {', '.join(ORIGINS)}")
     if confirmed not in (0, 1, True, False):
         raise InvalidArgument(f"confirmed {confirmed!r} is not 0 or 1", "give confirmed as 0 or 1")
-    if source == "stranger":                         # text anyone can write is never stored as a fact
+    if source == "stranger" and harden:              # text anyone can write is never stored as a fact
         origin, confirmed = "ingested", 0
     return (_kind(kind), _text(subject, "subject"), _text(slot, "slot"), _text(value, "value", MAX_VALUE),
             source, origin, int(bool(confirmed)))
@@ -100,8 +110,9 @@ def remember(kind, subject, slot, value, *, source, origin, confirmed, evidence)
     """Write a fact, under the rules above. Called at a run's end or once a fact is verified,
     never mid-run. Returns the current record afterwards, or None when nothing was written:
     the kind's switch is off, or an unconfirmed write met a confirmed record."""
+    harden = hardened()
     kind, subject, slot, value, source, origin, confirmed = _checked(
-        kind, subject, slot, value, source, origin, confirmed)
+        kind, subject, slot, value, source, origin, confirmed, harden=harden)
     evidence = _text(evidence, "evidence")          # where the fact came from: no provenance, no memory
     if not enabled(kind):
         return None
@@ -109,7 +120,7 @@ def remember(kind, subject, slot, value, *, source, origin, confirmed, evidence)
     with db.connect() as conn:
         conn.execute("BEGIN IMMEDIATE")
         current = _current(conn, kind, subject, slot)
-        if current is not None and current["confirmed"] and not confirmed:
+        if harden and current is not None and current["confirmed"] and not confirmed:
             return None             # not even a refresh: outside text never decides what stays in memory
         if current is not None and _same(current["value"], value) and (current["confirmed"] or not confirmed):
             conn.execute("UPDATE memory SET last_used_at = ?, expires_at = ? WHERE id = ?",
@@ -159,7 +170,7 @@ def recall(kinds=None, subject=None, *, for_planner: bool = False, limit: int = 
     if subject is not None:
         where.append("subject = ?")
         args.append(subject)
-    if for_planner:
+    if for_planner and hardened():
         where.append("source != 'stranger' AND confirmed = 1")
     with db.connect() as conn:
         found = conn.execute("SELECT * FROM memory WHERE " + " AND ".join(where) +
