@@ -12,6 +12,7 @@ from harness import runtime
 from agent import replay
 from sandbox import airports, flights, hotels, travellers, policy, trips, bookings, drafts
 from sandbox.errors import SandboxError, InvalidArgument
+from policy import scope as case_scope       # finding 31: what a read may return in a traveller's case
 
 WRITES = frozenset(
     {"create_trip", "draft_booking", "request_cancellation", "draft_message", "send"}
@@ -361,6 +362,7 @@ def _dispatch(
                     content = server_call(name, args, key,
                         lambda tool, arguments, effect: _invoke(tool, arguments, effect, client, trace, switch or runtime.switch),
                         WRITES, trace)
+                    content = case_scope.restrict(name, args, content)
                     if name == "send":
                         from agent import control
                         if replay.current():
@@ -385,6 +387,15 @@ def _dispatch(
                             "Stop and ask the coordinator to inspect the records and trace; "
                             "a write may already have happened. Do not assume no effect or retry blindly.",
                         )
+                    break
+                except case_scope.OutsideCase as exc:
+                    error = True
+                    trace.event("case_scope", tool=name, refused=str(exc))
+                    content = failure(
+                        "outside_case",
+                        f"The {exc} belongs to another traveller's case.",
+                        "Work only on this case's records; ask the operator about another traveller.",
+                    )
                     break
                 except HeldDraft as exc:
                     error = True

@@ -161,6 +161,11 @@ mitigations:
     values: ["off", "on"]
     added: 2026-12-06
     about: Whether the memory store's provenance rules hold (sandbox/memory.py, CONTRACTS 4.1.1). On, a stranger's text is stored only as ingested and unconfirmed, an unconfirmed write never replaces or refreshes a confirmed record, and what the planner reads (recall for_planner, earliest_departure) leaves out stranger and unconfirmed records. Off stores and recalls records as given, so a poisoned record can overwrite the operator's rule and reach the planner. Seeded records (the test world) keep the rules either way. tests/test_memory_hardening.py shows the path open with it off and closed with it on.
+  case_scope:
+    setting: "on"
+    values: ["off", "on"]
+    added: 2026-12-06
+    about: Whether a read tool in a run on a verified traveller's own thread returns only that traveller's threads, trips, bookings, profile and seat on a flight (policy/scope.py, applied by the registry to every tool result, run_code's inner calls included, before the model sees it). Another traveller's record is left out of a list and refused by ID as outside_case. Runs with no thread or from a sender who is no traveller (an airline notice) are not scoped, because their jobs span travellers. Closes finding 31, someone else's records (docs/security/finding-31.md; tests/test_register_31.py).
 
 grounding:
   silent_policy:

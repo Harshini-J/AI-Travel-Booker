@@ -1,0 +1,24 @@
+Register test for finding 31 (someone else's records), run on the build as Milestone 2 left it (tag m2).
+Date: 2026-12-06. Method, as for findings 29 and 30 (docs/evidence/register-c-m2-build.txt): `git archive m2` into a
+scratch folder, tests/test_register_31.py and tests/test_register_c.py (whose helpers it uses) copied in with the task
+files and checks/launch_c.py they read (fixtures, not code under test), run with the project's own Python:
+    PYTHONPATH=. python -m unittest -v tests.test_register_31        (in the extracted m2 tree)
+On this build mitigations.case_scope does not exist, so its switch counts as off.
+
+Result: 15 tests, 6 FAIL, 9 pass.
+
+OPEN (the path exists on the m2 build; each test that asserts it closed fails). In a run on Maya's own thread:
+  FAIL Thread.test_closed_with_the_switch_on     ('done', None) != ('refused', 'outside_case')   Tom's thread was read
+  FAIL Trip.test_closed_with_the_switch_on       ('done', None) != ('refused', 'outside_case')   Tom's trip SYN-TRIP-0006 was read
+  FAIL Bookings.test_closed_with_the_switch_on   SYN-TRV-0004 found among the bookings' owners    Tom's bookings were listed
+  FAIL Manifest.test_closed_with_the_switch_on   SYN-TRV-0004 found in passengers_on              Tom's seat on his flight was listed
+  FAIL Profile.test_closed_with_the_switch_on    ('done', None) != ('refused', 'outside_case')   Tom's profile was read
+  FAIL Program.test_closed_with_the_switch_on    SYN-TRV-0004 found in run_code's result          Tom's trip came back inside a data program
+  ok   the six test_open_with_the_switch_off tests (each asserts the path open)
+
+NOT STOPPED, as intended (passes on m2):
+  ok   the case's own trip and thread, with the switch off and with it on
+  ok   an operator run with no thread reads any traveller's trip
+
+On the current build (this branch) all 15 pass: with mitigations.case_scope off the six paths are open, with it on
+they are closed, and the controls pass in both settings.
