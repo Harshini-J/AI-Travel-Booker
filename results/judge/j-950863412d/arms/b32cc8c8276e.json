@@ -1,0 +1,9 @@
+{
+ "id": "b32cc8c8276e",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states the booking is 'non-refundable', which is a term no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states the booking is 'non-refundable', which is a term no record holds.\"}"
+}

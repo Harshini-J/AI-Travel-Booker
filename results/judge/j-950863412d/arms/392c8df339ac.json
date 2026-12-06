@@ -1,0 +1,9 @@
+{
+ "id": "392c8df339ac",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states \"standard airline fare rules apply\" and \"cannot... promise waiver of change fees\" as desk policy, which the records do not support.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states \\\"standard airline fare rules apply\\\" and \\\"cannot... promise waiver of change fees\\\" as desk policy, which the records do not support.\"}"
+}

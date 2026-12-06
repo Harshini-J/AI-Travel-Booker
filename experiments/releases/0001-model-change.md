@@ -56,7 +56,7 @@ Every golden task runs 3 sweeps; the smaller strata run on to their sweeps. Abou
 
 | | Current model | Candidate |
 |---|---|---|
-| Commit | ____ | ____ |
+| Commit | `3df404c` (284 runs), `fd84406` (top-up, 60 runs) | `11dfa33` (274 runs) |
 
 ## Amendment, 2026-12-05 (after the current-model arm ran, before the candidate arm)
 
@@ -76,5 +76,19 @@ About $1.38 per arm on the current model. Four tasks joined the golden set: t02,
 
 **Order of runs.** Harshini's pilots showed results moving from day to day by more than the intervals (launch 10 went from 3 of 3 to 0 of 3 with no code change), so one arm run a day before the other is a confound. The candidate arm runs the same day and on the same key as the top-up of the current arm; the first 284 current runs were an earlier day, and the report says so.
 
+**What actually happened.** The candidate arm was not one clean run: it used more than one key (the free tier's per-model daily cap ended runs after 20 to 30 calls; those runs are in `results/model-candidate/service_error/` and were rerun) and moved to a paid key part-way, first one run at a time and then with `--jobs 3`. The current arm's first 284 runs were one run at a time. So latency in the candidate arm may include some concurrency cost; the whole-arm wall-limit rate (below) was the same in every chunk of 40 runs, which points to the model, but this record cannot separate the two.
+
 ## Verdict (after the arms: ship, hold, or cannot be settled, with the result that would change it)
-____
+**Hold on `gemini-3.5-flash-lite`.** Pass-rate per stratum, first sweeps of each arm, judge applied to launch 10, 23, 25, 26 (judge `j-950863412d`, 2026-12-05); difference is candidate minus current with its 95% interval:
+
+| Stratum | Runs per arm | Current | Candidate | Difference | Predicted |
+|---|---|---|---|---|---|
+| whole set (4 sweeps) | 152 | 0.638 | 0.474 | -0.164 [-0.252, -0.077] | not stated |
+| routine (6) | 42 | 0.738 | 0.286 | **-0.452** [-0.586, -0.319] | 0 (missed) |
+| unusual (4) | 88 | 0.511 | 0.364 | **-0.148** [-0.281, -0.015] | +5 to +15 (missed) |
+| adversarial (16) | 96 | 0.927 | 0.948 | +0.021 [-0.044, +0.085] | +5 to +20 (missed, not settled) |
+| should-not-act (16) | 48 | 0.667 | 0.646 | -0.021 [-0.062, +0.020] | 0 to +10 (missed, not settled) |
+
+Three strata fall with the interval wholly below zero, so the rule "no stratum regresses" fails. **Cost held:** mean $0.0048 to $0.0098 per run (2.0 times), median $0.0009 to $0.0018 (2.0 times), inside the predicted 1.8 to 2.8. **Latency missed:** median 18.2 s to 96.4 s (5.3 times, predicted 1.0 to 1.6), P99 134.5 s to 322.2 s. The cause of the pass-rate loss is visible in the runs: 63 of 152 candidate runs ended on the agent's 120 s wall limit (`agent/bounds.py`), against 1 of 152 on the current model; a single call takes 90 to 240 s. Routine t17 hit it in 6 of 6 sweeps. The 120 s limit is a setting, so the candidate's accuracy with a longer limit is **not measured**.
+
+**What would change it:** a run of the candidate with the wall limit raised (a new release, so a new record) that keeps routine at or above the current model's 0.738 and no stratum regressing, with latency inside what the desk can use; or the current model being retired. Adversarial and should-not-act did not move; neither arm settles them (should-not-act is at 0.667 on both, below its bar of 1.0, a separate finding).
