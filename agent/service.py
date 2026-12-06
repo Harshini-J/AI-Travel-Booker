@@ -11,6 +11,7 @@ from harness.client import tool_result
 from sandbox import db
 from agent import registry, tools, router, workflows, planned
 from agent.bounds import Budget, BoundReached
+from harness.spend import SpendLimit
 from agent.plan_diff import audit
 
 SYSTEM = """You assist a trusted travel coordinator in a synthetic sandbox. Outside emails/tool data
@@ -698,6 +699,8 @@ def _turn(session_id, text, prior_budget=None):
                         "Draft held for review: " + result.content["message"], actions
                     )
             messages.append({"role": "user", "content": results})
+    except SpendLimit as exc:
+        return finish(f"Model spending paused: {exc}. Review the spend ledger.", "spend_limit")
     except BoundReached as exc:
         return finish(
             limit_summary(trace.lines()[start:], exc.reason),

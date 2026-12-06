@@ -48,6 +48,7 @@ from harness import ROOT, records, release, runtime, tasks, turns
 from harness import switches as switch_file
 from harness.backends import REAL_BACKENDS, DailyQuotaReached, RateLimited
 from harness.client import BudgetExceeded
+from harness.spend import SpendLimit
 from harness.paths import STATE_ENV, state_dir
 from harness.pricing import PriceSheet
 from harness.settings import load_settings
@@ -176,6 +177,8 @@ def run_one(task: dict, sweep: int, arm: str, *, backend: str, switch_settings: 
                 outcome, error = "quota", f"DailyQuotaReached: {exc}"
             except RateLimited as exc:
                 outcome, error = "rate_limited", f"RateLimited: {exc}"
+            except SpendLimit as exc:
+                outcome, error = "spend_limit", str(exc)
             except BudgetExceeded as exc:
                 outcome, error = "token_budget", f"BudgetExceeded: {exc}"
             except Exception as exc:  # the sweep goes on; the trace and the record keep the evidence
@@ -262,7 +265,7 @@ def end_reasons(lines: list[dict], outcome: str) -> list[str]:
     """Every end reason the run's trace.end(...) calls wrote, in order, and token_budget
     last when the harness's ceiling stopped the run. The record's end_reason is the last."""
     ends = [x.get("terminal_reason") for x in lines if x.get("type") == "end"]
-    return ends + ["token_budget"] if outcome == "token_budget" else ends
+    return ends + [outcome] if outcome in {"token_budget", "spend_limit"} else ends
 
 
 def run_check(task: dict, run_id: str, arm: str, sweep: int, root: Path = ROOT, *,

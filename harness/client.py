@@ -24,6 +24,8 @@ one user turn built with tool_result(). The backend translates for its API
 
 from __future__ import annotations
 
+import hashlib
+import json
 import threading
 import time
 from dataclasses import dataclass, field
@@ -129,12 +131,28 @@ class ModelClient:
             raise BudgetExceeded(
                 f"harness ceiling reached: {self.total_tokens} >= {self.session_ceiling} tokens this run"
             )
+        from harness import runtime, spend
+        run = runtime.current_run()
+        sid = run.run_id if run else runtime.current_session()
+        request = json.dumps([system, messages, tools], sort_keys=True, ensure_ascii=False).encode()
+        trace = runtime.trace(sid) if sid else None
+        if trace:
+            trace.event("model_request", context_sha256=hashlib.sha256(request).hexdigest())
+        try:
+            reservation = spend.admit(self.backend, self.prices, sid or "standalone", len(request))
+        except spend.SpendLimit as exc:
+            if trace:
+                trace.event("spend_denied", reason=str(exc))
+            raise
         start = time.monotonic()
         content, stop_reason, model, usage = self.backend.create(
             system=system, messages=messages, tools=tools or None
         )
         latency = time.monotonic() - start
         cost = self.prices.cost(model, usage)
+        if reservation and cost is not None:
+            ledger, ticket = reservation
+            ledger.settle(ticket, cost)
         with self._lock:
             t = self._totals
             t.calls += 1

@@ -48,3 +48,7 @@ session_token_ceiling: 400000
 # How many runs run.py runs at once by default. --jobs overrides it, and it only
 # applies when sandbox/seed.py says PARALLEL_SAFE = True.
 jobs: 1
+
+# Metered admission limits in USD, shared across workers using the same spend database.
+session_spend_usd: 1.00
+daily_spend_usd: 10.00
