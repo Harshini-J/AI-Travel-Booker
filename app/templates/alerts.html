@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<h1>Alerts</h1>
+<form method="get" action="/alerts">
+  <label>Over
+    <select name="arm" onchange="this.form.submit()">
+      <option value="" {{ 'selected' if not arm }}>the console sessions</option>
+      {% for a in arms %}<option value="{{ a }}" {{ 'selected' if a == arm }}>results/{{ a }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button type="submit">Show</button></noscript>
+</form>
+{% set firing = alerts | selectattr('firing') | list %}
+<p class="{{ 'notice' if firing else 'muted' }}">{{ firing | length }} of {{ alerts | length }} alerts firing over the
+  last {{ alerts[0].window if alerts else 0 }} runs.</p>
+<table>
+  <tr><th>Alert</th><th>State</th><th>Fires when</th><th>Now</th><th>Runs behind it</th></tr>
+  {% for a in alerts %}
+    <tr id="alert-{{ a.name }}">
+      <td>{{ a.title }}</td>
+      <td><strong>{{ 'FIRING' if a.firing else 'ok' }}</strong></td>
+      <td>{{ a.when }}</td>
+      <td>{% for k, v in a.numbers.items() %}{{ k }}: {{ v }}<br>{% endfor %}</td>
+      <td>{% if a.firing %}{% for id, href in a.links %}<a href="{{ href }}">{{ id }}</a><br>{% endfor %}{% else %}<span class="muted">none</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+</table>
+<p class="muted">Each alert needs both of its signals at once. Thresholds and how they were set: <code>harness/alerts.py</code>.</p>
+{% endblock %}
