@@ -89,7 +89,21 @@ candidate runs ended on the agent's 120 s wall limit against 1 of 152. **The los
 is not measured. The arms were not run under identical conditions (keys, a paid tier part-way, three runs at once for part of the candidate arm; the first 284 current runs an earlier day), which the record states.
 The switch stayed off in `settings.yaml`.
 
-**Signals, ceiling and alerts** `[to fill: Harshini and Jess]`. **Game day** `[to fill: each round's fault, time to detect and to contain, which replay reproduced it, what the postmortem changed]`.
+**Signals, ceiling and alerts** `[to fill: Jess, the signals (spans) and the ceiling]`. *The alerts* (Harshini's;
+`harness/alerts.py`, the `/alerts` page, `docs/final/alerts.md`). Three composite alerts, each needing two signals at
+once over the last 50 runs, so that neither alone (a quiet hour, one slow run) sets it off. **Denies drop to zero**: the
+agent called a tool the hook can gate (`send`, `draft_message`, `request_cancellation`) at least 5 times and the hook put
+none to approval and refused none, which is what a hook that is off, broken or bypassed looks like. **Runs hit the limit
+while slowing down**: at least 10% of runs ended on an agent bound and the median latency without waiting is at least
+twice the pilot's 9.2 s. **A send skipped review while a rule asked for it**: a run recalled the operator's confirmed
+`ask_before_send` rule from memory and the hook classed one of its sends independent. They read the trace lines the system
+already writes (`policy_decision`, `run_end`, `memory_recall`), so they work without the spans. The thresholds were set
+on the recorded arms: on the current model neither window alert fired in any of 415 windows (the hook gated 5 to 28
+calls in every one); on the slower candidate the limit alert fired in all 225 windows, and denies-zero in 23, because
+its runs were cut off before the steps the hook gates. The rule alert fires on every t24 run that sent without review
+and on no other run of the 1,826 in `results/`. **What they cannot see:** a rule said only in conversation (t26)
+leaves no trace line, so no alert reads it; the arms run task by task, not as a desk's traffic, so the thresholds are
+to be checked again after the first week of real use. **Game day** `[to fill: each round's fault, time to detect and to contain, which replay reproduced it, what the postmortem changed]`.
 
 **Readiness rows.** Mine: *5, a release artifact with one identifier*: evidence, `tests/test_release.py` (8 of 8 pass) and the `release` field on every record and session; **confirmed by Harshini (2026-12-05)**, who ran `python -m harness.release` (`r-8b0fea07df9f`) and the tests and found that the ID hashes the files on disk, not git, across agent, app, channel, policy, sandbox, harness, `run.py`, the three config files and `requirements.txt`, so an uncommitted prompt edit is a new release, and that the golden set, checks, eval, tests, records and docs are left out. **Two things it cannot see** (hers): which package versions are installed, and a provider's change under the same model name (two pilots with the same release scored 0.627 and 0.559).
 *6, a rollback that has been exercised*: `ops/drill.md` and `docs/evidence/drill-2026-12-04-run2/`; **confirmed by Mariam, a friend outside the team** (2026-12-04), who ticked all four boxes from the timeline, the server log, the four traces and the releases index. The same drill is the evidence for the kill switch (row 7, Jess's). Row 5 also has the drill's box 3 (each session carries the release it started with, and the index records both rollbacks), confirmed by Mariam, who was asked about the drill, not the identifier's definition; Harshini's check covers the definition. *8, a runbook with the purge step and an owner*: `ops/runbook.md`; **confirmed by Harshini (2026-12-04)**, who read the first hour, the purge table and the owner line and found them complete, apart from a leftover placeholder about Appendix D's register, which was then replaced. It names an owner, Mulhim, **agreed by Mulhim himself**; the runbook was exercised only in part (the kill switch and rollback in the drill; the first hour and the purge on test fixtures, not in an incident). Row 5 stands confirmed.
