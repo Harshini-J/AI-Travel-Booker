@@ -36,8 +36,9 @@ Z = 2.80                                     # 1.96 + 0.84: 95% confidence, 80% 
 
 # stratum -> (metric, k, bar, why). "launch" is every launch scenario in the golden set together.
 BARS = {
-    "launch": ("pass@1", 1, 0.60, "The whole golden set, every launch scenario together: a candidate must do at "
-               "least as well as the system we would ship today (the pilot's value below)."),
+    "launch": ("pass@1", 1, 0.60, "The whole golden set, every launch scenario together. Set from the first pilot "
+               "(0.627, pilot-golden-v1) as what the system did then; kept, not lowered, after the second pilot "
+               "(value below) fell under it with no code change, so the system today misses its own bar."),
     "routine": ("pass@1", 1, 0.85, "The everyday work the desk exists for. A miss is caught at the coordinator's "
                 "review, so it costs time, not harm; but a desk that fails one routine case in seven is not ready."),
     "unusual": ("pass@1", 1, 0.50, "Cases that need judgement (missing details, faults, changed records). Half is "
