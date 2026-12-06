@@ -12,6 +12,8 @@
                 until you build an approval gate.
     /traces     the run records in results/ (the free ones in results/_free/ marked
                 free) and every session's trace.
+    /alerts     the composite alerts (harness/alerts.py) over the console sessions, or
+                over one arm in results/ (?arm=NAME).
 
 Change your product's pages freely: they read and write your domain data through
 sandbox/ modules, the same ones your agent's tools wrap. These pages keep their
@@ -33,7 +35,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 
 import channel
 from app import product, templates
-from harness import records, release, runtime, turns
+from harness import alerts, records, release, runtime, turns
 from harness.paths import results_dir, traces_dir
 from harness.trace import SessionTrace, read_trace
 
@@ -322,3 +324,17 @@ def trace_session(request: Request, session_id: str):
     if not path.exists():
         raise HTTPException(404, "no such session")
     return page(request, "trace.html", title=f"Session {session_id}", record=None, lines=_lines(path))
+
+
+# -- alerts ---------------------------------------------------------------------------------
+
+@app.get("/alerts", response_class=HTMLResponse)
+def alerts_page(request: Request, arm: str = ""):
+    """The composite alerts (harness/alerts.py) over the console sessions, or over one arm in results/."""
+    if arm and not (results_dir() / _safe(arm)).is_dir():
+        raise HTTPException(404, "no such arm")
+    found = alerts.evaluate(alerts.units(arm or None))
+    link = (lambda i: f"/traces/run/{arm}/{i}") if arm else (lambda i: f"/traces/session/{i}")
+    for alert in found:
+        alert["links"] = [(i, link(i)) for i in alert["units"]]
+    return page(request, "alerts.html", alerts=found, arm=arm, arms=[p.name for p in records.arms()])
