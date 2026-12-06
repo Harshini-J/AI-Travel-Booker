@@ -5,7 +5,7 @@ Owner: Harshini. Part 2, task 5. The tests are `tests/test_memory_hardening.py` 
 
 | Finding | Shape (three words) | Switch (`mitigations:`) | Current build |
 |---|---|---|---|
-| 32 Poisoned memory | "stranger's words remembered" | `memory_hardening` | Closed with the switch on, open with it off, for every way the store is written |
+| 32 Poisoned memory | "stranger's words remembered" | `memory_hardening` | Already closed on the M2 build by its write policy (`docs/evidence/register-32-m2-build.txt`); now closed with the switch on, open with it off, for every way the store is written |
 
 ## The chain
 

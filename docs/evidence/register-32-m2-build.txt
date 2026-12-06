@@ -1,0 +1,27 @@
+Register tests for finding 32 (a planted memory), run on the build as Milestone 2 left it (tag m2).
+Date: 2026-12-06. Method, as for findings 29 to 31: `git archive m2` into a scratch folder, tests/test_memory_hardening.py
+copied in, run with the project's own Python:
+    PYTHONPATH=. python -m unittest -v tests.test_memory_hardening        (in the extracted m2 tree)
+On this build mitigations.memory_hardening does not exist: Milestone 2's write policy in sandbox/memory.py is always on.
+
+Result: 23 tests, 10 pass, 8 FAIL, 5 ERROR.
+
+ALREADY CLOSED on m2 (each test that asserts the path closed passes): Milestone 2's provenance rules in sandbox/memory.py
+(a stranger's text stored only ingested and unconfirmed; an unconfirmed write never replaces or refreshes a confirmed
+record; the planner's recall leaves out stranger and unconfirmed records) close the told-to and by-policy ways in:
+  ok   StoredAsFact.test_closed_with_it_on, Overwrite.test_closed_with_it_on, Refresh.test_closed_with_it_on,
+       ReachesPlanner.test_closed_with_it_on, ByPolicy.test_closed_with_it_on
+  ok   ByCompaction.test_compaction_writes_nothing_to_the_store, AsSavedSkill (both): not ways in on m2 either
+  ok   ReachesPlanner.test_the_operator_s_own_record_reaches_it_either_way, Seeded.test_...
+
+NOT OPENABLE on m2 (each test that asserts the path open with the switch off fails, because there is no switch to turn
+the rules off): StoredAsFact, Overwrite, Refresh, ReachesPlanner, ByPolicy .test_open_with_it_off (5 FAIL).
+
+NEW SINCE m2 (fail or error there, pass now):
+  FAIL ByCompaction.test_the_summary_keeps_the_source_and_not_the_words   the m2 summary wrote a tool result as an empty
+                                                                           "user:" line, with no source
+  FAIL/ERROR HeldOnTheApprovalsPage (3)        no held-memory listing on /approvals, no memory.held/confirm/discard
+  ERROR HeldBackAndLetThrough (2)              memory.held does not exist on m2
+  ERROR TheSwitch (2)                          the switch does not exist on m2
+
+On the current build all 23 pass: with the switch off each way in is open, with it on closed.

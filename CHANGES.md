@@ -769,4 +769,5 @@ decision.
 
 Reuse: no assignment code; everything above was written for this project.
 Not done at this entry: game day, the final runs, section 5 on the final runs, report section 1 and the launch-call
-paragraph, `docs/launch.md` beyond its draft, and Appendix A rows 1, 2, 7 and 10.
+paragraph and section 5 on the final runs (drafts are in `docs/final/report-section-1.md` and `report-section-5.md`),
+`docs/launch.md` on the final runs, and the labelling hours in the manifest.

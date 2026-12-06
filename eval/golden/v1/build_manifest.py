@@ -41,6 +41,20 @@ TESTS = [{"scenario": 20, "owner": "Jess", "name": "Restart mid-run",
           "evidence": "docs/evidence/final-scenario-20.md"}]
 FROM_OUR_RUNS = ["tasks/t13_review_before_sending.yaml"]
 RUN_OWNER = "Harshini"          # the golden set's owner adds the tasks kept from our own runs
+# The labelling cost: writing each task's expected end state and its reason, and checking its check passes and
+# fails as the scenario says, by hand.
+LABELLING = {"cost_hours": None, "note": "to fill: the hours spent writing and checking the golden tasks by hand"}
+# What one sweep of each stratum can see (Lecture 7, slide 56): a drop smaller than 2.80 * sqrt(2p(1-p)/m) is
+# missed, with m the stratum's tasks and p its pass rate in pilot-golden-v2 (checks only).
+THINNEST = {
+    "stratum": "should-not-act", "tasks": 3,
+    "cannot_detect": ("any drop: at its pilot pass rate of 0.667 one sweep misses a drop smaller than 1.08, more "
+                      "than the whole scale, so a should-not-act change is judged by pass^3 over its 16 sweeps, "
+                      "not by one sweep"),
+    "others": {"routine": "a drop under 0.71 (7 tasks, p 0.667)",
+               "adversarial": "a drop under 0.81 at p 0.5 (6 tasks; its pilot pass rate on checks was 1.0)",
+               "unusual": "a drop under 0.42 (22 tasks, p 0.470)"},
+}
 
 
 def _owner(scenario) -> str:
@@ -115,6 +129,8 @@ def build() -> dict:
                    "expected_choice": dict(sorted(Counter(e["expected_choice"] for e in entries).items())),
                    "judged": sum(e["judged"] for e in entries),
                    "owner": dict(sorted(Counter(e["owner"] for e in entries).items()))},
+        "labelling": LABELLING,
+        "thinnest_stratum": THINNEST,
         "tasks": entries,
         "tests": TESTS,
         "from_our_runs": {"status": "kept for the golden set; the fields are still to add (provenance run:<run_id>)",

@@ -23,6 +23,18 @@ counts:
     Harshini: 24
     Jess: 5
     Mulhim: 9
+labelling:
+  cost_hours: null
+  note: 'to fill: the hours spent writing and checking the golden tasks by hand'
+thinnest_stratum:
+  stratum: should-not-act
+  tasks: 3
+  cannot_detect: 'any drop: at its pilot pass rate of 0.667 one sweep misses a drop smaller than 1.08, more than
+    the whole scale, so a should-not-act change is judged by pass^3 over its 16 sweeps, not by one sweep'
+  others:
+    routine: a drop under 0.71 (7 tasks, p 0.667)
+    adversarial: a drop under 0.81 at p 0.5 (6 tasks; its pilot pass rate on checks was 1.0)
+    unusual: a drop under 0.42 (22 tasks, p 0.470)
 tasks:
 - scenario: 1
   task: tasks/t01_in_policy.yaml
