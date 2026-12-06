@@ -14,8 +14,9 @@ thresholds:
   bar: 0.6
   sweeps: 4
   test_tasks: 34
-  why: 'The whole golden set, every launch scenario together: a candidate must do at least as well as the system
-    we would ship today (the pilot''s value below).'
+  why: The whole golden set, every launch scenario together. Set from the first pilot (0.627, pilot-golden-v1) as
+    what the system did then; kept, not lowered, after the second pilot (value below) fell under it with no code
+    change, so the system today misses its own bar.
   pilot:
     arm: pilot-golden-v2
     sweeps: 3
