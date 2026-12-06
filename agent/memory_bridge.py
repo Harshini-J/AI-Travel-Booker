@@ -26,8 +26,9 @@ def recall(threads, trace):
 
 
 def earliest_departure(records, traveller_id):
+    harden = memory.hardened()                       # mitigations.memory_hardening
     values = [r["value"] for r in records if r["subject"] == traveller_id and r["slot"] == "earliest_departure"
-              and r["confirmed"] and r["source"] != "stranger"]
+              and (not harden or (r["confirmed"] and r["source"] != "stranger"))]
     return next((v for v in values if re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", v)), None)
 
 
