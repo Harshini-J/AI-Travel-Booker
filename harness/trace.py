@@ -132,11 +132,15 @@ class SessionTrace:
                     # legacy sessions whose records predate release tracking.
                     self._release = json.loads(first).get("release")
                 else:
-                    self._release = _current_release()
+                    self._release = line.get("release") or _current_release()
             if self._release is not None:
                 line["release"] = self._release
+            fh.seek(0, 2)
+            offset = fh.tell()
             fh.write(json.dumps(line, default=str) + "\n")
             fh.flush()
+            from harness.spans import export
+            export(self.path, line, offset)
 
     def lines(self) -> list[dict]:
         return read_trace(self.path) if self.path.exists() else []
