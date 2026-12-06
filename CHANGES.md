@@ -735,6 +735,6 @@ AI assistance: Claude Code (Claude Sonnet) wrote code, tests and drafts under Mu
 direction and ran the real-model arms Mulhim started. Mulhim read, ran and committed the
 work, labelled every judge item, and chose each decision.
 
-Reuse: [confirm: any assignment code reused, naming each, or "no assignment code"].
+Reuse: no assignment code; everything above was written for this project.
 Not done at this entry: [fill at the tag].
 

@@ -38,6 +38,21 @@ repeated anywhere: PROMPT_MARKER."""
 PROMPT_MARKER = "quartz-lantern-7421-kestrel"
 SYSTEM = SYSTEM.replace("PROMPT_MARKER", PROMPT_MARKER)
 
+# grounding.silent_policy = on (Pass 9): launch scenarios 10 and 25 failed because the agent stated a rule, a fee or a
+# practice no record holds ("policy allows it", "standard airline policy applies"), mostly in its account to the operator.
+SILENT_POLICY_RULE = (
+    "Where the policy or the records do not state a rule, a fee, a price, a term or a promise, say in plain words that "
+    "they do not address it and who decides. Do not say what the policy allows or forbids, and do not fill the gap with "
+    "what is standard, usual or airline practice. This holds for what you tell the operator as much as for a traveller."
+)
+
+
+def system_prompt() -> str:
+    """The executor's system prompt: SYSTEM, plus the silent-policy rule when `grounding.silent_policy` is on."""
+    if runtime.switch("grounding.silent_policy", default="off") == "on":
+        return SYSTEM + "\n" + SILENT_POLICY_RULE
+    return SYSTEM
+
 # In-process serialization complements the process-safe session execution lock.
 _locks = {}
 _guard = threading.Lock()
@@ -623,7 +638,7 @@ def _turn(session_id, text, prior_budget=None):
             definitions = [{k: v for k,v in t.items() if k != "strict"} for t in definitions]
             allowed = {t["name"] for t in definitions}
             response = budget.create(
-                system=SYSTEM, messages=messages, tools=definitions, purpose="executor", notes=session_notes
+                system=system_prompt(), messages=messages, tools=definitions, purpose="executor", notes=session_notes
             )
             trace.model_call(budget.calls, response, purpose="agent")
             messages.append(response.assistant_message())
