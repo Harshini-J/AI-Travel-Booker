@@ -110,8 +110,8 @@ marked failing.
 | Row | What it asks | Owner | Evidence | Confirmed by someone other than the owner |
 |---|---|---|---|---|
 | 1 | A grounded success signal, not from the agent | Harshini | The grounded outcome on every run record and on `/alerts` (`docs/final/signals.md`) | yes: Mulhim, game day round 1, 2026-12-08 (found the fault from it: 8 of 10 runs failed their checks) |
-| 2 | Session-scoped traces with the capture set | Jess | `traces/<session>.spans.jsonl` beside every session and run (`harness/spans.py`) | `[to fill]` |
-| 3 | A spend cap that covers sub-agents | Jess | `harness/spend.py`, one ledger per session; $0.20 a session, $5.00 a day, set from our P99 | `[to fill]` |
+| 2 | Session-scoped traces with the capture set | Jess | `traces/<session>.spans.jsonl` beside every session and run (`harness/spans.py`) | yes: Mulhim, 2026-12-08 (game day round 1: every run and session has a spans file, each span with its release) |
+| 3 | A spend cap that covers sub-agents | Jess | `harness/spend.py`, one ledger per session; $0.20 a session, $5.00 a day, set from our P99 | yes: Mulhim, 2026-12-08 (a scratch ledger at the real limits refused the call over $0.20 in a session and over $5.00 in a day) |
 | 4 | Composite alerts that each name a first action | Harshini | Three alerts on `/alerts`, each with its two signals, meaning and first action (`docs/final/alerts.md`) | yes: Jess, game day round 2, 2026-12-08 ("Denies drop to zero" fired); round 1 showed a gap, no alert for tool errors |
 | 5 | A release artifact with one identifier | Mulhim | `harness/release.py`, `tests/test_release.py`, `release` on every record and span | yes: Harshini, 2026-12-05 |
 | 6 | A rollback path that has been exercised | Mulhim | `ops/drill.md`, `docs/evidence/drill-2026-12-04-run2/` | yes: Mariam, outside the team, 2026-12-04 |
