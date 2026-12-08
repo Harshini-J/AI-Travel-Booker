@@ -54,9 +54,16 @@ twice our busiest day ($2.40, 548 runs on 2026-12-06, Pass 9). Jess's ledger enf
 *1, a grounded signal*: the grounded outcome above, the share of runs whose check passed, read from the sandbox's end
 state and not from the agent's own account, on every run record (`passed`) and on the `/alerts` page; evidence,
 `tests/test_signals.py` and the arms above. It covers run.py runs only: a live console session has no check, so in
-production the grounded signal is the operator's review on the approvals page. `[to confirm: who checked it, and when]`.
+production the grounded signal is the operator's review on the approvals page. *Confirmed* by Mulhim at game day
+round 1 (2026-12-08, 12:55 CST): no alert fired, and the grounded outcome is what showed the fault, 8 of 10 runs failing
+their checks, the 2 that passed being the runs that never search flights (`ops/gameday/round-1-postmortem.md`).
 
 *4, alerts*: three composite alerts (`docs/final/alerts.md`), each with its two signals, what it means and the first
 action, shown on `/alerts`; evidence, `tests/test_alerts.py`, `tests/test_signals.py`, and the recorded arms (no alarm
-on the current model in 415 windows; the slow candidate sets one off in every window). `[to confirm at game day: did the
-alert fire in each round, and how long after the fault was planted]`.
+on the current model in 415 windows; the slow candidate sets one off in every window). *Confirmed* by Jess at game day
+round 2 (2026-12-08): "Denies drop to zero" was firing when she opened the round's arm, 37 seconds after she began
+(17 gateable calls, none gated, over 12 runs); the other two stayed clear (`ops/gameday/round-2-postmortem.md`). The
+rounds were run one after the other, not live, so the time from the plant (Dec 7, 15:20) is not an alert's delay.
+Round 1 is the gap: `search_flights` failed on every call (14 of 14, `try_again`) and none of the three fired, because
+none counts tool errors; the capture it needed is the share of recent runs that end on a tool error, with the first
+action of checking the release and rolling back.
