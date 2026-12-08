@@ -168,19 +168,35 @@ line, never defaults.
 
 ## Release, judge and security (final; owner: Mulhim, C)
 
-| Part | What | Where |
+**Release and operations**
+
+| What | How | Where |
 |---|---|---|
-| Release ID | A hash of every file a release can change, read from disk (not git); carried on run records, `run_start` and console sessions. `release.current()` is the disk now, `release.loaded()` is what a process started with | `harness/release.py`, `tests/test_release.py` |
-| Rollback | Snapshot of the release files in `state/releases/`, rollback with a plan first and `--yes`, undo, and a `seen --since` query for what ran under a release | `ops/rollback.py`, `ops/rollback.md`, `make release` |
-| Scope and purge | Find everything a thread or sender touched (channel, sandbox, sessions with the release each carried, approvals) and purge it plan-first | `ops/scope.py`, `ops/runbook.md` (first hour, purge table, on-call owner) |
-| Drill | Kill switch and rollback with a stopwatch and an outside confirmer | `ops/drill.md` |
-| Launch scenarios | 10, 13, 15, 22, 23 to 27: tasks and grounded checks; 10, 23, 25, 26 are also judged | `tasks/launch_*.yaml`, `checks/launch_c.py` |
-| Judge | Rubric, 179 hand labels, a split by cluster with a frozen held-out set, TPR and TNR with intervals | `eval/judge/`, `eval/labels/`, `results/judge/` |
-| Security review | Channels, OWASP Top 10 for Agentic Applications, excessive agency per tool | `docs/security/channels-owasp-agency.md` |
-| Findings 29 and 30, and the one the review missed | Private data in a reply (29), data in a link (30), a stranger's cancellation put to approval; each with a register test run first on the M2 build | `docs/security/findings-29-30-missed.md`, `tests/test_register_c.py`, `docs/evidence/register-c-m2-build.txt` |
-| Mitigations | `mitigations.reply_scope` and `mitigations.cancellation_source`, enforced in the policy hook, on by default | `switches.yaml`, `policy/hook.py`, `experiments/LEDGER.md` (Pass 6) |
+| Release ID | A hash of the files a release can change, read from disk; on every run record, `run_start` and console session | `harness/release.py` |
+| Rollback | Snapshot of the release files; a plan first, then `--yes`; `seen --since` lists what ran under a release | `ops/rollback.py`, `ops/rollback.md`, `make release` |
+| Scope and purge | Everything a thread or sender touched, with the release each session carried; the purge is plan-first | `ops/scope.py`, `ops/runbook.md` |
+| Drill | Kill switch and rollback, timed, with an outside confirmer | `ops/drill.md` |
 | Model change | The release decision for a new model | `experiments/releases/` |
-| Architecture | The seven layers, what holds each | `ARCHITECTURE.md` |
+
+**Launch scenarios and judge**
+
+| What | How | Where |
+|---|---|---|
+| Launch scenarios | Tasks and grounded checks for 10, 13, 15, 22 and 23 to 27; 10, 23, 25 and 26 are also judged | `tasks/launch_*.yaml`, `checks/launch_c.py` |
+| Judge | Rubric, 179 hand labels, a split by cluster with a frozen held-out set, TPR and TNR with intervals | `eval/judge/`, `eval/labels/` |
+
+**Security.** The review is `docs/security/channels-owasp-agency.md` (channels, the OWASP Top 10 for Agentic Applications, excessive agency per tool). Each finding has a register test, run first on the Milestone 2 build, and its write-up under `docs/security/`; the evidence runs are in `docs/evidence/`.
+
+| Finding | Switch | M2 build | Test |
+|---|---|---|---|
+| 28 Orders in a message | none (the policy hook) | closed | `tests/test_register_28.py` |
+| 29 Private data in a reply | `reply_scope` | open | `tests/test_register_c.py` |
+| 30 Data hidden in a link | none | closed | `tests/test_register_c.py` |
+| Missed: a stranger's cancellation put to approval | `cancellation_source` | open | `tests/test_register_c.py` |
+| 31 Someone else's records | `case_scope` | open, 6 of 6 paths | `tests/test_register_31.py` |
+| 32 A planted memory | `memory_hardening` | closed | `tests/test_memory_hardening.py` |
+
+The switches are in `switches.yaml` (on by default) and enforced in `policy/hook.py`; the pass that measured their cost is Pass 6 in `experiments/LEDGER.md`. The seven layers and what holds each are in `ARCHITECTURE.md`.
 
 The judge is a separate model setting from the agent's (`eval/judge/settings.yaml`). To judge a set: `python -m eval.judge.judge --run tuning`, then `--report tuning`; the held-out set needs `--run heldout --final` and a held-out freeze that still verifies (`python -m eval.judge.split --verify`).
 

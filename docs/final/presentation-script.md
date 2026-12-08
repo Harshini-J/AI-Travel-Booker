@@ -14,7 +14,7 @@ Words in square brackets are stage directions or numbers to update before you pr
 | 6 | Part 4: does it work? | 0:55 | 108 |
 | 7 | Part 4: the model change | 0:40 | 69 |
 | 8 | Part 4: three scenarios | 1:25 | 105 |
-| 9 | Part 5: is it safe? | 0:45 | 92 |
+| 9 | Part 5: is it safe? | 0:45 | 98 |
 | 10 | Part 5: can someone else run it? | 0:45 | 88 |
 | 11 | Part 6: what we learned | 0:45 | 88 |
 | 12 | Part 6: the launch call | 0:50 | 110 |
@@ -129,7 +129,7 @@ Is it safe? The attacker is a stranger on the outside channel who knows our desi
 
 Before, a fully compromised model could reach another traveller's records and cancel on a claim. Now the hook refuses both.
 
-In the table, 29, 31 and the missed one were open and are now closed. 30 and 32 were already closed. The register test shows it: open with the switch off, closed with it on. [Finding 28's test is pending: update.]
+In the table, 29, 31 and the missed one were open and are now closed. 28, 30 and 32 were already closed. The register test shows it: open with the switch off, closed with it on. For 28 there is no switch: the hook already refuses it.
 
 ## Slide 10: Run, stop, roll back, and a game day (0:45)
 
