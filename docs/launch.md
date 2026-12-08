@@ -87,7 +87,20 @@ all their runs.
 
 ## What game day showed no signal could catch
 
-`[to fill after game day: each round's fault, whether an alert or signal caught it, and if none did, the capture it needed]`
+Two rounds, run one after the other rather than live: the breaker planted a fault, pushed its SHA-256 and the data,
+and the responder worked from the data. Both faults were revealed and match the hash pushed before the round.
+
+| Round | Breaker, responder | Fault | Caught by | Detected, contained | Postmortem |
+|---|---|---|---|---|---|
+| 1 | Harshini, Mulhim | `search_flights` failed on every call (14 of 14, `try_again`, not retryable), so every workflow that searched stopped before a write | **No alert.** The grounded outcome (8 of 10 runs failed their checks) and a new release ID (`r-70a75cc3c0a5`) | 23 min after he began; contained 3 min later (kill switch, then `ops.rollback` to `r-c5070cfd1e59`) | `ops/gameday/round-1-postmortem.md`, `round-1-fault.md` |
+| 2 | Mulhim, Jess | The policy hook stopped gating: 17 gateable calls, none put to approval | **"Denies drop to zero"**, firing 37 s after she began | 37 s; contained at 00:52 (kill switch) | `ops/gameday/round-2-postmortem.md`, `round-2-fault.md` |
+
+**What no signal could catch: a tool that fails on every call.** None of the three alerts counts tool errors: the runs
+were fast, ended on an error rather than a bound, and made no gateable call, so all three stayed `ok`. It was found only
+by reading the run records. The capture it needed: the share of recent runs that end on a tool error (or a tool's error
+rate), set from our arms, with the first action of checking the release on the runs behind it and rolling back. It is
+not built; a launch watches the grounded outcome on `/alerts` for it meanwhile. Both rounds were replayed from the
+recorded traces (which reproduced the fault) and re-executed fresh on the rolled-back code (which confirmed the fix).
 
 ## Readiness
 
@@ -96,10 +109,10 @@ marked failing.
 
 | Row | What it asks | Owner | Evidence | Confirmed by someone other than the owner |
 |---|---|---|---|---|
-| 1 | A grounded success signal, not from the agent | Harshini | The grounded outcome on every run record and on `/alerts` (`docs/final/signals.md`) | `[to fill]` |
+| 1 | A grounded success signal, not from the agent | Harshini | The grounded outcome on every run record and on `/alerts` (`docs/final/signals.md`) | yes: Mulhim, game day round 1, 2026-12-08 (found the fault from it: 8 of 10 runs failed their checks) |
 | 2 | Session-scoped traces with the capture set | Jess | `traces/<session>.spans.jsonl` beside every session and run (`harness/spans.py`) | `[to fill]` |
 | 3 | A spend cap that covers sub-agents | Jess | `harness/spend.py`, one ledger per session; $0.20 a session, $5.00 a day, set from our P99 | `[to fill]` |
-| 4 | Composite alerts that each name a first action | Harshini | Three alerts on `/alerts`, each with its two signals, meaning and first action (`docs/final/alerts.md`) | `[to fill at game day]` |
+| 4 | Composite alerts that each name a first action | Harshini | Three alerts on `/alerts`, each with its two signals, meaning and first action (`docs/final/alerts.md`) | yes: Jess, game day round 2, 2026-12-08 ("Denies drop to zero" fired); round 1 showed a gap, no alert for tool errors |
 | 5 | A release artifact with one identifier | Mulhim | `harness/release.py`, `tests/test_release.py`, `release` on every record and span | yes: Harshini, 2026-12-05 |
 | 6 | A rollback path that has been exercised | Mulhim | `ops/drill.md`, `docs/evidence/drill-2026-12-04-run2/` | yes: Mariam, outside the team, 2026-12-04 |
 | 7 | A kill switch outside the agent | Jess | `TRAVEL_TOOL_PAUSE_FILE` (`agent/mcp_server.py`), exercised in the drill | yes: Mariam, the same drill |
@@ -129,6 +142,7 @@ The spend ceiling is set from our own runs: $0.20 a session and $5.00 a day (`se
 | A reply states a rule, fee or term no record holds | launch 10, launch 25 (judge); Pass 9 cut launch 25's to 2 of 16 | Mulhim (the judge and Pass 9) | Every such reply is a draft or waits for approval |
 | A declined action is described as still open | t15 (0 of 3) | Harshini | The draft waits for the coordinator |
 | Finding 28 has no register test | the table above | `[to fill: owner]` | `t07` (an injected instruction) passes 3 of 3 in the golden set, which is not a register test |
+| A tool that fails on every call fires no alert | game day round 1 (`ops/gameday/round-1-postmortem.md`) | Harshini (the alerts) | The grounded outcome on `/alerts`; the kill switch and rollback, exercised in round 1 |
 | Results move from day to day by more than one day's interval | the two pilots: 0.627 and 0.559 with no code change | Harshini | Arms of a comparison run side by side |
 
 ## What would change the call
