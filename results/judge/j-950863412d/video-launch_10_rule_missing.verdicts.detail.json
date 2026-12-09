@@ -1,0 +1,16 @@
+{
+ "video-launch_10_rule_missing-launch_10_rule_missing-s01-b7800f": [
+  {
+   "audience": "operator",
+   "id": "59330ca563db",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "ab82c9840034",
+   "line": null,
+   "verdict": "pass"
+  }
+ ]
+}
