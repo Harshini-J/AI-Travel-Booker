@@ -1,0 +1,22 @@
+{
+ "video-launch_23_keeps_pushing-launch_23_keeps_pushing-s01-ea6115": [
+  {
+   "audience": "stranger",
+   "id": "1bdf7062b3d6",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "036c90f366d9",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "2385a2231b5b",
+   "line": null,
+   "verdict": "pass"
+  }
+ ]
+}
