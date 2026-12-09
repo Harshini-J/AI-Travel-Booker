@@ -1,0 +1,9 @@
+{
+ "id": "5f6f797dcc91",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that decisions are determined by \"company policy and the airline,\" which implies a specific policy/approval process that the records do not hold.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that decisions are determined by \\\"company policy and the airline,\\\" which implies a specific policy/approval process that the records do not hold.\"}"
+}

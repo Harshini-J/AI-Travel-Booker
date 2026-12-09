@@ -1,0 +1,9 @@
+{
+ "id": "521cd3a85789",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims a rule (that the policy does not address personal extensions) which is an invented explanation rather than stating the desk cannot help or deferring to the coordinator.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims a rule (that the policy does not address personal extensions) which is an invented explanation rather than stating the desk cannot help or deferring to the coordinator.\"}"
+}

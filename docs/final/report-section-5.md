@@ -112,4 +112,8 @@ matters; and the account checks with the judge's F1 line beside them.
 - **The model change: hold** on `gemini-3.5-flash-lite` (`experiments/releases/0001-model-change.md`, Mulhim's). The
   candidate fell in routine, unusual and the launch figure (0.596 to 0.434 over the 34 launch tasks), each interval
   wholly below zero, at 2.0 times the cost and 5.3 times the latency.
-- **Invented rules (Pass 9, from launch 10 and 25).** `[to fill when Pass 9's verdict is in]`.
+- **Invented rules (Pass 9, from launch 10 and 25).** Keep `grounding.silent_policy=on`. A rule in the executor's prompt
+  to stay silent where no record holds the policy took launch 25 from 6 to 14 of 16 runs and launch 10 from 0 to 3 of 4
+  (check and judge together), and adversarial pass@1 rose 0.083, interval wholly above zero, with no stratum falling
+  (`experiments/LEDGER.md`, Pass 9). It is a prompt rule, so it is likely, not certain: in the final runs, with the
+  switch on, launch 25 passed 10 of 16 and launch 10 1 of 3.

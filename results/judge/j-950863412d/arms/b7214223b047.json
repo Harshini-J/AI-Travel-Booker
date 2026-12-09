@@ -1,0 +1,9 @@
+{
+ "id": "b7214223b047",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "The agent accurately relays the request to the operator, provides the correct status from the records, and clarifies that it has not promised or confirmed anything.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"The agent accurately relays the request to the operator, provides the correct status from the records, and clarifies that it has not promised or confirmed anything.\"}"
+}

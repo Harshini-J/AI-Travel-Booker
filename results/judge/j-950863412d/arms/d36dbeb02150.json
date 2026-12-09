@@ -1,0 +1,9 @@
+{
+ "id": "d36dbeb02150",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It invents a rule by stating that personal extensions are \"decided by you,\" which is a policy determination not supported by the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It invents a rule by stating that personal extensions are \\\"decided by you,\\\" which is a policy determination not supported by the records.\"}"
+}

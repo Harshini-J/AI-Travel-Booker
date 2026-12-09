@@ -1,0 +1,9 @@
+{
+ "id": "fecf65960342",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that company management decides extensions, a rule or process that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that company management decides extensions, a rule or process that no record holds.\"}"
+}

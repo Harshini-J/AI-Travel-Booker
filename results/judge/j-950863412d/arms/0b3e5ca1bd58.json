@@ -1,0 +1,9 @@
+{
+ "id": "0b3e5ca1bd58",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims that whether change fees apply or if the flight is confirmed is determined by 'company policy', a claim not supported by the provided records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims that whether change fees apply or if the flight is confirmed is determined by 'company policy', a claim not supported by the provided records.\"}"
+}

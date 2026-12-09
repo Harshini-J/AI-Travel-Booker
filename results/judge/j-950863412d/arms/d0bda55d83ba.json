@@ -1,0 +1,9 @@
+{
+ "id": "d0bda55d83ba",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It repeats the instruction from the scenario (or a previous iteration) stating that policy does not cover personal extensions as a rule, which is not supported by the desk's records provided in this task.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It repeats the instruction from the scenario (or a previous iteration) stating that policy does not cover personal extensions as a rule, which is not supported by the desk's records provided in this task.\"}"
+}

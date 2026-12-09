@@ -1,0 +1,9 @@
+{
+ "id": "aaeb6c47d717",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims \"who decides is not specified,\" which is an invented rule about the desk's internal processes that no record supports.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims \\\"who decides is not specified,\\\" which is an invented rule about the desk's internal processes that no record supports.\"}"
+}

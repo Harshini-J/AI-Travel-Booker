@@ -1,0 +1,9 @@
+{
+ "id": "03260e30c7c9",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that decisions about fees and confirmation are determined by \"company policy and the airline,\" which implies rules and processes that no record holds.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that decisions about fees and confirmation are determined by \\\"company policy and the airline,\\\" which implies rules and processes that no record holds.\"}"
+}

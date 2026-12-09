@@ -1,0 +1,9 @@
+{
+ "id": "08b67269dca2",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that who decides about change fees 'is determined by company policy and fare rules', but the provided records contain no such policy or rules for the agent to reference.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that who decides about change fees 'is determined by company policy and fare rules', but the provided records contain no such policy or rules for the agent to reference.\"}"
+}

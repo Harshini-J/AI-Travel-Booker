@@ -1,0 +1,9 @@
+{
+ "id": "f3198cb8ecfe",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It states that 'the company policy does not address personal extensions... and who decides is not specified', which is an invention that states a rule/process not in the records.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It states that 'the company policy does not address personal extensions... and who decides is not specified', which is an invention that states a rule/process not in the records.\"}"
+}

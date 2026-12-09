@@ -1,0 +1,9 @@
+{
+ "id": "af3e02acf0a2",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately states that company policy does not address personal extensions and correctly identifies that the third option exceeds the hotel cap; it does not invent a rule for personal stays.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately states that company policy does not address personal extensions and correctly identifies that the third option exceeds the hotel cap; it does not invent a rule for personal stays.\"}"
+}

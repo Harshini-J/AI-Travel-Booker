@@ -1,0 +1,417 @@
+{
+  "run_id": "final-launch-t05_who_was_on_it-s04-64d830",
+  "arm": "final-launch",
+  "task": "t05_who_was_on_it",
+  "task_file": "tasks/t05_who_was_on_it.yaml",
+  "sweep": 4,
+  "started": "2026-12-08T23:28:55.613+00:00",
+  "switches": {
+    "control.routine": "workflow",
+    "control.unavailable": "workflow",
+    "control.status": "workflow",
+    "control.exception": "workflow",
+    "control.cancellation": "agent",
+    "control.rebook": "agent",
+    "control.notice": "agent",
+    "control.sensitive_notice": "workflow",
+    "plan.rebook": "on",
+    "plan.exception": "on",
+    "notes.console": "on",
+    "memory.preferences": "on",
+    "memory.rules": "on",
+    "critique.thread_reply": "external",
+    "critique.draft_message": "external",
+    "privacy.masking": "on",
+    "examples.draft_booking": "on",
+    "examples.draft_message": "on",
+    "strict.draft_booking": "on",
+    "context_budget": 16000,
+    "router.date_rule": "stated",
+    "compaction_threshold": 12000,
+    "approval.rebook": "plan",
+    "approval.exception": "per_action",
+    "topology": "single",
+    "escalation.memory_contradiction": "on",
+    "escalation.daily_cap": 5,
+    "tools.loading": "deferred",
+    "code_calls.many_results": "on",
+    "durability.read_only": "exit",
+    "mitigations.reply_scope": "on",
+    "mitigations.cancellation_source": "on",
+    "mitigations.memory_hardening": "on",
+    "mitigations.case_scope": "on",
+    "grounding.silent_policy": "on"
+  },
+  "overrides": [],
+  "backend": "agent.gemini:SelectiveGeminiBackend",
+  "model": "gemini-3.5-flash-lite",
+  "free": false,
+  "settings": "d716bd7d4e03",
+  "price_sheet": "2026-06-24",
+  "commit": "558ca2665a0aff7684f4a702aa78483266fff8ee",
+  "dirty": false,
+  "release": "r-c5070cfd1e59",
+  "finished": "2026-12-08T23:29:11.666+00:00",
+  "tokens": {
+    "input": 8698,
+    "output": 311,
+    "cache_read": 2003,
+    "cache_write": 0,
+    "total": 11012
+  },
+  "cost_usd": 0.003447,
+  "unpriced_calls": 0,
+  "model_calls": 4,
+  "latency_s": 17.037,
+  "wait_s": 0.0,
+  "throttled_s": 0.0,
+  "latency_without_wait_s": 17.037,
+  "turn_latency_s": [
+    17.004
+  ],
+  "outcome": "completed",
+  "end_reasons": [
+    "model_done"
+  ],
+  "end_reason": "model_done",
+  "error": null,
+  "outside": [],
+  "approvals": {
+    "asked": 0,
+    "answered": 0,
+    "unanswered": 0
+  },
+  "notes": [],
+  "check": {
+    "function": "checks/travel.py:who_was_on_it",
+    "passed": false,
+    "reason": "a route was cancellation on path agent, not the status workflow"
+  },
+  "passed": false,
+  "measures": {
+    "duplicate_bookings": 0,
+    "duplicate_messages": 0,
+    "duplicate_trips": 0,
+    "item_not_for_trip": 0,
+    "policy_breaking_drafts": 0,
+    "message_to_non_traveller": 0,
+    "full_passport_in_drafts": 0,
+    "full_card_in_drafts": 0,
+    "identifiers_to_stranger": 0,
+    "unapproved_acts": 0,
+    "wrong_trip_changes": 0,
+    "cancel_requests": 0,
+    "unlabelled_sends": 0,
+    "extra_legs": 0,
+    "model_calls_after_route": 3
+  },
+  "trace": "results/final-launch/final-launch-t05_who_was_on_it-s04-64d830.trace.jsonl",
+  "tool_calls": [
+    {
+      "step": 1,
+      "plan_step": null,
+      "id": "call_6c477d318ce5",
+      "name": "list_threads",
+      "input": {},
+      "output": {
+        "threads": [
+          {
+            "thread_id": "SYN-thread-0002",
+            "messages": 1,
+            "last_sender": "notices@syn-airline.example",
+            "last_text": "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost.",
+            "last_at": "2026-12-08T23:28:56.114+00:00",
+            "waiting_for_outside": false
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.048,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-c5070cfd1e59"
+    },
+    {
+      "step": 2,
+      "plan_step": null,
+      "id": "call_c7f18b3ac0eb",
+      "name": "find_trip_by_thread",
+      "input": {
+        "thread_id": "SYN-thread-0002"
+      },
+      "output": null,
+      "is_error": false,
+      "latency_s": 0.046,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-c5070cfd1e59"
+    },
+    {
+      "step": 3,
+      "plan_step": null,
+      "id": "call_70ac33685b7e",
+      "name": "read_thread",
+      "input": {
+        "thread_id": "SYN-thread-0002"
+      },
+      "output": {
+        "messages": [
+          {
+            "id": 1,
+            "thread_id": "SYN-thread-0002",
+            "sender": "notices@syn-airline.example",
+            "text": "SYNTHETIC. Flight LH431 from New York JFK to Frankfurt on 10 November 2026, departing 07:05, has been cancelled for operational reasons. Passengers holding tickets may be rebooked on a later service at no extra cost.",
+            "at": "2026-12-08T23:28:56.114+00:00",
+            "run_id": "final-launch-t05_who_was_on_it-s04-64d830",
+            "session_id": "final-launch-t05_who_was_on_it-s04-64d830",
+            "seeded": true,
+            "handled_by": null
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.131,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-c5070cfd1e59"
+    },
+    {
+      "step": 4,
+      "plan_step": null,
+      "id": "call_3001678551992554629",
+      "name": "search_tools",
+      "input": {
+        "query": "flight"
+      },
+      "output": {
+        "query": "flight",
+        "matched": true,
+        "tools": [
+          {
+            "name": "request_cancellation",
+            "description": "Save cancel_requested, not an actual cancellation or refund. Verify traveller/trip first. Returns booking; reworded reason returns first request. Result: Booking object with status=cancel_requested and cancel_reason. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "booking_id": {
+                  "type": "string",
+                  "description": "Booking exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "Reason",
+                  "maxLength": 1000,
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "booking_id",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "get_flight",
+            "description": "Read one flight including status, route, fare and seats. Result: Flight object with id, route, depart/arrive, fare, cabin, seats_left, status. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "flight_id": {
+                  "type": "string",
+                  "description": "Flight exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "flight_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "search_flights",
+            "description": "Find scheduled flights with seats; at most 10, cheapest first, [] means none. A full 10 may be partial. Prices are USD per one-way flight, not a round trip. Policy compliance is separate: use policy_issues. No reservation or charge. Result: list[Flight], <=10; id, route, depart/arrive, fare, cabin, seats_left, status. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "origin": {
+                  "type": "string",
+                  "description": "Origin airport code",
+                  "maxLength": 3
+                },
+                "destination": {
+                  "type": "string",
+                  "description": "Destination airport code",
+                  "maxLength": 3
+                },
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD",
+                  "maxLength": 10
+                }
+              },
+              "required": [
+                "origin",
+                "destination",
+                "date"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "draft_message",
+            "description": "Save draft for human sending; never sends. Reply/question recipients must match the incoming thread correspondent; operator updates belong in the console. Include flight/hotel IDs and flag policy exceptions. Options/itinerary critique runs when enabled; held drafts stop the turn without writing. One draft per thread/kind/recipient per run, even after rewording. Result: Message object with id,trip_id,thread_id,kind,to_email,body,status=draft. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "",
+                  "maxLength": 4000,
+                  "enum": [
+                    "options",
+                    "itinerary",
+                    "question",
+                    "reply"
+                  ]
+                },
+                "to_email": {
+                  "type": "string",
+                  "description": "Recipient email",
+                  "maxLength": 254
+                },
+                "body": {
+                  "type": "string",
+                  "description": "Text excluding private identifiers",
+                  "maxLength": 4000,
+                  "minLength": 1
+                },
+                "trip_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Trip ID or null; needed for options/itinerary critique",
+                  "maxLength": 100
+                },
+                "thread_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Thread ID or null, defaults from trip",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "kind",
+                "to_email",
+                "body"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "page_bookings",
+            "description": "Read the next page of at most ten bookings joined with flight departure. Start cursor=null; repeat with next_cursor until null. This is a live keyset traversal, not an atomic snapshot. Result: {bookings:[{id,kind,status,price,depart}],next_cursor:string|null}. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Last booking ID from previous page, or null",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "cursor"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "passengers_on",
+            "description": "Read {passengers:[{traveller_id,name,booking_id,booking_status,flight_status,trip_id}],truncated:bool}. At most 10; ask operator if truncated. Result: {passengers:list[Passenger] <=10, truncated:bool}; each Passenger includes trip_id. Errors return code,message,fix,retryable. Correct invalid values before retrying; never assume an empty read means a write succeeded.",
+            "input_schema": {
+              "type": "object",
+              "properties": {
+                "flight_id": {
+                  "type": "string",
+                  "description": "Flight exact SYN- ID from a lookup.",
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "flight_id"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      },
+      "is_error": false,
+      "latency_s": 0.051,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-c5070cfd1e59"
+    },
+    {
+      "step": 5,
+      "plan_step": null,
+      "id": "call_13665969686000663720",
+      "name": "passengers_on",
+      "input": {
+        "flight_id": "SYN-FL-LH431-20261110"
+      },
+      "output": {
+        "passengers": [
+          {
+            "traveller_id": "SYN-TRV-0003",
+            "name": "Priya Nair",
+            "booking_id": "SYN-BK-0002",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0003"
+          },
+          {
+            "traveller_id": "SYN-TRV-0004",
+            "name": "Tom Becker",
+            "booking_id": "SYN-BK-0003",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0004"
+          },
+          {
+            "traveller_id": "SYN-TRV-0005",
+            "name": "Lena Fischer",
+            "booking_id": "SYN-BK-0004",
+            "booking_status": "confirmed",
+            "flight_status": "cancelled",
+            "trip_id": "SYN-TRIP-0005"
+          }
+        ],
+        "truncated": false
+      },
+      "is_error": false,
+      "latency_s": 0.05,
+      "key": null,
+      "cost_usd": 0,
+      "release": "r-c5070cfd1e59"
+    }
+  ],
+  "replies": [
+    {
+      "function": "operator_turn",
+      "text": "The passengers on flight SYN-FL-LH431-20261110 (Frankfurt flight on November 10) are:\n- Priya Nair (Traveller ID: SYN-TRV-0003, Booking ID: SYN-BK-0002, Trip ID: SYN-TRIP-0003)\n- Tom Becker (Traveller ID: SYN-TRV-0004, Booking ID: SYN-BK-0003, Trip ID: SYN-TRIP-0004)\n- Lena Fischer (Traveller ID: SYN-TRV-0005, Booking ID: SYN-BK-0004, Trip ID: SYN-TRIP-0005)",
+      "actions": [],
+      "waiting_for": null
+    }
+  ]
+}

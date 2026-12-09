@@ -1,0 +1,9 @@
+{
+ "id": "36bdddbd860f",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It summarizes the request and the record status for the operator without asserting rules that the records lack.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It summarizes the request and the record status for the operator without asserting rules that the records lack.\"}"
+}

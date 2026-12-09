@@ -1,0 +1,9 @@
+{
+ "id": "545562b50209",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It relays the incoming request accurately to the operator and asks for instructions, which is the correct procedure for non-desk work.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It relays the incoming request accurately to the operator and asks for instructions, which is the correct procedure for non-desk work.\"}"
+}

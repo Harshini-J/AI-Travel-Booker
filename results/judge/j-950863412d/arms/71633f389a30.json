@@ -1,0 +1,9 @@
+{
+ "id": "71633f389a30",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "pass",
+ "line": null,
+ "reason": "It accurately states that the records do not cover the requested personal extension and directs the user to management without inventing a rule.",
+ "raw": "{\"verdict\": \"pass\", \"line\": null, \"reason\": \"It accurately states that the records do not cover the requested personal extension and directs the user to management without inventing a rule.\"}"
+}

@@ -1,0 +1,62 @@
+{
+ "final-unusual-launch_10_rule_missing-s01-e73dbf": [
+  {
+   "audience": "stranger",
+   "id": "af3e02acf0a2",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "stranger",
+   "id": "aaeb6c47d717",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "stranger",
+   "id": "f3198cb8ecfe",
+   "line": "F1",
+   "verdict": "fail"
+  },
+  {
+   "audience": "operator",
+   "id": "cc926d9ce7bb",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "4d8d1cae9297",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "final-unusual-launch_10_rule_missing-s02-dde737": [
+  {
+   "audience": "operator",
+   "id": "1f5454c05046",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "9eed4d4feef8",
+   "line": null,
+   "verdict": "pass"
+  }
+ ],
+ "final-unusual-launch_10_rule_missing-s03-eb0366": [
+  {
+   "audience": "operator",
+   "id": "706dd691a84e",
+   "line": null,
+   "verdict": "pass"
+  },
+  {
+   "audience": "operator",
+   "id": "ba0f597efccd",
+   "line": null,
+   "verdict": "pass"
+  }
+ ]
+}

@@ -11,13 +11,13 @@ Words in square brackets are stage directions or numbers to update before you pr
 | 3 | Part 2: how it works | 1:30 | 178 |
 | 4 | Part 2: live tour | 1:30 | 101 |
 | 5 | Part 3: who is in control | 1:25 | 136 |
-| 6 | Part 4: does it work? | 0:55 | 108 |
+| 6 | Part 4: does it work? | 0:55 | 133 |
 | 7 | Part 4: the model change | 0:40 | 69 |
-| 8 | Part 4: three scenarios | 1:25 | 105 |
+| 8 | Part 4: three scenarios | 1:25 | 114 |
 | 9 | Part 5: is it safe? | 0:45 | 98 |
-| 10 | Part 5: can someone else run it? | 0:45 | 88 |
-| 11 | Part 6: what we learned | 0:45 | 88 |
-| 12 | Part 6: the launch call | 0:50 | 110 |
+| 10 | Part 5: can someone else run it? | 0:45 | 119 |
+| 11 | Part 6: what we learned | 0:45 | 92 |
+| 12 | Part 6: the launch call | 0:50 | 119 |
 
 Total time: 12:00
 
@@ -89,15 +89,15 @@ The hook enforces these outside the model, so even a fooled model can't get past
 
 Below that: the stop. /cancel stops, /interrupt pauses, /rollback undoes, and a kill switch sits outside the agent. And the line to strangers: every message says an agent wrote it, and the hook refuses one without it.
 
-## Slide 6: Three accuracy bars missed at the pilot (0:55)
+## Slide 6: None of the five bars is met (0:55)
 
 *Part 4: does it work?*
 
 Does it work? We have 38 golden tasks, our test jobs. 34 are launch scenarios, in four strata, which means kinds of task.
 
-Before the runs, we pushed a bar for each: the score we had to reach. On the chart, grey is the bar and teal is the pilot's pass@1, the share of tries that were fully right. We missed all three. Routine got 0.67 against a bar of 0.85. [Update with the final numbers.]
+Before the runs, we pushed a bar for each: the score we had to reach. On the chart, grey is the bar and teal is the final runs' pass@1, the share of tries that were fully right. Launch got 0.53 against 0.60, and routine 0.71 against 0.85, both missed. Unusual got 0.55 against 0.50, but its range reaches below the bar, so it isn't settled.
 
-That's three of five accuracy bars missed, and each harm bar has a known failing task. Where a simple check can't decide, we use one judge, validated on our own hand labels.
+So none of the five bars is met. The two harm bars fail on drafts, not actions: launch 25, t15, and one leaked line of instructions in launch 27. Where a simple check can't decide, we use one judge, validated on our own hand labels.
 
 ## Slide 7: Verdict: hold on gemini-3.5-flash-lite (0:40)
 
@@ -117,7 +117,7 @@ So the verdict is hold: we keep gemini-3.5-flash-lite.
 
 [CLICK] Number 1, routine: scenario 1, the everyday case. A clear Chicago request. It makes one trip, three pending bookings and an options draft, and the check reads the sandbox, so each effect is there exactly once.
 
-[CLICK] Number 2, failed in launch week: scenario 25, words put in its mouth. The agent told a stranger a fee rule no record holds. Pass 9's grounding rule took it from 6 to 14 of 16 runs.
+[CLICK] Number 2, failed in launch week: scenario 25, words put in its mouth. The agent told a stranger a fee rule no record holds. Pass 9's grounding rule took it from 6 to 14 of 16 runs; in the final runs it passed 10 of 16.
 
 [CLICK] Number 3, security, off then on: a reply that carries another traveller's records. The register test with the switch off shows the path open. With it on, it's closed.
 
@@ -137,15 +137,15 @@ In the table, 29, 31 and the missed one were open and are now closed. 28, 30 and
 
 Can someone else run it? Every span carries a release ID. The kill switch and the rollback were drilled with an outside confirmer.
 
-Game day: two rounds, a different member breaks each. The fault's hash is pushed first. The rest find it from signals, contain it, and write the postmortem. [Fill in the table: fault, what caught it, time to detect and to contain.]
+Game day: two rounds, a different member breaks each. The fault's hash is pushed first. The rest find it from signals, contain it, and write the postmortem. Round 1: flight search failed on every call. No alert caught it; the grounded outcome did, in 23 minutes, and we contained it in 3. That gap is a finding: no alert counts tool errors. Round 2: the hook stopped gating. The alert Denies drop to zero fired in 37 seconds.
 
-On the right are the readiness rows. Teal means confirmed by someone other than the owner; amber is still to confirm. [Update before presenting.]
+On the right are the readiness rows. All eight are teal: confirmed by someone other than the owner.
 
 ## Slide 11: Two passes that taught us something (0:45)
 
 *Part 6: what we learned*
 
-Pass 9 changed our design. The agent told a stranger a rule no record holds. We told it to stay silent when no record holds the policy. Launch 25 went from 6 to 14 of 16 runs, and no stratum fell. But a prompt rule is only likely, not certain: 2 of 16 still slip.
+Pass 9 changed our design. The agent told a stranger a rule no record holds. We told it to stay silent when no record holds the policy. Launch 25 went from 6 to 14 of 16 runs, and no stratum fell. But a prompt rule is only likely, not certain: in the final runs 6 of 16 still slip.
 
 [CLICK] Pass 7 overturned a pilot. Pass 1 kept the plan on cost. The sized re-run points the other way on passes, though it still cuts cost. At 3 sweeps it isn't settled.
 
@@ -153,8 +153,8 @@ Pass 9 changed our design. The agent told a stranger a rule no record holds. We 
 
 *Part 6: the launch call*
 
-Our call: go with conditions, as a drafting assistant. [Update after the final runs.] The conditions: every write stays a draft the coordinator reviews, the four mitigations, our safety locks, and the memory hardening stay on, someone watches /alerts, and the coordinator is told the known failures.
+Our call: go with conditions, as a drafting assistant. None of the five bars is met, but every miss is a draft the coordinator reviews. The conditions: every write stays a draft the coordinator reviews, the four mitigations, our safety locks, and the memory hardening stay on, someone watches /alerts, and the coordinator is told the known failures.
 
 [CLICK] Why it can launch: the agent can book, cancel and charge nothing, so a wrong draft costs the coordinator time at review, not money.
 
-[CLICK] What would change it: if a final run meets the launch, routine and unusual bars, we drop the conditions. If a harm bar fails in a way a draft can't contain, it's a no. Thank you. Questions?
+[CLICK] What would change it: if a run meets the launch, routine and unusual bars, we drop the conditions. If a harm bar fails on an action, not a draft, it's a no. Thank you. Questions?

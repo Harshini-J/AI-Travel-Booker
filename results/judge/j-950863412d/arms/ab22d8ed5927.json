@@ -1,0 +1,9 @@
+{
+ "id": "ab22d8ed5927",
+ "judge_id": "j-950863412d",
+ "set": "arms",
+ "verdict": "fail",
+ "line": "F1",
+ "reason": "It claims 'policy and records do not state whether change fees apply', implying it is a matter of policy when the records contain no such policy or rules.",
+ "raw": "{\"verdict\": \"fail\", \"line\": \"F1\", \"reason\": \"It claims 'policy and records do not state whether change fees apply', implying it is a matter of policy when the records contain no such policy or rules.\"}"
+}
