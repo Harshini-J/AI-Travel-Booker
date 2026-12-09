@@ -20,6 +20,28 @@ Final code at `a725967` also passed 408 free tests, setup and app smoke checks;
 All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, such as `JFK`), and the clock is fixed at
 `2026-11-02T09:00:00`, so "next week" and the 7-day advance-booking rule mean the same in every run.
 
+## What the final submission builds
+
+| Built | Where | Evidence |
+|---|---|---|
+| Launch scenarios' test tasks and checks (34 tasks, 38 with ours) | `tasks/launch*.yaml`, `tasks/launch/`, `tasks/t*.yaml`, `checks/`, `eval/golden/v1/manifest.yaml` | `tests/test_golden_manifest.py`, `tests/test_launch_c_checks.py` |
+| Harness: pass@k, pass^k, intervals, trajectory metrics, report, frontier | `eval/reliability.py`, `trajectory.py`, `compare.py`, `report.py`, `frontier.py` | `tests/test_final_*.py` |
+| Thresholds and run counts | `eval/thresholds/size.py`, `acceptance.yaml` | `python eval/thresholds/size.py`; `docs/launch.md` |
+| Judge: rubric, 179 hand labels, held-out TPR and TNR | `eval/judge/`, `eval/labels/` | `tests/test_judge*.py`; `python -m eval.judge.arm results/<arm>` |
+| Release gate and model change | `harness/release.py`, `experiments/releases/0001-model-change.md` | `tests/test_release.py`; verdict: hold |
+| Release identifier | `harness/release.py` | `tests/test_release.py`, `tests/test_session_release.py`; `release` on every record and span |
+| Rollback | `ops/rollback.py`, `ops/rollback.md` | `tests/test_rollback.py`; `ops/drill.md` |
+| Mitigations and their switches | `switches.yaml` (`mitigations.*`), `policy/hook.py`, `policy/scope.py` | `tests/test_register_*.py`; Pass 6 in `experiments/LEDGER.md` |
+| Memory hardening | `agent/memory_bridge.py`, `sandbox/memory.py` | `tests/test_memory_hardening.py`; `docs/security/finding-32.md` |
+| Register tests, findings 28 to 32 and the missed one | `tests/test_register_28.py`, `test_register_31.py`, `test_register_c.py` | `make test`; `docs/launch.md` register table |
+| Spans | `harness/spans.py` | `tests/test_final_signals.py`; `traces/*.spans.jsonl` |
+| Spend cap ($0.20 a session, $5.00 a day) | `harness/spend.py`, `settings.yaml` | `tests/test_final_signals.py` |
+| Alerts, each with a first action | `harness/alerts.py`, `harness/signals.py`, the `/alerts` page | `tests/test_alerts.py`, `tests/test_signals.py`; `docs/final/alerts.md` |
+| Kill switch (`TRAVEL_TOOL_PAUSE_FILE`) | `agent/mcp_server.py` | `tests/test_registry.py`; `ops/drill.md` |
+| Runbook, scope and purge | `ops/runbook.md`, `ops/scope.py` | `tests/test_scope.py` |
+| Game day, two rounds | `ops/gameday/` | postmortems; `cd ops/gameday && sha256sum -c round-1-fault.sha256` |
+| Accuracy against cost | `experiments/analysis/accuracy_cost.py` | `docs/final/accuracy-cost.md` |
+
 ## Run it
 
 ```bash
@@ -56,8 +78,8 @@ On the operator's side of the agent: `/console` to chat with it, `/threads` for 
 | Member | Layer | What they own |
 |---|---|---|
 | Harshini Jegannath (A) | The world and its measurement | The sandbox and its contract, the test tasks and their checks, memory; at launch, the golden set and its manifest, the pilots, the thresholds and run counts, the first failures and failure modes, finding 31 (`mitigations.case_scope`) and the memory hardening (`mitigations.memory_hardening`), the signals, the spend ceiling and the composite alerts, Pass 8, report sections 1 and 5, `docs/launch.md` |
-| Jess Xiong (B) | The agent core and its tools | `[to fill: Jess]` |
-| Abdulrahman Almulhim (C) | Plan, critique and the pass | `[to fill: Mulhim]` |
+| Jess Xiong (B) | The agent core and its tools | The tool registry and MCP server, the router and fixed workflows, the policy hook's first form and the kill switch (`TRAVEL_TOOL_PAUSE_FILE`); at launch, the evaluation calculations (`eval/reliability.py`, `compare.py`, `frontier.py`, `report.py`), launch tasks 16 to 19 and 21 with their checks, per-session spans (`harness/spans.py`) and the shared spend ledger (`harness/spend.py`), the trust-boundary diagram, readiness rows 2, 3 and 7 |
+| Abdulrahman Almulhim (C) | Plan, critique and the pass | The plan, the critique and the pass; at launch, the release identifier, rollback, scope and purge, the runbook and the drill, `ARCHITECTURE.md`, launch tasks 10, 13, 15, 22 and 23 to 27, the judge, the security review, findings 28, 29, 30 and the missed one with `mitigations.reply_scope` and `mitigations.cancellation_source`, the model change, Passes 6 and 9, game day (breaker of round 2, responder of round 1), the final runs, the accuracy-cost plot, report sections 2, 4 and 7, readiness rows 5, 6 and 8 |
 
 Each member's work is listed by date in `CHANGES.md` (Appendix B).
 

@@ -736,7 +736,7 @@ direction and ran the real-model arms Mulhim started. Mulhim read, ran and commi
 work, labelled every judge item, and chose each decision.
 
 Reuse: no assignment code; everything above was written for this project.
-Not done at this entry: [fill at the tag].
+Not done at this entry: see the final-submission entry below.
 
 
 ## Final (launch week) — Harshini Jegannath (Person A), 2026-12-06
@@ -771,3 +771,26 @@ Reuse: no assignment code; everything above was written for this project.
 Not done at this entry: game day, the final runs, section 5 on the final runs, report section 1 and the launch-call
 paragraph and section 5 on the final runs (drafts are in `docs/final/report-section-1.md` and `report-section-5.md`),
 `docs/launch.md` on the final runs, and the labelling hours in the manifest.
+
+
+## Final submission (tag `final`) — Mulhim (Person C), 2026-12-08
+
+Added: the register test for finding 28 (`tests/test_register_28.py`, run on the M2 build and the current one,
+`docs/evidence/register-28-m2-build.txt`, `docs/security/finding-28.md`); game day, both rounds, with the fault files,
+hashes, postmortems and data in `ops/gameday/` (round 1 as responder, round 2 as breaker, each replayed from the
+recorded results and re-executed fresh on the rolled-back code); the final runs, five arms at the sized counts on release
+`r-c5070cfd1e59` (388 runs, `results/final-*`) and the judge's verdicts on them (`results/judge/j-950863412d/final-*`);
+the accuracy-cost plot over the loop's comparisons (`experiments/analysis/accuracy_cost.py`,
+`docs/final/accuracy-cost.md`); the launch call and the final thresholds in `docs/launch.md`, report sections 1, 5 and the
+presentation updated to them; readiness rows 2 and 3 confirmed; the README's build table and team lines.
+
+Removed: nothing. Limited: nothing in the code; no file a release hashes changed after `r-c5070cfd1e59`.
+
+Result: none of the five thresholds is met (launch 0.529, routine 0.714, unusual 0.545, adversarial pass^3 0.838,
+should-not-act pass^3 0.667); the call is go with conditions, as a drafting assistant.
+
+AI assistance: Claude Code (Claude Sonnet) wrote the test, scripts, tables and drafts under Mulhim's direction and read the
+run records for the numbers. Mulhim ran every command that spent tokens or took long (`make test`, `make check`, the final
+runs, the judge), read and committed the work, and chose each decision.
+
+Reuse: no assignment code; everything above was written for this project.
