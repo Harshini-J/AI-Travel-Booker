@@ -1,4 +1,4 @@
-# Report sections 2, 4 and 7 (draft)
+# Report sections 2, 4 and 7
 
 Owner: Mulhim. Written for the report's readers: the TAs and the course staff, who read the prototype at tag `final` and then the report. Sections 2 and 4 condense
 `docs/milestones/M1.md` and `M2.md`; section 7 is new. **Marked `[to fill]`** are facts another member or a drill produces. Tables do not count toward the word limit.
@@ -78,8 +78,7 @@ span `[to fill: the six things captured per step, and any not captured]`. Captur
 
 **Rollback and the kill switch, exercised.** `ops/rollback.py` keeps a snapshot of each release's files, rolls back to the previous one after snapshotting the current, checks the tree
 hashes to the target, and shows with `seen --since` which release each session since carried. All sessions go back, not a share: the releases here differ in code, and only prompts and tool
-definitions can be chosen per session. The kill switch refuses every new tool call outside the agent. **Drill:** `[to fill from ops/drill.md: date, time to refuse, to resume, to roll back, who
-ran it, and the outside person who confirmed it from the traces]`.
+definitions can be chosen per session. The kill switch refuses every new tool call outside the agent. **Drill:** 2026-12-04, 18:26 to 18:37 Chicago, run by Mulhim (`ops/drill.md`): with the pause file touched every tool call was refused at its first call as `tools_paused`, none retried and no write made; with it removed the tools worked again in the same session, no restart; a comment appended to `agent/service.py` made a new release (`r-bc1919867156` to `r-daec4d94caca`) and `ops.rollback` took it back. Mariam, outside the team, confirmed it from the timeline, server log, four traces and releases index (`docs/evidence/drill-2026-12-04-run2/`).
 
 **A model change is a release decision, and we held.** The candidate, `gemini-3.8-flash`, was priced and given predictions before either arm ran (`experiments/releases/0001-model-change.md`), and
 both arms then ran the 38 golden tasks at Harshini's sweeps per stratum (344 runs on the current `gemini-3.5-flash-lite`, 274 on the candidate; the judge applied to tasks 10, 23, 25 and 26).
@@ -105,7 +104,7 @@ calls in every one); on the slower candidate the limit alert fired in all 225 wi
 its runs were cut off before the steps the hook gates. The rule alert fires on every t24 run that sent without review
 and on no other run of the 1,826 in `results/`. **What they cannot see:** a rule said only in conversation (t26)
 leaves no trace line, so no alert reads it; the arms run task by task, not as a desk's traffic, so the thresholds are
-to be checked again after the first week of real use. **Game day** `[to fill: each round's fault, time to detect and to contain, which replay reproduced it, what the postmortem changed]`.
+to be checked again after the first week of real use. **Game day**, two rounds run one after the other, each breaker pushing only the fault's SHA-256 first (`ops/gameday/`). *Round 1* (Harshini broke, Mulhim responded): `search_flights` failed on every call (14 of 14, `try_again`, not retryable). No alert fired; the grounded outcome showed it (8 of 10 runs failed their checks). Found 23 minutes after work began, contained 3 minutes later (kill switch, then `ops.rollback` to `r-c5070cfd1e59`). The recorded-trace replay reproduced it; a fresh re-execution on the rolled-back code confirmed the fix. The postmortem's change: none of the three alerts counts tool errors, a gap not yet built. *Round 2* (Mulhim broke, Jess responded): the policy hook logged `policy_decision` only for independent verdicts, so gated and refused calls were not recorded. "Denies drop to zero" fired 37 seconds after inspection began; contained by 00:52 CST. The recorded replay reproduced it and a fresh run on the reverted code confirmed the fix (the send to Tom was gated again).
 
 **Readiness rows.** Mine: *5, a release artifact with one identifier*: evidence, `tests/test_release.py` (8 of 8 pass) and the `release` field on every record and session; **confirmed by Harshini (2026-12-05)**, who ran `python -m harness.release` (`r-8b0fea07df9f`) and the tests and found that the ID hashes the files on disk, not git, across agent, app, channel, policy, sandbox, harness, `run.py`, the three config files and `requirements.txt`, so an uncommitted prompt edit is a new release, and that the golden set, checks, eval, tests, records and docs are left out. **Two things it cannot see** (hers): which package versions are installed, and a provider's change under the same model name (two pilots with the same release scored 0.627 and 0.559).
 *6, a rollback that has been exercised*: `ops/drill.md` and `docs/evidence/drill-2026-12-04-run2/`; **confirmed by Mariam, a friend outside the team** (2026-12-04), who ticked all four boxes from the timeline, the server log, the four traces and the releases index. The same drill is the evidence for the kill switch (row 7, Jess's). Row 5 also has the drill's box 3 (each session carries the release it started with, and the index records both rollbacks), confirmed by Mariam, who was asked about the drill, not the identifier's definition; Harshini's check covers the definition. *8, a runbook with the purge step and an owner*: `ops/runbook.md`; **confirmed by Harshini (2026-12-04)**, who read the first hour, the purge table and the owner line and found them complete, apart from a leftover placeholder about Appendix D's register, which was then replaced. It names an owner, Mulhim, **agreed by Mulhim himself**; the runbook was exercised only in part (the kill switch and rollback in the drill; the first hour and the purge on test fixtures, not in an incident). Row 5 stands confirmed.
@@ -135,7 +134,7 @@ With `mitigations.cancellation_source` on, line 8 is `request_cancellation/unver
 - **Row 5** (the question of Lecture 5, "Who is going to read this?"): revise `docs/milestones/M2.md`'s section of that name with the ask counts from the final runs `[to fill]`.
 - **Row 6** (Lecture 6, "Would these ever need to talk mid-task?"): the inventory in `M2.md` Part 3 and `decisions/0006-topology.md`, with the reopening condition above.
 - **Row 9** (Lecture 9, "Could you reconstruct this run tomorrow?"): ask it of a real past session from before the traces carried a release (for example a `results/m2-build` run), a session recorded after,
-  and a game-day session; name the missing field if the answer is no `[to fill, after the game day]`.
+  and a game-day session; name the missing field if the answer is no (the game-day answer is in `appendix-A-row9-draft.md`).
 
 ## The judge (input for section 5, and the decision-table row for the judged tasks)
 

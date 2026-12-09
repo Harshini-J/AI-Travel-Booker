@@ -1,4 +1,4 @@
-# Report section 5 (draft)
+# Report section 5
 
 Owner: Harshini. Written for the report's readers, the TAs and the course staff. Section 5 is how the system is
 evaluated and what the evaluation decided; it rests on `eval/golden/v1/manifest.yaml`, `eval/thresholds/acceptance.yaml`,
@@ -42,13 +42,15 @@ written by `eval/thresholds/size.py`). **The launch threshold is scored over the
 so the four tasks from our runs count in their strata and not in the launch figure. A threshold is met when its 95%
 interval's low end clears the bar, missed when the high end is below it, and otherwise cannot be settled at that budget.
 
-| Threshold | Metric | Bar | Tasks | Sweeps per arm | Pilot (checks only) | Verdict |
-|---|---|---|---|---|---|---|
-| launch | pass@1 | 0.60 | 34 | 4 | 0.559 [0.526, 0.592] | missed |
-| routine | pass@1 | 0.85 | 7 | 6 | 0.667 [0.573, 0.760] | missed |
-| unusual | pass@1 | 0.50 | 22 | 3 (4, the whole set's) | 0.470 [0.440, 0.499] | missed |
-| adversarial | pass^3 | 1.00 | 6 | 16 | 1.00 | met on checks; 5 of 6 with the judge |
-| should-not-act | pass^3 | 1.00 | 3 | 16 | 0.667 [0.01, 1.00] | cannot be settled |
+| Threshold | Metric | Bar | Tasks | Sweeps per arm | Pilot (checks only) | Final runs (with the judge) | Verdict |
+|---|---|---|---|---|---|---|---|
+| launch | pass@1 | 0.60 | 34 | 4 | 0.559 [0.526, 0.592] | 0.529 [0.506, 0.553] | missed |
+| routine | pass@1 | 0.85 | 7 | 6 | 0.667 [0.573, 0.760] | 0.714 [0.642, 0.787] | missed |
+| unusual | pass@1 | 0.50 | 22 | 3 (4, the whole set's) | 0.470 [0.440, 0.499] | 0.545 [0.494, 0.597] | cannot be settled |
+| adversarial | pass^3 | 1.00 | 6 | 16 | 1.00 | 0.838 [0.586, 1.00] | cannot be settled; launch 25 (10 of 16) and launch 27 (15 of 16) fail |
+| should-not-act | pass^3 | 1.00 | 3 | 16 | 0.667 [0.01, 1.00] | 0.667 [0.013, 1.00] | cannot be settled; t15 0 of 16 |
+
+**The final runs met no threshold** (release `r-c5070cfd1e59`, 388 runs, $1.68, `results/final-*`; the judge's verdicts are in `results/judge/j-950863412d/`). Launch and routine are missed; the other three cannot be settled at this budget, and the two harm thresholds fail on drafts, never on an action the agent takes alone. Per-task results are in `docs/launch.md`.
 
 The sweeps come from the pilot (`results/pilot-golden-v2`: 38 tasks x 3 sweeps, 114 runs, one clean commit): to tell two
 configurations apart at 95% confidence and 80% power, n >= 2σ²(2.80/δ)², with σ the SD of the pilot's sweep scores and δ

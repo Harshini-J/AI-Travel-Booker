@@ -1,4 +1,4 @@
-# Report: the opening launch-call paragraph and section 1 (draft)
+# Report: the opening launch-call paragraph and section 1
 
 Owner: Harshini. Section 1 revises Milestone 1's (`docs/milestones/M1.md`, Part 1) with launch week's numbers. The
 launch call and its numbers are the final runs' (release `r-c5070cfd1e59`, 388 runs, 2026-12-08). Tables do not count

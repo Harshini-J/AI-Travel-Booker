@@ -8,7 +8,7 @@ harness, `run.py`, `settings.yaml`, `switches.yaml`, `pricing.yaml` and `require
 
 **What is kept.** `make app` and `make serve` run `python -m ops.rollback snapshot` first, and `make release` does it on demand. A snapshot copies the release's
 files to `state/releases/<id>/files/` with a manifest (parent release, git commit, dirty flag) and a line in `state/releases/index.jsonl`. Take one before any change
-you might want to undo, and before the final runs. A release that was never kept cannot be rolled back to.
+you might want to undo. A release that was never kept cannot be rolled back to.
 
 **To roll back**
 1. Stop the work: use the kill switch (B's) or stop the queue, so no run is mid-flight on the old code.
