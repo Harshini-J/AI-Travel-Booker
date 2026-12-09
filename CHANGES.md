@@ -794,3 +794,24 @@ run records for the numbers. Mulhim ran every command that spent tokens or took 
 runs, the judge), read and committed the work, and chose each decision.
 
 Reuse: no assignment code; everything above was written for this project.
+
+## Final (launch week, closing) — Harshini Jegannath (Person A), 2026-12-08
+
+Game day: broke round 1 (a fault planted in `search_flights` so every call failed with `try_again`; its SHA-256 pushed
+before the plant, the fault revealed after Mulhim's postmortem and matching it, `ops/gameday/round-1-*`), and ran the
+containment on the fault host (kill switch, then `ops.rollback` back to the last good release, restart, and a fresh
+re-execution of a fault-time request showing the fix). None of the three alerts fired in round 1: no alert counts tool
+errors, a gap now in `docs/launch.md` with the capture it needed and as a launch risk. Readiness rows 1 and 4 confirmed
+by someone other than me at game day (Mulhim, round 1; Jess, round 2). `docs/launch.md`: the game-day section, the
+readiness rows, the risks and conditions. The labelling cost in the manifest (about 20 hours). Report section 1, the
+Pass 9 verdict in section 5, and what was slow, costly or varied between sweeps in `docs/final/first-failures.md`.
+Every app page checked end to end. The shot list for my video chapters (1 to 9, 11, 12, 14, 31, 32,
+`docs/final/video-chapters-A.md`). The final runs and the launch call they decide are in Mulhim's entry above.
+`[to fill: my video chapters recorded]`
+
+Changed behaviour: none (documents only, after the code freeze; the release ID is unchanged).
+
+AI assistance: Claude Code (Claude Opus) drafted these documents under Harshini's direction and checked their numbers
+against the records. Harshini ran the game-day plant and containment and every paid run, read and committed the work.
+
+Reuse: no assignment code.

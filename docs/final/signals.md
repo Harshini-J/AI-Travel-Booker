@@ -22,6 +22,7 @@ Over whole arms, on the current model:
 | `pilot-golden-v2` | 114 | $0.0014 | $0.0484 | 0 | 9.2 s | 160.8 s | 69 of 114 | 3 | 21 | CHI, IAD, MUC, XXX, XYZ |
 | `model-current` | 344 | $0.0014 | $0.0473 | 0 | 17.2 s | 133.6 s | 251 of 344 | 13 | 84 | CHI |
 | `date-rule-stated-4` | 42 | $0.0009 | $0.0010 | 0 | 7.2 s | 21.1 s | 39 of 42 | 0 | 42 | CHI |
+| the final runs, five arms (`final-*`, release `r-c5070cfd1e59`) | 388 | $0.0015 | $0.0486 | 0 | 18.4 s | 151.2 s | 265 of 388 | 21 | 87 | CHI |
 
 **What first-seen destinations found.** `CHI` (a city code the router chose, Pass 8's 5 failures and t21) and, in t18,
 four airports the agent made up (`XYZ`, `XXX`, `IAD`, `MUC`) while it searched for a flight that does not exist until
@@ -47,7 +48,8 @@ twice our busiest day ($2.40, 548 runs on 2026-12-06, Pass 9). Jess's ledger enf
 `spend_denied` and the run ends on `spend_limit`, which the "runs hit the limit" alert counts.
 
 *What would change it:* a different model (the candidate's P99 cost was similar but its runs were longer), a larger
-`max_tokens`, or a session longer than any we recorded. The game-day rounds are the first check outside our arms.
+`max_tokens`, or a session longer than any we recorded. The game-day rounds are the first check outside our arms. The final runs kept to it: P99 $0.0486 a run, the largest $0.0487, none over $0.20, and $1.68 for all 388, under
+the day's $5.00.
 
 ## Readiness rows 1 and 4
 
