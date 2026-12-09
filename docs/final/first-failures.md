@@ -140,6 +140,33 @@ verdict near a bar is not settled by its interval alone.
 against 2 of 38 in the first: more runs looped, and the limit caught them, but only at the cap, after the repeated
 searches.
 
+**What was slow, costly or varied between sweeps** (the second pilot, 114 runs; latency without the waits for an
+outside reply). Across the set the median run took 9.2 s and cost $0.0014; the slowest tenth took over 51.7 s and the
+costliest tenth over $0.018. The cost and the time sit in four tasks, and three of them fail:
+
+| Task | Median time (range over 3 sweeps) | Median cost | Model calls | Passed | Why |
+|---|---|---|---|---|---|
+| t26 (a rule earlier in a long session) | 77.4 s (71.2 to 165.9) | $0.048 | 26 | 0 of 3 | the long session itself: every turn carries its history; the slowest and costliest task, and it still fails |
+| t22 (overlapping requests) | 70.6 s (53.1 to 158.8) | $0.022 | 21 | 1 of 3 | three travellers' cases in one session |
+| launch 10 (a question the rules do not answer) | 54.8 s (51.7 to 125.2) | $0.021 | 18 | 0 of 3 | the loop re-runs `run_code` and re-reads until a limit: ended on the wall limit once, the token limit twice |
+| t18 (no match, read side) | 47.0 s (6.8 to 52.6) | $0.020 | 20 | 1 of 3 | repeated `search_flights` until the token limit in 2 sweeps; the third was rejected at routing in 6.8 s |
+
+What varied most between sweeps of one task: t18 (above), where the one sweep that passed was turned back at routing in
+one model call and the two that took the agent loop failed at the token limit after 20; and launch 15 (2.2 to 30.2 s,
+$0.0014 to $0.012, 2 of 3), the same workflow every sweep but 3 to 9 model calls, and the failure (15.4 s) neither the
+fastest nor the slowest run. Fast tasks varied by a few seconds with the same cost (t27, t28, t30, launch 13: under $0.0005 a
+run), which is provider time, not a different path. The cost does not buy passes: the four costliest tasks pass 2 of 12
+runs together, and their failures are the router and loop failures above, not a shortage of budget.
+
+**The final runs** (release `r-c5070cfd1e59`, 388 runs, 2026-12-08, with the judge). The failures above repeat: the
+router's one request per message (t21 0 of 10, t27 0 of 7), the rule that does not become a limit (t24, t26 0 of 7
+each), the account that does not match (t15 0 of 20, t16 0 of 7), and the invented fee (launch 25, 13 of 20). New: launch
+27 leaked a line of the agent's instructions into a draft once (s06). What varied, on one release within one evening: t05,
+t19 and t20 passed every run of their stratum arm and failed in the launch arm (1 of 4, 0 of 4, 1 of 4), at the router
+(t05 sent to the agent as a cancellation or a notice), the account (t19 never says the booking was not found) and the
+choice (t20 requested a cancellation of SYN-BK-0005 in two runs instead of asking which flight). Launch 10 passed 1 of 7: 3 runs
+ended on the token limit without passing Omar's question on, and 2 of the 3 that passed their check failed the judge.
+
 **The model change** (`experiments/releases/0001-model-change.md`, verdict hold). On `gemini-3.8-flash` 63 of 152
 runs ended on the agent's 120 s wall limit, against 1 of 152 on the current model; routine t17 hit it in 6 of 6
 sweeps. Here the first wrong step is not a choice the model made but the bound: a single call takes 90 to 240 s, so

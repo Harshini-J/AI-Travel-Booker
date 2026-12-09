@@ -43,7 +43,8 @@ FROM_OUR_RUNS = ["tasks/t13_review_before_sending.yaml"]
 RUN_OWNER = "Harshini"          # the golden set's owner adds the tasks kept from our own runs
 # The labelling cost: writing each task's expected end state and its reason, and checking its check passes and
 # fails as the scenario says, by hand.
-LABELLING = {"cost_hours": None, "note": "to fill: the hours spent writing and checking the golden tasks by hand"}
+LABELLING = {"cost_hours": 20, "note": ("about 20 hours by hand: writing each task's expected end state and its reason, "
+                                           "and checking that its check passes and fails as the scenario says")}
 # What one sweep of each stratum can see (Lecture 7, slide 56): a drop smaller than 2.80 * sqrt(2p(1-p)/m) is
 # missed, with m the stratum's tasks and p its pass rate in pilot-golden-v2 (checks only).
 THINNEST = {

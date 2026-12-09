@@ -24,8 +24,9 @@ counts:
     Jess: 5
     Mulhim: 9
 labelling:
-  cost_hours: null
-  note: 'to fill: the hours spent writing and checking the golden tasks by hand'
+  cost_hours: 20
+  note: 'about 20 hours by hand: writing each task''s expected end state and its reason, and checking that its check
+    passes and fails as the scenario says'
 thinnest_stratum:
   stratum: should-not-act
   tasks: 3
