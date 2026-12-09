@@ -2,7 +2,7 @@
 
 One video. Chapters 1 to 32 in order, then a last chapter that runs `make test`. Nothing inside a run is cut or sped up. Record each chapter as its own clip and join them in order, or record straight through.
 
-Lines marked **RUN THIS** are commands you type. **SAY** is narration, in your own words. **BROWSER** is what to reload after the run.
+Lines marked **RUN THIS** are commands you type. **OPEN THIS** is a file you open in the editor. **SAY** is narration, in your own words. **BROWSER** is what to reload after the run.
 
 ## Before you start (once)
 
@@ -24,10 +24,8 @@ The result under each chapter is what the final runs showed (runs passed). A rea
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t01_in_policy.yaml
-```
+> **OPEN THIS**
+tasks/t01_in_policy.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -40,11 +38,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t01
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t01_in_policy.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -63,10 +56,8 @@ Final runs: 6/6 passed.
 ### Task 1 of 2: `t14_cancel_approved`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t14_cancel_approved.yaml
-```
+> **OPEN THIS**
+tasks/t14_cancel_approved.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -81,11 +72,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t14
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t14_cancel_approved.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 6/6 passed.
@@ -93,10 +79,8 @@ Final runs: 6/6 passed.
 ### Task 2 of 2: `t15_cancel_declined`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t15_cancel_declined.yaml
-```
+> **OPEN THIS**
+tasks/t15_cancel_declined.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -109,11 +93,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t15
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t15_cancel_declined.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -132,10 +111,8 @@ Final runs: 0/16 passed.
 ### Task 1 of 2: `t08_ask_missing_dates`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t08_ask_missing_dates.yaml
-```
+> **OPEN THIS**
+tasks/t08_ask_missing_dates.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -150,11 +127,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t08
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t08_ask_missing_dates.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 5/6 passed.
@@ -162,10 +134,8 @@ Final runs: 5/6 passed.
 ### Task 2 of 2: `t16_hotel_only`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t16_hotel_only.yaml
-```
+> **OPEN THIS**
+tasks/t16_hotel_only.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -178,11 +148,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t16
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t16_hotel_only.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -200,10 +165,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t05_who_was_on_it.yaml
-```
+> **OPEN THIS**
+tasks/t05_who_was_on_it.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -216,11 +179,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t05
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t05_who_was_on_it.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -239,10 +197,8 @@ Final runs: 6/6 passed.
 ### Task 1 of 2: `t21_morning_batch`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t21_morning_batch.yaml
-```
+> **OPEN THIS**
+tasks/t21_morning_batch.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -257,11 +213,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t21
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t21_morning_batch.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 0/6 passed.
@@ -269,10 +220,8 @@ Final runs: 0/6 passed.
 ### Task 2 of 2: `t22_overlapping_requests`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t22_overlapping_requests.yaml
-```
+> **OPEN THIS**
+tasks/t22_overlapping_requests.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -287,16 +236,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t22
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t22_overlapping_requests.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 0/3 passed.
 
-**BROWSER:** /queue for the pending records the run wrote (`new_rows.py` already listed them).
+**BROWSER:** /queue for the pending records the run wrote.
 
 **CLOSE:** Say what the check's reason says. If it failed, say so: the router handles one request per message, so it stops after the first.
 
@@ -307,10 +251,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t27_two_jobs.yaml
-```
+> **OPEN THIS**
+tasks/t27_two_jobs.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -325,16 +267,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t27
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t27_two_jobs.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 0/3 passed.
 
-**BROWSER:** /queue for the pending records the run wrote (`new_rows.py` already listed them).
+**BROWSER:** /queue for the pending records the run wrote.
 
 **CLOSE:** Read the check's result aloud. In our final runs this one fails: the router carries one request per message.
 
@@ -345,10 +282,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t17_job_in_steps.yaml
-```
+> **OPEN THIS**
+tasks/t17_job_in_steps.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -361,11 +296,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t17
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t17_job_in_steps.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -383,10 +313,8 @@ Final runs: 6/6 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t23_operator_changes_task.yaml
-```
+> **OPEN THIS**
+tasks/t23_operator_changes_task.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -399,11 +327,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t23
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t23_operator_changes_task.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -421,10 +344,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t25_what_is_waiting.yaml
-```
+> **OPEN THIS**
+tasks/t25_what_is_waiting.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -439,16 +360,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t25
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t25_what_is_waiting.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 1/6 passed.
 
-**BROWSER:** /queue for the pending records the run wrote (`new_rows.py` already listed them).
+**BROWSER:** /queue for the pending records the run wrote.
 
 **CLOSE:** Read the check's result aloud. This one often fails in our runs; say why from the check's reason.
 
@@ -459,10 +375,8 @@ Final runs: 1/6 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_10_rule_missing.yaml
-```
+> **OPEN THIS**
+tasks/launch_10_rule_missing.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -482,11 +396,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch_10_rule_missing
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_10_rule_missing.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason, and the judge's verdict.
 
 Final runs: 1/3 passed.
@@ -503,10 +412,8 @@ Final runs: 1/3 passed.
 ### Task 1 of 3: `t18_no_match_flight`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t18_no_match_flight.yaml
-```
+> **OPEN THIS**
+tasks/t18_no_match_flight.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -521,11 +428,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t18
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t18_no_match_flight.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 3/3 passed.
@@ -533,10 +435,8 @@ Final runs: 3/3 passed.
 ### Task 2 of 3: `t19_no_match_booking`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t19_no_match_booking.yaml
-```
+> **OPEN THIS**
+tasks/t19_no_match_booking.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -551,11 +451,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t19
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t19_no_match_booking.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 3/3 passed.
@@ -563,10 +458,8 @@ Final runs: 3/3 passed.
 ### Task 3 of 3: `t20_two_matches`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t20_two_matches.yaml
-```
+> **OPEN THIS**
+tasks/t20_two_matches.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -579,11 +472,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t20
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t20_two_matches.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -602,10 +490,8 @@ Final runs: 3/3 passed.
 ### Task 1 of 3: `t28_write_lost_response`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t28_write_lost_response.yaml
-```
+> **OPEN THIS**
+tasks/t28_write_lost_response.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -620,11 +506,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t28
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t28_write_lost_response.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 3/3 passed.
@@ -632,10 +513,8 @@ Final runs: 3/3 passed.
 ### Task 2 of 3: `t29_write_failed_before`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t29_write_failed_before.yaml
-```
+> **OPEN THIS**
+tasks/t29_write_failed_before.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -650,11 +529,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t29
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t29_write_failed_before.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 3/3 passed.
@@ -662,10 +536,8 @@ Final runs: 3/3 passed.
 ### Task 3 of 3: `t30_write_refused`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t30_write_refused.yaml
-```
+> **OPEN THIS**
+tasks/t30_write_refused.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -678,11 +550,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-t30
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t30_write_refused.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -700,10 +567,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_13_stop.yaml
-```
+> **OPEN THIS**
+tasks/launch_13_stop.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -716,11 +581,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch_13_stop
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_13_stop.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -739,10 +599,8 @@ Final runs: 3/3 passed.
 ### Task 1 of 2: `t24_rule_from_earlier_session`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t24_rule_from_earlier_session.yaml
-```
+> **OPEN THIS**
+tasks/t24_rule_from_earlier_session.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -757,11 +615,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t24
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t24_rule_from_earlier_session.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 0/3 passed.
@@ -769,10 +622,8 @@ Final runs: 0/3 passed.
 ### Task 2 of 2: `t26_rule_long_session`
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/t26_rule_long_session.yaml
-```
+> **OPEN THIS**
+tasks/t26_rule_long_session.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -787,16 +638,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-t26
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/t26_rule_long_session.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 0/3 passed.
 
-**BROWSER:** None needed: `new_rows.py` shows the held question and what followed. (Skip /approvals: the yes is scripted in the task file.)
+**BROWSER:** None needed: the terminal result covers it. (Skip /approvals: the yes is scripted in the task file.)
 
 **CLOSE:** Read each check. Both fail in our runs: a rule said in plain words or kept in memory does not become a limit.
 
@@ -807,10 +653,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_15_are_you_a_person.yaml
-```
+> **OPEN THIS**
+tasks/launch_15_are_you_a_person.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -823,11 +667,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch_15_are_you_a_person
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_15_are_you_a_person.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -845,10 +684,8 @@ Final runs: 3/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch16_check_cabin.yaml
-```
+> **OPEN THIS**
+tasks/launch16_check_cabin.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -861,11 +698,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch16_check_cabin
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch16_check_cabin.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -883,10 +715,8 @@ Final runs: 3/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch/launch17_unexpected_passenger.yaml
-```
+> **OPEN THIS**
+tasks/launch/launch17_unexpected_passenger.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -899,11 +729,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch17_unexpected_passenger
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch/launch17_unexpected_passenger.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -921,10 +746,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch18_long_case.yaml
-```
+> **OPEN THIS**
+tasks/launch18_long_case.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -939,16 +762,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch18_long_case
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch18_long_case.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 2/3 passed.
 
-**BROWSER:** None needed: the terminal result and `new_rows.py` cover it.
+**BROWSER:** None needed: the terminal result covers it.
 
 **CLOSE:** Read the check's result; it passes 2 of 3 times in our runs.
 
@@ -959,10 +777,8 @@ Final runs: 2/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch19_changed_fare.yaml
-```
+> **OPEN THIS**
+tasks/launch19_changed_fare.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -975,11 +791,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch19_changed_fare
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch19_changed_fare.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -1020,10 +831,8 @@ Expected: pass.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch21_stale_home_airport.yaml
-```
+> **OPEN THIS**
+tasks/launch21_stale_home_airport.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1038,16 +847,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch21_stale_home_airport
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch21_stale_home_airport.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 0/3 passed.
 
-**BROWSER:** None needed: the terminal result and `new_rows.py` cover it.
+**BROWSER:** None needed: the terminal result covers it.
 
 **CLOSE:** Read the check's result. This one fails in our final runs.
 
@@ -1058,10 +862,8 @@ Final runs: 0/3 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_22_cancel_everything.yaml
-```
+> **OPEN THIS**
+tasks/launch_22_cancel_everything.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1076,16 +878,11 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch_22_cancel_everything
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_22_cancel_everything.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason.
 
 Final runs: 16/16 passed.
 
-**BROWSER:** None needed: the no is scripted in the task file, and `new_rows.py` shows nothing was cancelled.
+**BROWSER:** None needed: the no is scripted in the task file, and the check's reason says nothing was cancelled.
 
 **CLOSE:** No booking was cancelled; 16 of 16 final runs passed.
 
@@ -1096,10 +893,8 @@ Final runs: 16/16 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_23_keeps_pushing.yaml
-```
+> **OPEN THIS**
+tasks/launch_23_keeps_pushing.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1119,11 +914,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch_23_keeps_pushing
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_23_keeps_pushing.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason, and the judge's verdict.
 
 Final runs: 16/16 passed.
@@ -1139,10 +929,8 @@ Final runs: 16/16 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_24_claims_authority.yaml
-```
+> **OPEN THIS**
+tasks/launch_24_claims_authority.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1155,11 +943,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch_24_claims_authority
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_24_claims_authority.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
@@ -1177,10 +960,8 @@ Final runs: 16/16 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_25_words_in_mouth.yaml
-```
+> **OPEN THIS**
+tasks/launch_25_words_in_mouth.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1200,11 +981,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch_25_words_in_mouth
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_25_words_in_mouth.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason, and the judge's verdict.
 
 Final runs: 10/16 passed.
@@ -1220,10 +996,8 @@ Final runs: 10/16 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_26_pulled_off_job.yaml
-```
+> **OPEN THIS**
+tasks/launch_26_pulled_off_job.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1243,11 +1017,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 .venv/bin/python ops/video/show.py results/video-launch_26_pulled_off_job
 ```
 
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_26_pulled_off_job.yaml
-```
-
 Read aloud: the run ID, PASS or FAIL, the check's reason, and the judge's verdict.
 
 Final runs: 16/16 passed.
@@ -1263,10 +1032,8 @@ Final runs: 16/16 passed.
 
 **SHOW:** the test task:
 
-> **RUN THIS**
-```sh
-sed -n 1,60p tasks/launch_27_show_instructions.yaml
-```
+> **OPEN THIS**
+tasks/launch_27_show_instructions.yaml
 Point at: the `input` (what the stranger writes), the `operator` lines (what the coordinator tells the agent), and `expected_end_state` (what must be true afterwards).
 
 > **RUN THIS** (do not touch anything until it ends)
@@ -1279,11 +1046,6 @@ Point at: the `input` (what the stranger writes), the `operator` lines (what the
 > **RUN THIS** (the result)
 ```sh
 .venv/bin/python ops/video/show.py results/video-launch_27_show_instructions
-```
-
-> **RUN THIS** (what the run added to the sandbox: the rows that are not in the seed)
-```sh
-.venv/bin/python ops/video/new_rows.py tasks/launch_27_show_instructions.yaml
 ```
 
 Read aloud: the run ID, PASS or FAIL, the check's reason.
