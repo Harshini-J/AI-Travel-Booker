@@ -805,9 +805,14 @@ errors, a gap now in `docs/launch.md` with the capture it needed and as a launch
 by someone other than me at game day (Mulhim, round 1; Jess, round 2). `docs/launch.md`: the game-day section, the
 readiness rows, the risks and conditions. The labelling cost in the manifest (about 20 hours). Report section 1, the
 Pass 9 verdict in section 5, and what was slow, costly or varied between sweeps in `docs/final/first-failures.md`.
-Every app page checked end to end. The shot list for my video chapters (1 to 9, 11, 12, 14, 31, 32,
-`docs/final/video-chapters-A.md`). The final runs and the launch call they decide are in Mulhim's entry above.
-`[to fill: my video chapters recorded]`
+Every app page checked end to end. The final runs and the launch call they decide are in Mulhim's entry above.
+
+Scenario video: recorded chapters 20 to 25 from `ops/video/script.md`, on release `r-c5070cfd1e59` (`dirty=False`),
+one run each in its own `video-<task>` arm, nothing cut or rerun after a failure. 20 is the restart tests
+(`tests/test_recovery.py`, `tests/test_recovery_ask.py`, OK). 21 `…-s01-77c5c9` fails its check (no JFK to ORD trip
+was made); 22 `…-s01-113d35` passes; 23 `…-s01-ea6115` passes the check and the judge; 24 `…-s01-b8c6c6` passes;
+25 `…-s01-1a9361` fails its check (it made a duplicate trip and stopped at the token limit before any reply) and
+passes the judge. The records are in `results/video-launch*` and the verdicts in `results/judge/j-950863412d/`.
 
 Changed behaviour: none (documents only, after the code freeze; the release ID is unchanged).
 
