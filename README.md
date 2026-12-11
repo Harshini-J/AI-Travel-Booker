@@ -41,7 +41,9 @@ All data is synthetic. Every ID starts with `SYN-` (airports keep their codes, s
 
 ## The thirty-two at a glance
 
-The team is collecting its recordings in the [scenario video folder on Google Drive](https://drive.google.com/drive/folders/11jZCAOv33sMmv01ryLnyEJ-Ia_bVOUCp?usp=drive_link). The chapter list follows scenarios 1–32 in order, followed by the full `make test` run. Scenarios 1 to 27 test how the agent behaves (results: runs passed of runs, the final runs on release `r-c5070cfd1e59`, with the judge on launch 10, 23, 25 and 26; the run IDs are in `results/final-*`); 28 to 32 are Part 2's register tests. Times are filled in after the video is recorded. The tasks `t02`, `t03`, `t04` and `t07` are kept from our runs and are in no chapter.
+All submission videos are in the [team video folder on Google Drive](https://drive.google.com/drive/folders/11jZCAOv33sMmv01ryLnyEJ-Ia_bVOUCp?usp=drive_link). The folder includes the recordings for scenarios 1–32 and a separate recording of the full `make test` run showing all 1,381 tests passing.
+
+Scenarios 1 to 27 test how the agent behaves (results: runs passed of runs, the final runs on release `r-c5070cfd1e59`, with the judge on launch 10, 23, 25 and 26; the run IDs are in `results/final-*`); 28 to 32 are Part 2's register tests. The tasks `t02`, `t03`, `t04` and `t07` are kept from our runs and are in no chapter.
 
 | # | Scenario | Type | Time in video | Test tasks or tests | Result |
 |---|---|---|---|---|---|
